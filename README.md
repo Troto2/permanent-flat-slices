@@ -1,5 +1,7 @@
 # `perm_hypersurface_slices`: Flat Linear Slices of Permanent Level Hypersurfaces
 
+[![DOI](https://zenodo.org/badge/1487209480.svg)](https://zenodo.org/badge/latestdoi/1487209480)
+
 Pure-kernel Lean 4 (`v4.36.0` + Mathlib, zero `sorry`, zero `native_decide`, zero custom axioms) formalization and standalone reproducible F4/Singular certificates accompanying the bilingual paper *Flat Linear Slices of Permanent Level Hypersurfaces: Global Obstructions, Fano Tangent Geometry, and Weighted Fermat Bounds*.
 
 ## Key Results
@@ -68,6 +70,21 @@ The `singular_e2/` directory contains the standalone Singular (`>= 4.3.1`) and `
 ## Author
 
 - **Zhengbiao Li** (李政标), Yellow River Conservancy Technical University (`trototwice@outlook.com`)
+
+## Citation
+
+If you use this software or the paper, please cite the archived release. The DOI is
+minted by Zenodo (see the badge above); machine-readable metadata is in
+`CITATION.cff`.
+
+```bibtex
+@software{li_permanent_flat_slices_2026,
+  author = {Li, Zhengbiao},
+  title  = {permanent-flat-slices: Flat Linear Slices of Permanent Level Hypersurfaces},
+  year   = {2026},
+  url    = {https://github.com/Troto2/permanent-flat-slices}
+}
+```
 
 ## License
 

@@ -1,0 +1,32 @@
+{
+  "title": "permanent-flat-slices: Flat Linear Slices of Permanent Level Hypersurfaces",
+  "description": "<p>Lean 4 formalization (14 modules, 17,534 lines, zero <code>sorry</code>, zero custom axioms) and reproducible F4/Singular certificates accompanying the bilingual paper <em>Flat Linear Slices of Permanent Level Hypersurfaces: Global Obstructions, Fano Tangent Geometry, and Weighted Fermat Bounds</em>.</p><p>Contents: (i) exact mod-4 lifting criterion and effective-operator image dimension; (ii) characteristic-free three-family kernel basis and Fano tangent non-reducedness; (iii) the n=4 survival / n=5 obstruction phase transition and block-embedding descent; (iv) weighted Fermat N/k polarization bounds and solver-free complex n>=11 obstruction; (v) structural and exact real-dimension results; (vi) algebraic and e=2 dual certificates.</p>",
+  "upload_type": "software",
+  "access_right": "open",
+  "license": "Apache-2.0",
+  "creators": [
+    {
+      "name": "Li, Zhengbiao",
+      "affiliation": "Yellow River Conservancy Technical University"
+    }
+  ],
+  "keywords": [
+    "permanent",
+    "determinant",
+    "mod-4 lifting",
+    "Fano scheme",
+    "weighted Fermat bound",
+    "Lean 4",
+    "formal verification",
+    "algebraic geometry"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/Troto2/permanent-flat-slices",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
+  ],
+  "language": "eng",
+  "notes": "Bilingual paper (English and Chinese) plus Lean 4 sources and certificate scripts."
+}
