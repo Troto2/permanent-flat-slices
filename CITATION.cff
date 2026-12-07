@@ -6,9 +6,10 @@ authors:
   - family-names: Li
     given-names: Zhengbiao
     affiliation: Yellow River Conservancy Technical University
-version: 1.0.0
+version: 1.0.1
 date-released: 2026-12-07
 license: Apache-2.0
+doi: 10.5281/zenodo.24943151
 repository-code: https://github.com/Troto2/permanent-flat-slices
 url: https://github.com/Troto2/permanent-flat-slices
 abstract: >-
