@@ -20,13 +20,13 @@ open PermSlices.AlgebraicCertificates
 
 /-- Carry-less multiplication in `𝔽₂[x]` encoded as bit-packed `ℕ` (bit `k` = coeff of `x^k`). -/
 def gf2Mul (a b : ℕ) : ℕ :=
-  if h : a = 0 then 0
+  if _h : a = 0 then 0
   else
     let rest := gf2Mul (a / 2) (b * 2)
     if a % 2 = 1 then rest ^^^ b else rest
 termination_by a
 decreasing_by
-  exact Nat.div_lt_self (Nat.pos_of_ne_zero h) (by decide)
+  exact Nat.div_lt_self (Nat.pos_of_ne_zero _h) (by decide)
 
 /-- Bit-packed `x^a * (x + 1)^d` in `𝔽₂[x]`. -/
 def gf2XPowX1Pow (a d : ℕ) : ℕ :=

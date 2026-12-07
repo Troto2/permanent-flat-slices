@@ -126,7 +126,7 @@ theorem dag_trace_unsat
         intro p hp
         have hpk : p.1 < k := hlt p hp
         have hj : p.1 < trace.length := lt_trans hpk hk
-        rw [dif_pos hj, map_mul, ih p.1 hpk hj, mul_zero]
+        simp only [hj, ↓reduceDIte, map_mul, ih p.1 hpk hj, mul_zero]
       have hsum : ∀ (l : List (ℕ × MvPolynomial σ R)),
           (∀ p ∈ l, ev (if hj : p.1 < trace.length then p.2 * (trace.get ⟨p.1, hj⟩).poly else 0) = 0) →
           ev (l.map fun p => if hj : p.1 < trace.length then p.2 * (trace.get ⟨p.1, hj⟩).poly else 0).sum = 0 := by
@@ -242,7 +242,7 @@ theorem schubert_chart_cover
     Submodule.eq_top_of_finrank_eq (by rw [hcard, Module.finrank_fin_fun])
   obtain ⟨s, hs_sub, hs_span, hs_li⟩ := exists_linearIndependent K (Set.range (fun j : Fin d => (Mᵀ) j))
   have hs_fin : s.Finite := (Set.finite_range _).subset hs_sub
-  letI : Fintype s := hs_fin.fintype
+  let : Fintype s := hs_fin.fintype
   have hcard_s : Fintype.card s = r := by
     have hs_top : Submodule.span K s = ⊤ := by
       rw [hs_span, hspan_top]
@@ -474,7 +474,7 @@ theorem zero_subblock_degree_drop
   by_cases hXS : ∃ i ∈ S, i ∈ I ∨ σ i ∈ J
   · rcases hXS with ⟨i, hiS, hiIJ⟩
     rw [Finset.prod_eq_zero hiS (hX i (σ i) hiIJ), zero_mul]
-  · push_neg at hXS
+  · push Not at hXS
     by_cases hAI : ∃ i ∈ I, σ i ∈ J
     · rcases hAI with ⟨i, hiI, hσiJ⟩
       have hiSc : i ∈ Sᶜ := by
@@ -482,7 +482,7 @@ theorem zero_subblock_degree_drop
         intro hiS
         exact (hXS i hiS).1 hiI
       rw [Finset.prod_eq_zero hiSc (hA₀ i hiI (σ i) hσiJ), mul_zero]
-    · push_neg at hAI
+    · push Not at hAI
       -- S and I are disjoint, and σ(S) and σ(I) are disjoint subsets of Jᶜ
       have hdisj : Disjoint S I := Finset.disjoint_left.mpr fun i hiS hiI => (hXS i hiS).1 hiI
       have hdisj_img : Disjoint (S.image σ) (I.image σ) := by
@@ -588,8 +588,8 @@ theorem cross_slice_split_isotropic_finrank_le
   have hres_surj : Function.Surjective resMap := by
     intro f
     obtain ⟨g, hg⟩ := Submodule.exists_isCompl W
-    refine ⟨f.comp (Submodule.linearProjOfIsCompl W g hg), ?_⟩
-    exact LinearMap.ext fun p => congrArg f (Submodule.linearProjOfIsCompl_apply_left hg p)
+    refine ⟨f.comp (Submodule.projectionOnto W g hg), ?_⟩
+    exact LinearMap.ext fun p => congrArg f (Submodule.projectionOnto_apply_left hg p)
   have hrn := LinearMap.finrank_range_add_finrank_ker resMap
   rw [LinearMap.range_eq_top.mpr hres_surj, finrank_top] at hrn
   have hdual_W : Module.finrank K (W →ₗ[K] K) = Module.finrank K W := Subspace.dual_finrank_eq

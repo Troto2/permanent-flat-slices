@@ -1,4 +1,4 @@
-import Mathlib.Data.Real.Basic
+import Mathlib.Basic.Real.Basic
 import Mathlib.LinearAlgebra.Dimension.Finrank
 import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 import Mathlib.LinearAlgebra.Matrix.Rank
@@ -252,7 +252,7 @@ lemma quadJ4m2I4_negSubspaceMap_neg (x : Fin 12 → ℝ) (hx : x ≠ 0) :
   rw [quadJ4m2I4_negSubspaceMap]
   have hex : ∃ k : Fin 12, x k ≠ 0 := by
     by_contra h
-    push_neg at h
+    push Not at h
     exact hx (funext h)
   rcases hex with ⟨k0, hk0⟩
   have hle : ∀ k : Fin 12, (diagGram12 k : ℝ) * (x k) ^ 2 ≤ 0 := fun k =>
