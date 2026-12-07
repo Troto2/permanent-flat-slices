@@ -1,0 +1,1234 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{fontspec}
+\usepackage{babel}
+\babelprovide[import, main]{chinese}
+\babelfont{rm}[AutoFakeSlant=0.18]{Noto Serif CJK SC}
+\babelfont{sf}{Noto Sans CJK SC}
+\setmonofont[Scale=0.86]{Latin Modern Mono}
+
+\usepackage[a4paper,margin=22mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx,array,float}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+
+\definecolor{primary}{RGB}{24, 62, 108}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=primary,
+  urlcolor=primary,
+  pdftitle={积和式等值超曲面的平坦线性切片：全局阻断、Fano 切空间与加权 Fermat 界},
+  pdfauthor={李政标}
+}
+
+\setlength{\parskip}{3pt plus 1pt minus 1pt}
+\setlength{\parindent}{2em}
+\setlength{\headheight}{14pt}
+\emergencystretch=1.5em
+\makeatletter
+\newcommand{\needspace}[1]{\par\penalty-100\begingroup\setlength{\dimen@}{#1}\dimen@ii\pagegoal\advance\dimen@ii-\pagetotal\ifdim\dimen@ii<\dimen@\newpage\fi\endgroup}
+\makeatother
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{gray} 积和式等值超曲面的平坦线性切片与全局阻断}
+\fancyhead[R]{\small\color{gray}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% 中文数学排版规范：定理正文使用正体（避免 CJK 无斜体导致的字体替代警告）
+\newtheoremstyle{cnplain}%
+  {6pt}{6pt}{\normalfont}{}{\bfseries}{。}{0.5em}{}
+\theoremstyle{cnplain}
+\newtheorem{theorem}{定理}[section]
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{corollary}[theorem]{推论}
+\newtheorem{definition}[theorem]{定义}
+\newtheorem{remark}[theorem]{注记}
+\newtheorem{conjecture}[theorem]{猜想}
+
+% 证明环境标题使用正体粗体，避免斜体回退
+\makeatletter
+\renewenvironment{proof}[1][\proofname]{\par
+  \pushQED{\qed}%
+  \normalfont \topsep6\p@\@plus6\p@\relax
+  \trivlist
+  \item[\hskip\labelsep\bfseries #1。]\ignorespaces
+}{%
+  \popQED\endtrivlist\@endpefalse
+}
+\makeatother
+\renewcommand{\proofname}{证明}
+
+\newcommand{\per}{\operatorname{per}}
+\newcommand{\oddperm}{\operatorname{oddperm}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\Leff}{\mathcal{L}_{\mathrm{eff}}}
+\newcommand{\un}{\mathfrak{u}_n}
+\newcommand{\FF}{\mathbb{F}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\QQ}{\mathbb{Q}}
+
+
+\title{\textbf{\Large 积和式等值超曲面的平坦线性切片：\\[4pt]全局阻断、Fano 切空间与加权 Fermat 界}}
+\author{李政标\\[3pt]\small 黄河水利职业技术大学\\[-1pt]\small\texttt{trototwice@outlook.com}}
+\date{2026 年 12 月}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+在特征 $2$ 上，积和式 $\per_n$ 与行列式 $\det_n$ 重合，从而每个可逆基点处均存在与严格上三角李代数 $\un$ 共轭的 $\binom{n}{2}$ 维平坦仿射切片；但在离开特征 $2$ 后，这一高维平坦切片结构彻底瓦解。本文系统建立积和式等值超曲面 $\per_n(A_0 + X) = \per_n(A_0)$ 平坦线性切片的全局阻断理论与结构上界：
+
+首先，对任意阶数 $n \ge 2$，建立模 $4$ 提升的精确线性判据，证明有效线性化算子 $\Leff$ 的像维数精确为 $\frac{n^4 - 2n^3 - n^2 + 14n - 16}{4}$；在任意域 $k$ 上构造 $\ker(\Leff^{(k)})$ 的三族显式带符号合冲基，证明仿射行列式超曲面 Fano 概形 $F_{\binom{n}{2}}(Z_n)$ 在 $[\un]$ 处的 Zariski 切空间维数为 $\frac{n^3 - 7n + 8}{2}$，且对一切 $n \ge 3$ 为非约化奇点。其次，确立模 $4$ 提升在 $n \le 4$ 处处幸存与 $n = 5$ 全局阻断之间的精确相变，并将其延拓至一切 $n \ge 5$（覆盖 $\ZZ/4\ZZ$、$\QQ_2$、$\QQ$、一切 $e \le 2$ 分歧局部域与二次域 $\QQ(\sqrt{d})$ 以及实数域 $\mathbb{R}$）。在复数域 $\mathbb{C}$ 上，通过两条互补路径给出无条件阻断：（i）结合 $n = 3$ 显式整数基点 $A_0^{(3)}$ 在 $\overline{\FF}_{103}$ 上 $56$ 个 Schubert 胞腔的 F4 全空证书与任意域无损块嵌入下降定理，证得一切 $n \ge 3$（绝对尖锐边界）过 Zariski 泛型基点均不存在 $\binom{n}{2}$ 维平坦切片；（ii）零求解器地证明任意阶 $k \ge 2$ 的统一加权 Fermat 上界 $k \cdot d \le N + k - 2$，并在全 $1$ 矩阵 $J_n$ 上导出 $\dim_{\mathbb{C}} W \le \lfloor(n^2+n)/3\rfloor + (n-1)$（$n \ge 11$ 阻断）。最后，围绕线性塌缩猜想（$d_{\max}(A_0) = n - 1$），建立双行与十字切片精确塌缩、零子块降次跳变、热带无循环界、余子式零水平强制、$(r,s)$-压缩秩-$1$ 分解、$n = 4$ 的 $(2,3)$-压缩塌缩、$J_n$ 高阶 $n^2/k$ 极值族及四次缺陷解耦定理，并在实数域上无条件证得 $d_{\max}^{\mathbb{R}}(J_4 - 2I_4) = 3$ 与全阶精确等式 $d_{\max}^{\mathbb{R}}(J_n) = 2n - 3$（$n \ge 3$）。全部核心定理均已在 Lean 4（$14$ 个核心模块，连同顶层入口共 $17{,}548$ 行、零 \texttt{sorry}、零 \texttt{native\_decide}）中完成纯内核形式化认证。
+
+\medskip
+\noindent\textbf{关键词：}积和式；行列式；模 $4$ 提升；Fano 概形；加权 Fermat 界；Lean 4 形式化。
+
+\smallskip
+\noindent\textbf{2020 数学主题分类（MSC）：}14N05, 15A15, 14M15, 68V20.
+\end{abstract}
+
+\section{引言与主要结果}
+
+积和式（permanent）与行列式（determinant）之间的代数与几何差异是代数复杂性理论的核心议题之一\cite{MarcusMinc1961,Minc1978,Valiant1979,Valiant1979b,MulmuleySohoni2001,MulmuleySohoni2008,Landsberg2017}。在特征 $2$ 的域 $k$ 上，符号 $(-1)^{\operatorname{sgn}(\sigma)}$ 退化为 $1$，使得 $\per_n = \det\nolimits_n$ 恒等成立；然而一旦沿 $2$-进方向做一阶无穷小厚化，进入满足 $4 = 0$、$R/2R \cong k$ 且 $\ker(\cdot 2) = 2R$ 的交换局部环 $R$（典型代表为 $\ZZ/4\ZZ$ 或长度为 $2$ 的 Witt 向量环 $W_2(k)$\cite{Serre1979}），两者便在 $2R$ 层面上立即分叉：
+\begin{equation}\label{eq:perm-det-split}
+  \per_n(M) = \det\nolimits_n(M) + 2\,\oddperm_n(M),
+\end{equation}
+其中 $\oddperm_n(M) := \sum_{\sigma \in S_n,\, \operatorname{sgn}(\sigma) = -1} \prod_{i=0}^{n-1} M_{i,\sigma(i)}$。这种纯算术的一阶分裂为研究“哪些在模 $2$ 下保持行列式不变的高维线性子空间能够提升为模 $4$ 下保持积和式不变的线性切片”提供了清晰的代数入口。
+
+具体而言，令 $U(t) = \sum_{0 \le i < j < n} t_{ij} E_{ij} \in M_n(R[t_{ij}])$ 为泛型严格上三角矩阵，其张成的线性空间对应于标准幂零李代数 $\un$；由经典的 Gerstenhaber 定理\cite{Gerstenhaber1958}，$\un$ 恰达到 $M_n(k)$ 中幂零矩阵线性子空间的极大维数 $\binom{n}{2}$。对任意可逆基点 $A_0 \in \GL_n(R)$ 及可逆基变换矩阵 $\tilde{P} \in \GL_n(R)$，在模 $2$ 约化下总有
+\[
+  \per_n\!\big(\bar{A}_0 + \bar{A}_0 \bar{P} U(t) \bar{P}^{-1}\big)
+  = \det\nolimits_n(\bar{A}_0)\det\nolimits_n(I_n + U(t))
+  = \det\nolimits_n(\bar{A}_0)
+  = \per_n(\bar{A}_0).
+\]
+本文考察的核心问题是：能否选取线性矩阵函数 $Y(t) = \sum_{0 \le i < j < n} t_{ij} D_{ij} \in M_n(R[t_{ij}])$，使得一阶模 $4$ 扰动切片
+\begin{equation}\label{eq:mod4-slice}
+  X(t) = A_0 \tilde{P}\big(U(t) + 2 Y(t)\big)\tilde{P}^{-1}
+\end{equation}
+在多项式环 $R[t_{ij}]$ 中满足精确恒等式 $\per_n(A_0 + X(t)) = \per_n(A_0)$？
+
+与此同时，剥离模 $4$ 进位项后，这一线性化问题在任意特征域 $k$（含 $\operatorname{char} k = 0$ 及任意奇素数）上自然对应于仿射行列式等值超曲面
+\[
+  Z_n := \{X \in M_n(k) : \det\nolimits_n(I_n + X) = 1\}
+\]
+的过原点的 $\binom{n}{2}$ 维线性子空间 Fano 概形 $F_{\binom{n}{2}}(Z_n)$（作为 $\operatorname{Gr}\!\big(\binom{n}{2}, M_n(k)\big)$ 的闭子概形）在标准点 $[\un]$ 处的 Zariski 切空间，这与矩阵低秩线性空间及行列式/积和式超曲面 Fano 概形的系列经典研究\cite{Dieudonne1949,AltmanKleiman1977,EisenbudHarris1988,DebarreManivel1998,ChanIlten2015,EisenbudHarris2016}直接呼应。本文在统一框架下完整刻画了这两条主线，主要结论概括于表~\ref{tab:overview}。为便于读者把握全篇的逻辑主干，我们将全部结论收束为三条顶层主定理（细节索引见表~\ref{tab:overview}）：
+\begin{itemize}
+  \item \textbf{主定理 A（复数与算术尖锐边界，第 2--6.2 节）}：在 $\mathbb{C}$ 与奇素数特征 $p \in \{5, 7, 11, 103\}$ 上，过一般基点的 $\binom{n}{2}$ 维平坦积和式切片对一切 $n \ge 3$ 均不存在（尖锐边界）；而在例外特征 $p = 2, 3$ 上出现低阶全员幸存（$n = 3, 4$ 模 $4$ 全员幸存、$n = 3$ 模 $3$ 全员幸存），并于 $n \ge 5$（无分歧）及 $e = 2$ 分歧环模 $\pi^4/\pi^5$ 处发生尖锐阻断相变。
+  \item \textbf{主定理 B（零求解器加权 Fermat 理论，第 6.3--6.4 节）}：基于从第一性原理自包含证明的 Schur 积 Kneser 定理，建立任意阶 $k \ge 2$ 统一加权 Fermat 上界 $k\dim U \le N + k - 2$，由此在全 $1$ 矩阵 $J_n$ 上零求解器证得复数域全体 $n \ge 11$ 的非存在性。
+  \item \textbf{主定理 C（线性塌缩边界与实数域精确维数，第 7 节）}：对一切 $n \ge 2$，三类已知极值结构（单行/列、双行/列、十字）均严格塌缩至 $\le n - 1$，而任何含 $r + s \ge n - 2$ 零子块的基点均发生二次阶跳变（证伪 $3$-正则稀疏骨架猜想）；在实数域 $\mathbb{R}$ 上，无条件证得 $n = 4$ 的完整线性塌缩 $d_{\max}^{\mathbb{R}}(J_4 - 2I_4) = 3$，以及一切 $n \ge 3$ 上全 $1$ 矩阵的精确最大维数 $d_{\max}^{\mathbb{R}}(J_n) = 2n - 3$。
+\end{itemize}
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.05}
+\caption{本文主要定理与 Lean 4 形式化证书总览}
+\label{tab:overview}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{2.1cm} >{\raggedright\arraybackslash}p{2.2cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{4.3cm}}
+\toprule
+\textbf{结果} & \textbf{适用范围} & \textbf{核心数学结论} & \textbf{Lean 4 模块} \\
+\midrule
+定理~\ref{thm:prop1} & \mbox{一般 $n \ge 2$}，局部环 $R$ & 模 $4$ 切片存在 $\iff \Delta_n(\bar{A}_0,\bar{P}) \in \im(\Leff)$；精确像维数为 $\frac{n^4-2n^3-n^2+14n-16}{4}$ & {\fontsize{6.5}{8}\selectfont\texttt{PermSlices.\allowbreak Mod4Linearization}} \\
+\addlinespace[2.5pt]
+定理~\ref{thm:prop3-ker}--\ref{thm:prop3-fano} & 任意域 $k$，\mbox{一般 $n \ge 2$} & $\dim_k \ker(\Leff^{(k)}) = \dim_k T_{[\un]} F_{\binom{n}{2}}(Z_n) = \frac{n^3-7n+8}{2}$；三族显式合冲基；$n \ge 3$ 非约化 & {\fontsize{6.5}{8}\selectfont\texttt{PermSlices.\allowbreak FanoTangent}} \\
+\addlinespace[2.5pt]
+定理~\ref{thm:n3} & \mbox{$n = 3$}，$\GL_3(\FF_2)$ & 全量 $168$ 矩阵与 $21$ 旗分类；每点 $\ge 12$ 个通过旗，共 $2{,}592/3{,}528$ 对通过 & {\fontsize{6.5}{8}\selectfont\texttt{PermSlices.Core}} \\
+\addlinespace[2.5pt]
+定理~\ref{thm:n4} & \mbox{$n = 4$}，$\GL_4(\FF_2)$ 与 $\GL_4(\ZZ/4\ZZ)$ & 全部 $20{,}160$ 基点经 $51$ 个 $S_4\times S_4$ 双陪集全员幸存，显式原像共 $190$ 项 & {\fontsize{6.5}{8}\selectfont\texttt{PermSlices.\allowbreak N4Survival}} \\
+\addlinespace[2.5pt]
+定理~\ref{thm:n5} & \mbox{$n = 5$}，$\SL_5(\ZZ/4\ZZ)$ & 显式基点 $A_0^{(5)}$ 在 $693$ 个 $S_4$ 旗轨道上被 $20$ 个 $\le 3$ 次稀疏见证全灭 & {\fontsize{6.5}{8}\selectfont\texttt{PermSlices.\allowbreak N5Obstruction}} \\
+\midrule
+定理~\ref{thm:complex-n3} & $\mathbb{C}$ 与 $\overline{\FF}_{103}$，\mbox{一切 $n \ge 3$} & 显式 $A_0^{(3)} \oplus I_{n-3}$ 与 $56$ 胞腔全空认证 $\implies$ 复数域全体 $n \ge 3$ 过一般基点非存在性（尖锐边界） & {\fontsize{6.5}{8}\selectfont\texttt{FieldBlockDescent}} + $\FF_{103}$ 56 胞腔证书 \\
+\addlinespace[2.5pt]
+引理~\ref{lem:block-descent}、定理~\ref{thm:general-n-ge-5} & \mbox{一般 $n \ge 5$}，$\SL_n(\ZZ/4\ZZ)$ & 块嵌入下降与单模族 $A_0^{(n)} = A_0^{(5)} \oplus I_{n-5}$ 的全维数模 $4$ 全局非存在性 & {\fontsize{6.5}{8}\selectfont\texttt{PermSlices.\allowbreak GeneralNObstruction}} \\
+\addlinespace[2.5pt]
+定理~\ref{thm:e2-ramified}、命题~\ref{prop:real-hessian} & $\mathbb{R}$，$e = 2$ 分歧环与 $\QQ(\sqrt{d})$ & $J_n$ 与 $A_0^{(5)}$ 的实 Hessian 阻断；$\ZZ[\sqrt{2}]/(4)$ 显式 $18$ 项切片及模 $\pi^5$ 全局阻断 & {\fontsize{6.5}{8}\selectfont\texttt{PermSlices.\allowbreak RealAndRamified}} \\
+\addlinespace[2.5pt]
+定理~\ref{thm:field-block-descent}、推论~\ref{cor:real-e2-general-n} & 任意域 $K$，\mbox{一般 $n \ge 5$} & 任意域块嵌入无损下降；$A_0^{(n)}$ 在 $\mathbb{R}$ 与 $e \le 2$ 二次域全维数阻断 & {\fontsize{6.5}{8}\selectfont\texttt{PermSlices.\allowbreak FieldBlockDescent}} \\
+\addlinespace[2.5pt]
+引理~\ref{lem:Jn-diag}、定理~\ref{thm:hadamard-linear}--\ref{thm:hadamard-all-k} & $\mathbb{C}$，\mbox{一般 $n \ge 7$}（$n \ge 11$ 阻断） & Schur 积 Kneser 定理、$J_n$ 上同权 $(2,3)$-对角化、任意阶统一加权 $N/k$ 界及零求解器 $n \ge 11$ 阻断 & {\fontsize{6.5}{8}\selectfont\texttt{PermSlices.\allowbreak WeightedFermatBounds}} \\
+\addlinespace[2.5pt]
+定理~\ref{thm:two-row-exact}--\ref{thm:cross-slice-collapse} & 任意交换环/域，一般 $n$ & 零水平强制、$(r,s)$-压缩秩-$1$ 分解、双行/十字精确塌缩、零子块降次跳变、$n=4$ 截断与块缩放 4-圈解耦 & {\fontsize{6.5}{8}\selectfont\texttt{StructuralObstructions}}, {\fontsize{6.5}{8}\selectfont\texttt{AlgebraicCertificates}} \\
+\addlinespace[2.5pt]
+定理~\ref{thm:real-collapse-n4}--\ref{thm:real-Jn-exact} & $\mathbb{R}$，$n = 4$ 及一切 $n \ge 3$ & 实数域 $n = 4$ 无条件线性塌缩 $d_{\max}^{\mathbb{R}}(J_4 - 2I_4) = 3$ 与全阶精确维数 $d_{\max}^{\mathbb{R}}(J_n) = 2n - 3$ & {\fontsize{6.5}{8}\selectfont\texttt{RealLinearCollapseN4}}, {\fontsize{6.5}{8}\selectfont\texttt{RealJnExactDim}} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+
+\section{模 4 进位线性化与有效算子 \texorpdfstring{$\Leff$}{L\_eff}}
+
+本节统一前置记号并建立一阶模 $4$ 提升的精确线性判据。设 $n \ge 2$，记边集 $\mathrm{Edge}(n) := \{(i,j) \in \{0,\dots,n-1\}^2 : i < j\}$，下三角指标集 $\mathrm{PairLE}(n) := \{(u,v) \in \{0,\dots,n-1\}^2 : u \le v\}$，则 $|\mathrm{Edge}(n)| = \binom{n}{2}$，$|\mathrm{PairLE}(n)| = \binom{n+1}{2}$。
+
+在特征 $2$ 域 $k$ 上，泛型严格上三角矩阵 $U(t) = \sum_{i<j} t_{ij} E_{ij} \in M_n(k[t_{ij}])$ 满足幂零性 $U(t)^n = 0$，故其形式逆矩阵为有限路径和：
+\[
+  P(t) := \sum_{r=0}^{n-1} U(t)^r = (I_n + U(t))^{-1} \in M_n(k[t_{ij}]).
+\]
+记 $M_n^{\le}(k)$ 为 $n \times n$ 下三角矩阵空间（通过转置基 $(u,v) \mapsto E_{vu}$ 与 $\mathrm{PairLE}(n) \to k$ 一一对应，从而 $\tr(P(t)Y(t)) = \sum_{e \in \mathrm{Edge}(n)}\sum_{(u,v) \in \mathrm{PairLE}(n)} c(e,(u,v))\, t_e P(t)_{uv}$），定义\textbf{有效线性化算子}
+\begin{equation}\label{eq:Leff-char2}
+  \Leff : \operatorname{Hom}_k(\un, M_n^{\le}(k)) \longrightarrow k[t_{ij}],
+  \qquad
+  \Leff(Y)(t) := \tr\!\big(P(t) Y(t)\big),
+\end{equation}
+其中 $Y(t) = \sum_{e \in \mathrm{Edge}(n)} t_e Y_e$。对任意 $\bar{A}_0, \bar{P} \in \GL_n(k)$，定义\textbf{模 $2$ 障碍多项式}
+\begin{equation}\label{eq:deltaN}
+  \Delta_n(\bar{A}_0, \bar{P})(t)
+  := \oddperm_n\!\big(\bar{A}_0 + \bar{A}_0 \bar{P} U(t) \bar{P}^{-1}\big) - \oddperm_n(\bar{A}_0) \in k[t_{ij}].
+\end{equation}
+
+\begin{lemma}[模 $4$ 一阶进位公式]\label{lem:carry}
+设 $R$ 为满足 $4 = 0$ 的交换环，$A, B \in M_n(R)$。则
+\[
+  \per_n(A + 2B) = \det\nolimits_n(A) + 2\det\nolimits_n(A)\tr(A^{-1} B) + 2\,\oddperm_n(A)
+\]
+（当 $A \in \GL_n(R)$ 时；一般地，$2\det\nolimits_n(A)\tr(A^{-1}B)$ 可写作 $2\tr(\operatorname{adj}(A) B)$）。
+\end{lemma}
+
+\begin{proof}[证明概要]
+由 \eqref{eq:perm-det-split}，在 $4 = 0$ 下有 $2\,\oddperm_n(A + 2B) = 2\,\oddperm_n(A)$，因为 $2B$ 的任何一次幂乘以系数 $2$ 均被 $4 = 0$ 消去。另一方面，由经典 Jacobi 行列式一阶微分公式的交换环特化\cite{HornJohnson2013}，将 $\det\nolimits_n(A + 2B)$ 按 $2B$ 展开后二阶及以上项均含因子 $4 = 0$，一阶项恰为 $2\tr(\operatorname{adj}(A)B) = 2\det\nolimits_n(A)\tr(A^{-1}B)$。
+\end{proof}
+
+\begin{theorem}[命题 1：一阶模 $4$ 提升的精确线性判据与像维数]\label{thm:prop1}
+设 $n \ge 2$，$R$ 为满足 $4=0$、$R/2R \cong k$ 且 $\ker(\cdot 2 : R \to R) = 2R$ 的交换局部环，$A_0, \tilde{P} \in \GL_n(R)$，其在 $k = R/2R$ 中的像为 $\bar{A}_0, \bar{P}$。
+\begin{enumerate}
+  \item \textbf{（充要判据）}存在线性矩阵函数 $Y(t) = \sum_{i<j} t_{ij} D_{ij} \in M_n(R[t_{ij}])$，使得式~\eqref{eq:mod4-slice} 所定义的切片 $X(t)$ 在 $R[t_{ij}]$ 中满足 $\per_n(A_0 + X(t)) = \per_n(A_0)$，当且仅当
+  \[
+    \Delta_n(\bar{A}_0, \bar{P}) \in \im(\Leff) \subset k[t_{ij}].
+  \]
+  \item \textbf{（精确像维数）}线性算子 $\Leff$ 的像空间维数满足
+  \[
+    \dim_k \im(\Leff)
+    = \binom{n}{2}\binom{n+1}{2} - \frac{n^3 - 7n + 8}{2}
+    = \frac{n^4 - 2n^3 - n^2 + 14n - 16}{4}.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[证明概要]
+令 $A = A_0 + A_0 \tilde{P} U(t) \tilde{P}^{-1} = A_0 \tilde{P}(I_n + U(t))\tilde{P}^{-1}$，$B = A_0 \tilde{P} Y(t) \tilde{P}^{-1}$。由 $\det\nolimits_n(I_n + U(t)) = 1$ 知 $\det\nolimits_n(A) = \det\nolimits_n(A_0)$，且 $A^{-1} B = \tilde{P}(I_n + U(t))^{-1} Y(t) \tilde{P}^{-1}$。应用引理~\ref{lem:carry} 并利用迹的循环不变性，等式 $\per_n(A_0 + X(t)) = \per_n(A_0)$ 等价于
+\[
+  2\Big(\det\nolimits_n(A_0)\tr\big((I_n + U(t))^{-1} Y(t)\big) + \oddperm_n(A) - \oddperm_n(A_0)\Big) = 0
+\]
+在 $R[t_{ij}]$ 中成立。由于 $\ker(\cdot 2) = 2R$ 且 $\det\nolimits_n(\bar{A}_0) \in k^\times$ 可逆，将 $Y(t)$ 乘以 $\det\nolimits_n(A_0)^{-1}$ 并模 $2$ 约化，即得 $\tr(P(t)\bar{Y}(t)) = \Delta_n(\bar{A}_0, \bar{P})(t)$。又因 $P(t)$ 为上三角矩阵，$\bar{Y}(t)$ 的严格上三角分量在 $\tr(P(t)\bar{Y}(t))$ 中恒为零，故可将 $\bar{Y}$ 限制到下三角子空间 $M_n^{\le}(k)$ 而不改变像空间，由此证得（1）。结合下一节（定理~\ref{thm:prop3-ker}）的核维数 $\dim_k \ker(\Leff) = \frac{n^3 - 7n + 8}{2}$ 与秩-零化度定理，立得（2）。
+\end{proof}
+
+对于后续在有限域 $\FF_2$ 上的轨道约化，以下两条对称性起着决定性作用：
+
+\begin{proposition}[Borel 右不变性与双侧置换不变性]\label{prop:symmetries}
+在 $\FF_2$ 上，设 $\bar{A}_0, \bar{P} \in \GL_n(\FF_2)$。
+\begin{enumerate}
+  \item \textbf{（Borel 右不变性）}对任意上三角可逆矩阵 $B \in B_n(\FF_2)$，$\Delta_n(\bar{A}_0, \bar{P} B) \in \im(\Leff)$ 当且仅当 $\Delta_n(\bar{A}_0, \bar{P}) \in \im(\Leff)$。因而模 $4$ 可提升性仅依赖于 $\bar{P}$ 在完全旗流形 $\GL_n(\FF_2)/B_n(\FF_2)$ 中所确定的完全旗。
+  \item \textbf{（双侧置换不变性）}对任意置换 $\sigma, \tau \in S_n$，记 $Q_\sigma, Q_\tau$ 为相应置换矩阵，则
+  \[
+    \Delta_n(Q_\sigma \bar{A}_0 Q_\tau^{-1},\, Q_\tau \bar{P}) = \Delta_n(\bar{A}_0, \bar{P}).
+  \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[证明概要]
+（1）由 $B U(t) B^{-1}$ 为变量 $t_{ij}$ 的可逆线性变量替换直接推出，该替换诱导 $\im(\Leff)$ 的线性自同构。（2）当 $\sigma \tau^{-1}$ 为偶置换时，$\oddperm_n$ 直接不变；当 $\sigma \tau^{-1}$ 为奇置换时，$\oddperm_n$ 变为偶置换和 $\operatorname{evenperm}_n = \det\nolimits_n + \oddperm_n$，而 $\det\nolimits_n(\bar{A}_0 + \bar{A}_0 \bar{P} U(t) \bar{P}^{-1}) = \det\nolimits_n(\bar{A}_0)$ 与常数项 $\det\nolimits_n(\bar{A}_0)$ 在差值 $\Delta_n$ 中精确抵消。
+\end{proof}
+
+\section{特征无关的核空间显式基与仿射行列式 Fano 切空间}
+
+本节彻底去除特征 $2$ 限制。设 $k$ 为\textbf{任意域}（包括 $\operatorname{char} k = 0$ 或任意奇素数），$n \ge 2$。令
+\[
+  P^{(k)}(t) := (I_n + U(t))^{-1} = \sum_{r=0}^{n-1} (-1)^r U(t)^r \in M_n(k[t_{ij}]),
+\]
+并定义特征无关的有效线性化算子
+\[
+  \Leff^{(k)} : \operatorname{Hom}_k(\un, M_n^{\le}(k)) \longrightarrow k[t_{ij}],
+  \qquad
+  \Leff^{(k)}(Y)(t) := \tr\!\big(P^{(k)}(t) Y(t)\big).
+\]
+
+\begin{lemma}[变量取反对合与核空间等价]\label{lem:negvars}
+令 $\iota : k[t_{ij}] \to k[t_{ij}]$ 为由 $\iota(t_{ij}) = -t_{ij}$ 定义的 $k$-代数对合。则对任意交换环 $k$，有 $\iota(P(t)) = P^{(k)}(t)$ 且 $\iota(\Leff(Y)) = -\Leff^{(k)}(Y)$，从而
+\[
+  \ker\!\big(\Leff^{(k)}\big) = \ker(\Leff).
+\]
+\end{lemma}
+
+这一观察使我们可以将无符号路径矩阵 $P(t)$ 的组合系数提取技术直接迁移至任意交换环 $k$。
+
+\begin{theorem}[命题 3（第一部分）：特征无关的核维数与三族显式合冲基]\label{thm:prop3-ker}
+设 $k$ 为任意域，$n \ge 2$。则 $\ker(\Leff^{(k)})$ 的维数为
+\[
+  \dim_k \ker\!\big(\Leff^{(k)}\big) = \frac{n^3 - 7n + 8}{2},
+\]
+且其一组显式 $k$-基由如下三族带符号合冲（syzygies）给出：
+\begin{enumerate}
+  \item \textbf{对角冗余族}（共 $\binom{n}{2}(n-1)$ 个）：对任意 $(i,j) \in \mathrm{Edge}(n)$ 及 $1 \le a < n$，
+  \[
+    t_{ij} P^{(k)}_{aa} - t_{ij} P^{(k)}_{00} = 0;
+  \]
+  \item \textbf{相邻边交换族}（共 $\binom{n-1}{2}$ 个）：对任意 $0 \le i < l < n-1$，
+  \[
+    t_{i,i+1} P^{(k)}_{l,l+1} - t_{l,l+1} P^{(k)}_{i,i+1} = 0;
+  \]
+  \item \textbf{长路径合冲族}（共 $\binom{n-2}{2}$ 个）：对任意 $0 \le a, c < n$ 满足 $a + 3 \le c$，
+  \[
+    \sum_{a < b < c} \Big(t_{ab} P^{(k)}_{bc} - t_{bc} P^{(k)}_{ab}\Big) = 0.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[证明概要]
+三条恒等式的验证均为直接代数计算：（1）源于 $P^{(k)}_{aa} = 1 = P^{(k)}_{00}$；（2）源于相邻边路径项 $P^{(k)}_{l,l+1} = -t_{l,l+1}$；（3）源于由 $(I_n + U) P^{(k)} = I_n = P^{(k)} (I_n + U)$ 在 $(a,c)$ 位置（$a < c$）导出的左右路径递推关系 $\sum_{a<b<c} t_{ab} P^{(k)}_{bc} = -P^{(k)}_{ac} - t_{ac} = \sum_{a<b<c} P^{(k)}_{ab} t_{bc}$。
+
+为证三族合冲构成一组基，构造坐标投影映射
+\[
+  \pi : \ker\!\big(\Leff^{(k)}\big) \longrightarrow k^{\binom{n}{2}(n-1)} \oplus k^{\binom{n-1}{2}} \oplus k^{\binom{n-2}{2}},
+\]
+分别读取（1）非零对角元 $c(e, (a,a))$（$a \ge 1$），（2）有序相邻边对 $c((i,i+1), (l,l+1))$（$i < l$），（3）首步分解元 $c((a,a+1), (a+1,c))$（$a + 3 \le c$）。直接检验表明 $\pi$ 将三族合冲映为目标空间的标准基，故 $\pi$ 满射。再结合引理~\ref{lem:negvars}，通过按单项式次数逐级提取 $\Leff(c) = 0$ 的系数：一次项 $t_e$ 消去全部对角分量；二次项 $t_{e_1}^2$ 与 $t_{e_1} t_{e_2}$ 推出反对称性 $c(e_1, e_2) = -c(e_2, e_1)$ 及 $c(e, e) = 0$；仅用三次路径单项式对跨度 $v - u \ge 2$ 做强归纳即可依次消去相邻-非相邻与非相邻-非相邻两类剩余分量，从而 $\pi$ 单射。注：当 $c = a + 2$ 时，长路径和式仅余单项 $b = a+1$，恰与第（2）族中 $(i,l)=(a,a+1)$ 重合，故第（3）族取 $a + 3 \le c$ 既无遗漏亦无重复计数。将三族基数相加即得
+\[
+  \binom{n}{2}(n-1) + \binom{n-1}{2} + \binom{n-2}{2} = \frac{n^3 - 7n + 8}{2}. \qedhere
+\]
+\end{proof}
+
+下面依据 Fano 概形与一阶无穷小形变理论的标准框架\cite{AltmanKleiman1977,Hartshorne2010,EisenbudHarris2016}，将这一纯代数定理对接至代数几何（与射影行列式及积和式 Fano 概形研究\cite{ChanIlten2015,DebarreManivel1998}相呼应）。考虑对偶数环 $k[\varepsilon]/(\varepsilon^2)$（在 Lean 4 中由 \texttt{TrivSqZeroExt k k} 实现）。线性子空间 $\un \subset Z_n$ 对应于过原点的 $\binom{n}{2}$ 维线性子空间 Fano 概形 $F_{\binom{n}{2}}(Z_n)$（作为 $\operatorname{Gr}\!\big(\binom{n}{2}, M_n(k)\big)$ 的闭子概形）的一个 $k$-有理点 $[\un]$。在 Grassmann 流形 $\operatorname{Gr}\!\big(\binom{n}{2}, M_n(k)\big)$ 的标准仿射开邻域（以 $M_n^{\le}(k)$ 为补空间）中，$[\un]$ 处的一阶切向量唯一参数化为线性映射 $D \in \operatorname{Hom}_k(\un, M_n^{\le}(k))$，对应于一阶变形子空间 $\{U(t) + \varepsilon Y_D(t)\}$。该切向量属于 $T_{[\un]} F_{\binom{n}{2}}(Z_n)$，当且仅当在 $k[\varepsilon]/(\varepsilon^2)[t_{ij}]$ 中恒有 $\det\nolimits_n(I_n + U(t) + \varepsilon Y_D(t)) = 1$。
+
+\begin{theorem}[命题 3（第二部分）：仿射行列式 Fano 切空间维数与非约化性]\label{thm:prop3-fano}
+设 $k$ 为任意域，$n \ge 2$，记 $Z_n = \{X \in M_n(k) : \det\nolimits_n(I_n + X) = 1\}$。则：
+\begin{enumerate}
+  \item 在 $k[\varepsilon]/(\varepsilon^2)[t_{ij}]$ 中恒有 Jacobi 一阶行列式展开式\cite{HornJohnson2013}
+  \[
+    \det\nolimits_n\!\big(I_n + U(t) + \varepsilon Y_D(t)\big) = 1 + \varepsilon\,\Leff^{(k)}(D)(t).
+  \]
+  \item Fano 概形 $F_{\binom{n}{2}}(Z_n)$ 在 $[\un]$ 处的 Zariski 切空间满足 $k$-线性同构 $T_{[\un]} F_{\binom{n}{2}}(Z_n) \cong \ker(\Leff^{(k)})$，因而
+  \[
+    \dim_k T_{[\un]} F_{\binom{n}{2}}(Z_n) = \frac{n^3 - 7n + 8}{2}.
+  \]
+  \item 特别地，对任意 $n \ge 3$，均有严格不等式
+  \[
+    \dim_k T_{[\un]} F_{\binom{n}{2}}(Z_n) = \frac{n^3 - 7n + 8}{2} > \binom{n}{2} = \dim(\GL_n / B_n),
+  \]
+  故 $F_{\binom{n}{2}}(Z_n)$ 在 $[\un]$ 处是非约化（奇异）的（事实上，对任意几何点 $V \in F_{\binom{n}{2}}(Z_n)(\bar{k})$ 及 $X \in V$，伸缩替换给出 $\det\nolimits_n(I_n + tX) \equiv 1$，故 $V$ 中每个矩阵均幂零；由 Gerstenhaber 定理\cite{Gerstenhaber1958}，$\bar{k}$ 上所有 $\binom{n}{2}$ 维幂零矩阵线性空间均与 $\un$ 在 $\GL_n(\bar{k})$ 下共轭，从而约化概形 $(F_{\binom{n}{2}}(Z_n)_{\bar{k}})_{\mathrm{red}} \cong \GL_n / B_n$ 维数精确为 $\binom{n}{2}$，严格小于切空间维数 $\frac{n^3 - 7n + 8}{2}$）。
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{低阶维数参数对照表（适用于任意域 $k$）}
+\label{tab:dims}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}} r r r r r r @{}}
+\toprule
+$n$ & $\dim(\GL_n/B_n) = \binom{n}{2}$ & $\dim \operatorname{Hom}(\un, M_n^{\le})$ & $\dim \ker(\Leff^{(k)})$ & $\dim \im(\Leff^{(k)})$ & 超额维数 $\dim T - \binom{n}{2}$ \\
+\midrule
+$2$ & $1$  & $3$   & $1$  & $2$   & $0$ \\
+$3$ & $3$  & $18$  & $7$  & $11$  & $4$ \\
+$4$ & $6$  & $60$  & $22$ & $38$  & $16$ \\
+$5$ & $10$ & $150$ & $49$ & $101$ & $39$ \\
+$6$ & $15$ & $315$ & $91$ & $224$ & $76$ \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\section{低维情形的全员幸存性：\texorpdfstring{$n = 3$}{n=3} 与 \texorpdfstring{$n = 4$}{n=4}}
+
+在建立了一般理论框架后，我们转向具体阶数上的模 $4$ 提升分类。令人意外的是，尽管 $n = 3, 4$ 处切空间维数已经大幅超过旗流形维数，所有可逆基点在这两个阶数下均能找到通过模 $4$ 检验的旗。
+
+\subsection{\texorpdfstring{$n = 3$}{n=3}：\texorpdfstring{$\GL_3(\FF_2)$}{GL\_3(F\_2)} 中全部 168 个基点的完全分类}
+
+当 $n = 3$ 时，$\Delta_3$ 落于 $3$ 个变量的次数 $\le 3$ 且无常数项的多项式空间中（维数为 $3 + 6 + 10 = 19$），而 $\dim_{\FF_2} \im(\Leff) = 11$，故 $\im(\Leff)$ 恰由 $19 - 11 = 8$ 条显式线性障碍方程精确刻画。$\GL_3(\FF_2)$ 共有 $168$ 个矩阵，其完全旗流形 $\GL_3(\FF_2)/B_3(\FF_2)$ 共有 $168 / 8 = 21$ 个完全旗，每个旗由非零列向量 $v \in \FF_2^3 \setminus \{0\}$ 与正交非零行向量 $w \in \FF_2^3 \setminus \{0\}$（满足 $v \cdot w = 0$）唯一确定。
+
+\begin{theorem}[$n = 3$ 全量分类定理]\label{thm:n3}
+在 $\GL_3(\FF_2)$ 的全部 $168 \times 21 = 3{,}528$ 个（基点，完全旗）对中，满足全部 $8$ 条模 $4$ 障碍方程的对数精确为 $2{,}592$ 个，且按每个基点所拥有的通过旗数量呈现表~\ref{tab:gl3} 所示的精确分布。特别地，对任意 $\bar{A}_0 \in \GL_3(\FF_2)$，至少存在 $12$ 个通过模 $4$ 检验的完全旗，因此 $\GL_3(\FF_2)$ 中不存在全局阻断基点。
+\end{theorem}
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{$\GL_3(\FF_2)$ 中 $168$ 个基点按通过旗数量的精确分布}
+\label{tab:gl3}
+\begin{tabularx}{\linewidth}{X r r r}
+\toprule
+\textbf{基点类型} & \textbf{通过旗数 / 21} & \textbf{基点个数} & \textbf{贡献通过配对数} \\
+\midrule
+高通过类 & $18$ & $18$  & $324$ \\
+一般类   & $16$ & $108$ & $1{,}728$ \\
+次低类   & $13$ & $36$  & $468$ \\
+置换矩阵类（$S_3$） & $12$ & $6$ & $72$ \\
+\midrule
+\textbf{总计} & $\ge 12$ & $\mathbf{168}$ & $\mathbf{2{,}592 / 3{,}528}$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{\texorpdfstring{$n = 4$}{n=4}：\texorpdfstring{$\GL_4(\FF_2)$}{GL\_4(F\_2)} 与 \texorpdfstring{$\GL_4(\ZZ/4\ZZ)$}{GL\_4(Z/4Z)} 上的全员幸存证书}
+
+当 $n = 4$ 时，$|\GL_4(\FF_2)| = 20{,}160$，直接逐一构造 $\im(\Leff)$ 原像规模过大。然而利用命题~\ref{prop:symmetries}（2）的双侧置换不变性，可以将全部 $20{,}160$ 个矩阵按 $S_4 \times S_4$ 的左右乘双陪集进行精确划分：每个 $\bar{A}_0 \in \GL_4(\FF_2)$ 均等价于仅 $51$ 个双陪集代表元之一。
+
+\begin{theorem}[$n = 4$ 全员幸存定理]\label{thm:n4}
+\leavevmode
+\begin{enumerate}
+  \item 对任意 $\bar{A}_0 \in \GL_4(\FF_2)$，存在 $\bar{P} \in \GL_4(\FF_2)$ 使得 $\Delta_4(\bar{A}_0, \bar{P}) \in \im(\Leff)$。事实上，$51$ 个 $S_4 \times S_4$ 双陪集代表元均配有显式幸存旗与显式稀疏 $\Leff$-原像（跨全部 $51$ 个代表元总计仅 $190$ 个非零项）。
+  \item 由于 $\bar{P} \in \GL_4(\FF_2)$ 的任意逐项提升 $\tilde{P} \in M_4(\ZZ/4\ZZ)$ 均满足 $\det\nolimits_4(\tilde{P}) \equiv 1 \pmod{2}$，从而自动属于 $(\ZZ/4\ZZ)^\times$（即 $\tilde{P} \in \GL_4(\ZZ/4\ZZ)$），由定理~\ref{thm:prop1} 立得：对任意 $A_0 \in \GL_4(\ZZ/4\ZZ)$，均存在 $\tilde{P} \in \GL_4(\ZZ/4\ZZ)$ 与线性矩阵函数 $Y(t) = \sum_{i<j} t_{ij} D_{ij}$ 使得切片 $X(t) = A_0 \tilde{P}(U(t) + 2Y(t))\tilde{P}^{-1}$ 满足 $\per_4(A_0 + X(t)) = \per_4(A_0) \in (\ZZ/4\ZZ)[t_{ij}]$。
+\end{enumerate}
+\end{theorem}
+
+\section{\texorpdfstring{$n = 5$}{n=5} 处的尖锐相变：模 4 全局非存在性}
+
+当阶数跃升至 $n = 5$ 时，情况发生本质反转：一阶模 $4$ 提升障碍首次能够彻底封杀全部完全旗。考虑显式单模矩阵 $A_0^{(5)} \in \SL_5(\ZZ/4\ZZ)$：
+\begin{equation}\label{eq:A05}
+  A_0^{(5)} := \begin{pmatrix}
+    0 & 1 & 1 & 1 & 1 \\
+    1 & 0 & 1 & 1 & 1 \\
+    1 & 1 & 0 & 1 & 1 \\
+    1 & 1 & 1 & 0 & 1 \\
+    1 & 1 & 1 & 1 & 1
+  \end{pmatrix} \in \SL_5(\ZZ/4\ZZ),
+  \qquad
+  \big(A_0^{(5)}\big)^{-1} = \begin{pmatrix}
+    3 & 0 & 0 & 0 & 1 \\
+    0 & 3 & 0 & 0 & 1 \\
+    0 & 0 & 3 & 0 & 1 \\
+    0 & 0 & 0 & 3 & 1 \\
+    1 & 1 & 1 & 1 & 1
+  \end{pmatrix}.
+\end{equation}
+记其模 $2$ 约化为 $\bar{A}_0^{(5)} \in \GL_5(\FF_2)$。注意 $A_0^{(5)}$ 在前四个坐标的对称群 $S_4$ 共轭作用下保持不变。
+
+\begin{theorem}[命题 2A：$n = 5$ 处的模 $4$ 全局非存在性]\label{thm:n5}
+对任意 $\bar{P} \in \GL_5(\FF_2)$，均有
+\[
+  \Delta_5(\bar{A}_0^{(5)}, \bar{P}) \notin \im(\Leff) \subset \FF_2[t_{ij}].
+\]
+特别地，不存在 $\tilde{P} \in \GL_5(\ZZ/4\ZZ)$ 及线性矩阵函数 $Y(t) = \sum_{0 \le i < j < 5} t_{ij} D_{ij} \in M_5((\ZZ/4\ZZ)[t_{ij}])$，使得切片 $X(t) = A_0^{(5)} \tilde{P}(U(t) + 2Y(t))\tilde{P}^{-1}$ 在 $(\ZZ/4\ZZ)[t_{ij}]$ 中满足 $\per_5(A_0^{(5)} + X(t)) = \per_5(A_0^{(5)})$。
+\end{theorem}
+
+\begin{proof}[证明与认证结构]
+证明由以下三步构成：
+\begin{enumerate}
+  \item \textbf{商空间与对称约化}：由命题~\ref{prop:symmetries}（1），$\GL_5(\FF_2)$（共 $9{,}999{,}360$ 个矩阵）模上三角 Borel 子群 $B_5(\FF_2)$（阶为 $2^{10} = 1{,}024$）后恰有 $9{,}765$ 个完全旗。再利用 $S_4$ 对前四坐标的共轭不变性（\texttt{deltaN\_conj\_perm}），全部 $9{,}765$ 个完全旗进一步折叠为仅 $693$ 个 $S_4$-轨道代表元。
+  \item \textbf{稀疏余核见证族}：构造 $20$ 个显式稀疏线性泛函 $\omega_0, \dots, \omega_{19} : \FF_2[t_{ij}] \to \FF_2$（全部仅涉及次数 $\le 3$ 的单项式系数和），在所有 $150$ 个 $\Leff$ 基向量上精确验证 $\omega_\ell(\Leff(E_{e,p})) = 0$，从而 $\omega_\ell|_{\im(\Leff)} \equiv 0$。
+  \item \textbf{全轨道阻断}：对全部 $693$ 个轨道代表元逐一显式指定见证编号 $\ell \in \{0,\dots,19\}$，通过纯内核可判定计算验证 $\omega_\ell(\Delta_5(\bar{A}_0^{(5)}, \bar{P})) = 1 \ne 0$，故 $\Delta_5(\bar{A}_0^{(5)}, \bar{P}) \notin \im(\Leff)$。结合定理~\ref{thm:prop1} 即得模 $4$ 全局非存在性。 \qedhere
+\end{enumerate}
+\end{proof}
+
+
+\begin{corollary}[特征 $0$ 域 $\QQ_2$ 上 $n = 5$ 的 $10$ 维平坦切片非存在性]\label{cor:q2-n5}
+将式~\eqref{eq:A05} 中的整矩阵 $A_0^{(5)}$ 视为 $\SL_5(\ZZ_2) \subset \GL_5(\QQ_2)$ 中的元素。则不存在任何 $10$ 维 $\QQ_2$-线性子空间 $W \subset M_5(\QQ_2)$，使得 $\per_5(A_0^{(5)} + X) = \per_5(A_0^{(5)})$ 对一切 $X \in W$ 恒成立。特别地，在有理数域 $\QQ \hookrightarrow \QQ_2$ 上亦不存在经过 $A_0^{(5)}$ 的 $10$ 维积和式常值平坦切片。
+\end{corollary}
+
+\begin{corollary}[块嵌入最大切片维数的精确等式]\label{cor:exact-block-dim}
+设域 $K$ 上 $A \in M_n(K)$ 满足 $\per_n(A) \neq 0$ 与 $\det C(A) \neq 0$，记 $d_{\max}(M)$ 为经过 $M$ 的最大积和式平坦仿射切片维数。则恒有精确等式
+\[
+  d_{\max}\bigl(A \oplus (1)\bigr) \;=\; d_{\max}(A) + n.
+\]
+特别地，对定理~\ref{thm:complex-n3} 中的显式族 $A_0^{(n)} = A_0^{(3)} \oplus I_{n-3}$，由 $d_{\max}(A_0^{(3)}) = 2$ 递推得 $d_{\max}(A_0^{(n)}) = \binom{n}{2} - 1$。
+\end{corollary}
+
+\begin{proof}
+上界 $d_{\max}(A \oplus (1)) \le d_{\max}(A) + n$ 直接由定理~\ref{thm:field-block-descent} 给出。下界则取 $A$ 的任意 $d_{\max}(A)$ 维平坦切片 $W_0 \subset M_n(K)$，构造 $(n+1)\times(n+1)$ 子空间
+\[
+  W := \left\{\begin{pmatrix} X & 0 \\ v^T & 0 \end{pmatrix} : X \in W_0,\; v \in K^n \right\}.
+\]
+因 $(A \oplus (1)) + \tilde{X}$ 的最后一列恒为 $(0,\dots,0,1)^T$，按最后一列展开即得 $\per_{n+1}((A\oplus(1)) + \tilde{X}) = \per_n(A+X) \equiv \per_n(A)$，从而 $\dim W = d_{\max}(A) + n$。这一精确等式表明块嵌入下降的 $+n$ 步长已达尖锐极限，同时也说明冲击更强的线性界 $d_{\max} = n - 1$ 必须脱离块对角基点族。
+\end{proof}
+
+\section{复数域 \texorpdfstring{$\mathbb{C}$}{C} 上的尖锐非存在性与加权 Fermat 极化界}\label{sec:complex-n11}
+
+\subsection{复数域与 \texorpdfstring{$\overline{\FF}_{103}$}{F103-bar} 上全体 \texorpdfstring{$n \ge 3$}{n >= 3} 的尖锐非存在性}
+
+\begin{theorem}[复数域 $\mathbb{C}$ 与 $\overline{\FF}_{103}$ 上全体 $n \ge 3$ 的尖锐非存在性]\label{thm:complex-n3}
+令显式整数基点
+\[
+  A_0^{(3)} := \begin{pmatrix} 1 & 1 & 2 \\ 1 & 2 & 3 \\ 2 & 3 & 7 \end{pmatrix} \in M_3(\ZZ),
+  \qquad
+  A_0^{(n)} := A_0^{(3)} \oplus I_{n-3} \in M_n(\ZZ) \quad (n \ge 3).
+\]
+则：
+\begin{enumerate}
+  \item $\per_3(A_0^{(3)}) = 50 \neq 0$，积和式余子矩阵 \[C(A_0^{(3)}) = \begin{pmatrix}23&13&7\\13&11&5\\7&5&3\end{pmatrix}\] 满足 $\det C(A_0^{(3)}) = 48 \neq 0$，且在 $\overline{\FF}_{103}$ 上不存在任何经过 $A_0^{(3)}$ 的 $3$ 维积和式平坦仿射切片（$\mathrm{Gr}(3, 8)$ 的全部 $\binom{8}{3} = 56$ 个 Schubert 胞腔在 $\FF_{103}$ 上的 F4 Gröbner 基均为 $\{1\}$）。
+  \item 对一切 $n \ge 3$，在 $K = \mathbb{C}$ 及 $K = \overline{\FF}_{103}$ 上，经过显式基点 $A_0^{(n)}$ 不存在任何 $\binom{n}{2}$ 维积和式平坦仿射切片 $A_0^{(n)} + W \subset \{\per_n = \per_n(A_0^{(n)})\}$。
+  \item 对一切 $n \ge 3$，存在非空 Zariski 开稠密子集 $\Omega_n \subset \GL_n(\mathbb{C})$，使得对任意基点 $A \in \Omega_n$，均不存在过 $A$ 的 $\binom{n}{2}$ 维复线性切片 $A + W \subset \{\per_n = \per_n(A)\}$。该维数阈值 $n \ge 3$ 绝对尖锐：在 $n = 2$ 时，$\binom{2}{2} = 1$，而对任意 $A \in M_2(\mathbb{C})$，二次曲线 $\{\per_2(X) = 0\} \cap H_1(A)$ 在 $\mathbb{P}^2(\mathbb{C})$ 上恒非空。
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+（1）因 $C_{1,1}(A_0^{(3)}) = 11 \not\equiv 0 \pmod{103}$，切超平面 $H_1(A_0^{(3)}) \subset M_3(\overline{\FF}_{103})$ 精确为 $8$ 维。任意 $3$ 维线性子空间 $W \subset H_1(A_0^{(3)})$ 必落入由行简化阶梯形主元三元组 $0 \le c_0 < c_1 < c_2 < 8$ 索引的 $\binom{8}{3} = 56$ 个互不相交的 Schubert 胞腔之一。在每个胞腔上，$6$ 个二次方程 $Q_2(A_0^{(3)}, B_r, B_s) = 0$ 与 $10$ 个三次方程 $Q_3(B_r, B_s, B_t) = 0$ 生成的多项式理想经 \texttt{msolve}（v0.7.5）\cite{BerthomieuEderSafeyElDin2021} 在 $\FF_{103}$ 上执行 F4 算法\cite{Faugere1999} 全部返回 $1 \in I$（$56/56$ 空胞腔，总耗时 $15.60$ 秒），故 $F_3(A_0^{(3)})(\overline{\FF}_{103}) = \emptyset$。
+
+（2）对于 $n = 3$ 与 $K = \mathbb{C}$，因 $\mathrm{Gr}(3, 8)$ 在 $\ZZ[1/11]$ 上为射影真概形，若 $F_3(A_0^{(3)})(\mathbb{C}) \neq \emptyset$，则由 Hilbert 零点定理必存在 $\overline{\QQ}$ 点，进而在某数域 $L$ 的 $103$-进赋值环 $\mathcal{O}_{L,\mathfrak{p}}$ 上按真性赋值判据\cite{Hartshorne1977} 延拓并约化得到 $\overline{\FF}_{103}$ 点，与（1）矛盾。故 $F_3(A_0^{(3)})(\mathbb{C}) = \emptyset$。又因 $\per_3(A_0^{(3)}) = 50$ 与 $\det C(A_0^{(3)}) = 48$ 在 $\mathbb{C}$ 与 $\overline{\FF}_{103}$ 中均非零，对 $A_0^{(n)} = A_0^{(3)} \oplus I_{n-3}$ 归纳应用定理~\ref{thm:field-block-descent}（任意域无损块嵌入下降）即得一切 $n \ge 3$ 的结论。
+
+（3）与定理~\ref{thm:complex-n11}（3）相同，由关联簇投影 $\pi_1 : \mathcal{I}_n \to M_n(\mathbb{C})$ 的真性及 $A_0^{(n)} \notin \pi_1(\mathcal{I}_n)$ 立得 $\Omega_n := \GL_n(\mathbb{C}) \setminus \pi_1(\mathcal{I}_n)$ 非空 Zariski 开稠密。
+\end{proof}
+
+\begin{remark}[$n = 3$ 的 $8$ 维 Cremona 例外超曲面与 $N/3$ 界尖锐性]\label{rem:gorenstein-bridge}
+虽然定理~\ref{thm:complex-n3} 证得过一般 $3 \times 3$ 复矩阵不存在 $3$ 维平坦切片，但特殊基点仍可出现例外：只要 $B \in M_3(\mathbb{C})$ 落在 $8$ 维三次超曲面 $\det(2\operatorname{diag}(B) - B) = 0$ 上（包含 $I_3 + J_3$；全 $1$ 矩阵 $J_3$ 虽不在该超曲面上，但另有复 $3$ 维切片），取其右核向量 $(c_0^{-1}, c_1^{-1}, c_2^{-1}) \in (\mathbb{C}^*)^3$ 即得显式 $3$ 维平坦切片 $X(x,y,z) = \bigl(\begin{smallmatrix}0 & c_1 x & -c_2 x \\ c_0 y & 0 & -c_2 y \\ c_0 z & -c_1 z & 0\end{smallmatrix}\bigr)$（其高斯映射 $X \mapsto C(X)$ 退化为 $3$ 维 Cremona 平面 $(x:y:z) \mapsto (yz:xz:xy)$。另一方面，定理~\ref{thm:hadamard-linear} 的常数 $1/3$ 在无约束的 $\mathbb{C}^N$ 中已达精确最优（取 $d$ 个互不相交的 $3$-元块即得 $d = N/3$），其与基座次数 $4$ 的标准分次 Artin Gorenstein 代数\cite{Stanley1978,MiglioreZanello2017,CerminaraGondimIlardiZappala2020}及自对偶码 Schur 平方理论\cite{Randriambololona2015,RodriguezPajaresRuanoSalizzoni2026}直接呼应。
+\end{remark}
+
+\begin{corollary}[小奇素数特征 $p \in \{5, 7, 11\}$ 上的全域 $n \ge 3$ 尖锐非存在性]\label{cor:small-odd-primes}
+在代数闭域 $\overline{\FF}_5$、$\overline{\FF}_7$ 与 $\overline{\FF}_{11}$ 上，分别取显式基点
+\[
+  A_5 = \begin{pmatrix}1&1&3\\3&4&3\\2&4&4\end{pmatrix}, \qquad
+  A_7 = \begin{pmatrix}3&6&6\\5&2&6\\3&1&2\end{pmatrix}, \qquad
+  A_{11} = \begin{pmatrix}2&1&5\\4&4&3\\2&9&2\end{pmatrix}.
+\]
+则对每个 $p \in \{5, 7, 11\}$，$\mathrm{Gr}(3, 8)$ 的全部 $56/56$ 个 Schubert 胞腔在 $\FF_p$ 上的 F4 Gr\"obner 基均为 $\{1\}$（脚本 \texttt{scripts/certify\_n3\_charp.py} 分别耗时 $5.29\,\mathrm{s}$、$6.63\,\mathrm{s}$、$22.72\,\mathrm{s}$，零非空、零超时）。结合任意域无损块嵌入下降定理~\ref{thm:field-block-descent}，在 $\overline{\FF}_5, \overline{\FF}_7, \overline{\FF}_{11}$ 上对一切 $n \ge 3$ 过 Zariski 泛型基点均不存在 $\binom{n}{2}$ 维积和式平坦仿射切片。
+\end{corollary}
+
+\begin{proposition}[素域 $\FF_3$ 上 $n = 3$ 的全员幸存性]\label{prop:f3-universal-survival}
+在有限素域 $\FF_3$ 上，\emph{每一个} $3 \times 3$ 矩阵 $A_0 \in M_3(\FF_3)$（全部 $3^9 = 19{,}683$ 个基点，无一例外）均存在 $3$ 维积和式平坦仿射切片 $A_0 + W \subset \{\per_3 = \per_3(A_0)\}$。
+\end{proposition}
+
+\begin{proof}
+按是否含零元与积和式取值对 $A_0 \in M_3(\FF_3)$ 分类：
+\begin{enumerate}
+  \item 若 $A_0$ 含零元（共 $19{,}171$ 个矩阵），则存在某对行 $(i, j)$ 使 $\det M_{ij} = 2 a_{k1}a_{k2}a_{k3} = 0$，由第~\ref{sec:structural-obstructions}~节双行精确维数定理即得 $3$ 维双行切片；
+  \item 若 $A_0$ 全非零且 $\per_3(A_0) = 0$（共 $32$ 个矩阵），零水平集自带 $3$ 维切片；
+  \item 若 $A_0$ 全非零且 $\per_3(A_0) \in \{1, 2\}$（共 $480$ 个矩阵），则全部 $6$ 条置换乘积 $p_\sigma = \prod_i a_{i,\sigma(i)}$ 均落在 $\{1, 2\} = \FF_3^*$ 中。因 $6$ 条乘积不可能全为 $1$（和为 $6 \equiv 0 \pmod 3$）也不可能全为 $2$（和为 $12 \equiv 0 \pmod 3$），必存在某条置换 $\sigma \in S_3$ 满足 $2 p_\sigma \equiv \per_3(A_0) \pmod 3$，即 $A_0$ 必然落在 $6$ 个 Cremona 例外三次超曲面之一上，从而存在显式 $3$ 维 Cremona 切片。
+\end{enumerate}
+脚本 \texttt{scripts/certify\_n3\_charp.py} 亦对全部 $19{,}683$ 个矩阵完成了穷举核验（未覆盖数为 $0$）。
+\end{proof}
+
+\begin{remark}[特征 $3$ 代数闭域上的例外性与 $q$-积和式延拓]\label{rem:char3-and-qperm}
+（1）\emph{特征 $3$ 在 $\overline{\FF}_3$ 上亦为例外特征}：即使在扩域 $\FF_9 = \FF_3[a]/(a^2+1)$ 上选取避开全部零元、全部 $9$ 个 $C_{ij}=0$、全部 $6$ 个 Cremona 三次超曲面、$\det = 0$、$\per_3 \pm \det_3 = 0$ 及 $\det C = 0$ 的泛型基点（例如 $A_0 = \bigl(\begin{smallmatrix}2+2a & a & 1+a \\ 1 & a & 2a \\ 2+a & 2+2a & 1\end{smallmatrix}\bigr)$），$\mathrm{Gr}(3,8)$ 上仍有 $4$ 个非空 $0$ 维重数点胞腔（重数为 $6$ 与 $12$）。这推翻了“$n = 3$ 处仅特征 $2$ 为例外特征”的朴素预期，与推论~\ref{cor:small-odd-primes} 中 $p \in \{5,7,11,103\}$ 的全空认证形成鲜明对照。
+（2）\emph{$q$-积和式（$q = 2$）与 $q = -1 + \varepsilon$ 连续镜像}：将 $\per_3$ 替换为 $q$-积和式 $\per_3^{(q)}(X) = \sum_{\sigma \in S_3} q^{\operatorname{inv}(\sigma)} \prod_i X_{i,\sigma(i)}$，在 $q = 2$ 与基点 $A_0^{(3)}$ 处，$\overline{\FF}_{103}$ 上全部 $56/56$ 个 Schubert 胞腔仍经 F4 认证全空（耗时 $24.79\,\mathrm{s}$，零非空、零超时），表明泛型非存在性不仅限于 $q = 1$；而在 $q = -1 + \varepsilon$ 的一阶连续极限下，Bruhat 胞腔 $w = (2,1,0)$ 上的 $8$ 个余核方程恒为零，呈现特征 $0$ 中与模 $4$ 幸存相对应的连续镜像。
+\end{remark}
+
+\subsection{高阶延拓：\texorpdfstring{$n \ge 5$}{n >= 5} 模 \texorpdfstring{$4/\QQ_2$}{4/Q2}、\texorpdfstring{$e=2$}{e=2} 分歧、实数 Hessian 与任意域下降}
+
+借助 Borel 右不变性与单坐标变量限制，可以将 $n = 5$ 的全局阻断无损推广至一切高维阶数 $n \ge 5$。
+
+\begin{lemma}[块嵌入向 $n-1$ 阶的精确下降]\label{lem:block-descent}
+设 $k$ 为任意特征 $2$ 的域，$n \ge 3$，$\bar{A} \in \GL_{n-1}(k)$，记块对角矩阵 $\bar{A} \oplus (1) := \operatorname{diag}(\bar{A}, 1) \in \GL_n(k)$。则对任意 $\bar{P} \in \GL_n(k)$，均存在 $\bar{P}' \in \GL_{n-1}(k)$，使得
+\[
+  \Delta_n\!\big(\bar{A} \oplus (1),\, \bar{P}\big) \in \im\!\big(\Leff^{(n)}\big)
+  \;\Longrightarrow\;
+  \Delta_{n-1}\!\big(\bar{A},\, \bar{P}'\big) \in \im\!\big(\Leff^{(n-1)}\big).
+\]
+\end{lemma}
+
+\begin{proof}
+记 $\bar{P}$ 的第 $n-1$ 行（末行）为 $r = (r_0, \dots, r_{n-1}) \in k^n \setminus \{0\}$，取其最左侧非零分量指标 $k^* := \min\{j : r_j \neq 0\}$。构造上三角可逆矩阵 $B \in B_n(k)$：令 $B_{k^*, k^*} = r_{k^*}^{-1}$，对一切 $j > k^*$ 令 $B_{k^*, j} = r_{k^*}^{-1} r_j$（特征 $2$ 下 $-1 = 1$），其余对角元为 $1$、非对角元为 $0$。则 $\tilde{P} := \bar{P} B \in \GL_n(k)$ 的末行恰为标准行向量 $e_{k^*}^T$。由命题~\ref{prop:symmetries}（1）（该证明对任意特征 $2$ 域 $k$ 成立），条件 $\Delta_n(\bar{A}\oplus(1), \bar{P}) \in \im(\Leff^{(n)})$ 等价于 $\Delta_n(\bar{A}\oplus(1), \tilde{P}) \in \im(\Leff^{(n)})$。
+
+记 $Q := \tilde{P}^{-1}$。由 $\tilde{P} Q = I_n$ 的末行得 $Q$ 的第 $k^*$ 行为 $e_{n-1}^T$。设 $\phi_{k^*} : \{0,\dots,n-2\} \xrightarrow{\sim} \{0,\dots,n-1\} \setminus \{k^*\}$ 为唯一保序双射，删去 $\tilde{P}$ 的第 $n-1$ 行与第 $k^*$ 列得 $\bar{P}' \in M_{n-1}(k)$，删去 $Q$ 的第 $k^*$ 行与第 $n-1$ 列得 $Q' \in M_{n-1}(k)$。对任意 $0 \le i, j \le n-2$，因 $Q_{k^*, j} = 0$，有
+\[
+  \delta_{ij} = (\tilde{P} Q)_{i,j} = \tilde{P}_{i, k^*} Q_{k^*, j} + \sum_{m \neq k^*} \tilde{P}_{i,m} Q_{m,j} = (\bar{P}' Q')_{i,j},
+\]
+故 $\bar{P}' \in \GL_{n-1}(k)$ 且 $(\bar{P}')^{-1} = Q'$。
+
+定义变量限制同态 $\rho_{k^*} : k[t_{ij}]_{0 \le i < j < n} \to k[t_{ab}]_{0 \le a < b < n-1}$，将所有与 $k^*$ 相连的边变量 $t_{i,k^*}, t_{k^*,j}$ 置 $0$，并将剩余边变量按 $\phi_{k^*}^{-1}$ 保序重标。令 $U_n|_{k^*=0} := \rho_{k^*}(U_n(t))$，其第 $k^*$ 行与第 $k^*$ 列全为零。于是 $\tilde{P}\, U_n|_{k^*=0}\, Q$ 的末行全为零（因 $\tilde{P}_{n-1, a} = 0$ 对一切 $a \neq k^*$ 成立），且左上 $(n-1)\times(n-1)$ 子块恰为 $\bar{P}' U_{n-1}(t) (\bar{P}')^{-1}$。因此
+\[
+  (\bar{A} \oplus (1)) + (\bar{A} \oplus (1))\,\tilde{P}\, U_n|_{k^*=0}\, Q
+  = \begin{pmatrix} \bar{A} + \bar{A}\,\bar{P}' U_{n-1}(t)(\bar{P}')^{-1} & * \\ 0 & 1 \end{pmatrix}.
+\]
+因末行为 $(0,\dots,0,1)$，一切贡献于 $\oddperm_n$ 的奇置换必固定 $n-1$，右上列 $*$ 贡献为零，故 $\rho_{k^*}(\Delta_n(\bar{A} \oplus (1), \tilde{P})) = \Delta_{n-1}(\bar{A}, \bar{P}')$。
+
+另一方面，对 $\Leff^{(n)}$ 的任意基元 $t_e P_n(t)_{uv}$（$e \in \mathrm{Edge}(n)$，$u \le v$）：若 $k^* \in e$，则 $\rho_{k^*}(t_e P_n(t)_{uv}) = 0$；若 $k^* \notin e$ 且 $u = v = k^*$，则 $\rho_{k^*}(t_e P_n(t)_{k^*,k^*}) = t_{\phi_{k^*}^{-1}(e)} \cdot 1 = t_{\phi_{k^*}^{-1}(e)} P_{n-1}(t)_{0,0} \in \im(\Leff^{(n-1)})$；若 $k^* \notin e$、$u < v$ 且 $k^* \in \{u, v\}$，则一切 $u \to v$ 路径均含与 $k^*$ 相连的边，故 $\rho_{k^*}(P_n(t)_{uv}) = 0$；若 $k^* \notin e \cup \{u, v\}$，则仅不经 $k^*$ 的路径留存，记 $e' = \phi_{k^*}^{-1}(e)$、$(u',v') = (\phi_{k^*}^{-1}(u), \phi_{k^*}^{-1}(v))$，则 $\rho_{k^*}(t_e P_n(t)_{uv}) = t_{e'} P_{n-1}(t)_{u'v'} \in \im(\Leff^{(n-1)})$。从而 $\rho_{k^*}(\im(\Leff^{(n)})) \subseteq \im(\Leff^{(n-1)})$，两边作用 $\rho_{k^*}$ 即证结论。
+\end{proof}
+
+\begin{theorem}[全维数 $n \ge 5$ 的模 $4$ 与 $\QQ_2$ 全局非存在性]\label{thm:general-n-ge-5}
+对任意整数 $n \ge 5$，定义显式单模整矩阵 $A_0^{(n)} := A_0^{(5)} \oplus I_{n-5} \in \SL_n(\ZZ)$。则：
+\begin{enumerate}
+  \item \textbf{（模 $4$ 全局非存在性）}对任意 $\bar{P} \in \GL_n(\FF_2)$，均有 $\Delta_n(\bar{A}_0^{(n)}, \bar{P}) \notin \im(\Leff^{(n)})$。从而在 $\ZZ/4\ZZ$ 上不存在经过 $A_0^{(n)}$、模 $2$ 与 $\un$ 共轭的 $\binom{n}{2}$ 维积和式常值线性切片。
+  \item \textbf{（特征 $0$ 域 $\QQ_2$ 与 $\QQ$ 上的全局非存在性）}在 $M_n(\QQ_2)$（以及 $M_n(\QQ)$）中，不存在任何 $\binom{n}{2}$ 维线性子空间 $W$ 使得 $\per_n(A_0^{(n)} + X) = \per_n(A_0^{(n)})$ 对一切 $X \in W$ 恒成立。
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+（1）以定理~\ref{thm:n5}（$n = 5$）为归纳基例，反复应用引理~\ref{lem:block-descent} 对 $n \ge 5$ 归纳即得 $\Delta_n(\bar{A}_0^{(n)}, \bar{P}) \notin \im(\Leff^{(n)})$，再结合定理~\ref{thm:prop1} 即证模 $4$ 非存在性。（2）与推论~\ref{cor:q2-n5} 的证明完全平行：对任意 $n \ge 5$，由 $\ZZ_2$-饱和格约化、$\overline{\FF}_2$ 上的 Gerstenhaber 定理\cite{Gerstenhaber1958}（配合公共核完全旗向 $\FF_2$ 的有理下降）及 $\ZZ/4\ZZ$ 上的 Nakayama 局部基规范化，将 $\QQ_2$ 上的 $\binom{n}{2}$ 维平坦切片归约为（1）并导出矛盾。
+\end{proof}
+
+\begin{remark}[基于 Singular 的 $\QQ_2^{\mathrm{unr}}$ 无分歧延拓与 $n=3$ 局部 Artin 环结构]\label{rem:singular-ext}
+利用 $A_0^{(5)}$ 的前四行 $S_4$ 对称性，整个旗流形 $\GL_5(\overline{\FF}_2)/B_5(\overline{\FF}_2)$ 模 $S_4$ 可由仅 $5$ 个仿射胞腔 $C_0,\dots,C_4$（自由变量数 $6,\dots,10$）完全覆盖。在 Singular 4.3.1\cite{DeckerGreuelPfisterSchoenemann} 中联立次数 $\le 3$ 的全部 $186$ 个余核见证方程并计算 \texttt{slimgb}，全部 $5$ 个胞腔均给出单位理想 $\langle 1 \rangle$（总耗时 $9.46\,\mathrm{s}$），从而在 $\overline{\FF}_2$ 上确立了 $\mathcal{V}_{\mathrm{unram}}(\overline{\FF}_2) = \emptyset$。将其作为归纳基例代入引理~\ref{lem:block-descent}，即得定理~\ref{thm:general-n-ge-5} 对任意特征 $2$ 域上的 Witt 环 $W_2(k)$、最大无分歧扩域 $\QQ_2^{\mathrm{unr}}$ 以及一切在素数 $2$ 处无分歧的数域 $K/\QQ$ 均成立。此外，针对 $n = 3$ 的切空间非约化结构，Singular 测得 $F_3(Z_3)$ 在 $[\mathfrak{u}_3]$ 处的横截切片在特征 $2$ 与特征 $0$ 下均为重数 $26$、Hilbert 函数 $(1,4,9,9,3)$、精确幂零指数 $N_3 = 5$ 的 $0$ 维 Artin 概形。
+\end{remark}
+
+\begin{theorem}[$e = 2$ 分歧环的模 $\pi^4$ 尖锐性与模 $\pi^5$ 全局非存在性]\label{thm:e2-ramified}
+设 $A_0^{(5)} \in \SL_5(\ZZ)$ 为式~\eqref{eq:A05} 中的单模整矩阵。
+\begin{enumerate}
+  \item \textbf{（模 $\pi^4$ 尖锐性与 $\pi^4$ 阶显式障碍，Lean 4 认证）} 定理~\ref{thm:n5} 与定理~\ref{thm:general-n-ge-5} 中的无分歧假设（$e = 1$）是\emph{尖锐}的：在分歧环 $\ZZ[\sqrt{2}]/(4) \cong \ZZ[\pi]/(\pi^2 - 2, \pi^4)$ 上，显式 $18$ 项 $\{0,1\}$ 矩阵族
+  \[
+    M(t) = A_0^{(5)} + A_0^{(5)} P\bigl(U(t) + \sqrt{2}\,Y_1(t) + 2\,Y_2(t) + 2\sqrt{2}\,Y_3(t)\bigr)P^{-1}
+  \]
+  其中 $P = I_5 + E_{21} + E_{30} + E_{34} + E_{43} - E_{33} - E_{44} \in \GL_5(\ZZ)$（$\det P = -1$），且
+  \begin{align*}
+    Y_1(t) &= (t_{04} + t_{24})(E_{00} + E_{44}) + t_{34}(E_{22} + E_{33}),\\
+    Y_2(t) &= t_{12}(E_{21} + E_{31} + E_{32}) + t_{13}E_{21} + t_{23}E_{00},\\
+    Y_3(t) &= (t_{04} + t_{24})(E_{00} + E_{32}) + (t_{12} + t_{13} + t_{23})E_{43}.
+  \end{align*}
+  该矩阵族在 $(\ZZ[\sqrt{2}]/(4))[t_{01},\dots,t_{34}]$ 中逐项满足 $\per_5(M(t)) \equiv 53 \equiv 1 \pmod{4}$；同期 $\det_5(M(t)) \bmod 4$ 仍有 $12$ 个非常数项，恰好与 $2\,\oddperm_5(M(t))$ 精确抵消。然而提升至模 $\pi^5 = 4\sqrt{2}$ 后，$\per_5(M(t))$ 中 $t_{01}$ 的一次项系数恰为 $4 = \pi^4 \neq 0 \in \ZZ[\sqrt{2}]/(4\sqrt{2})$。
+  \item \textbf{（全体 $e = 2$ 分歧环模 $\pi^5$ 与二次代数数域的全局非存在性）} 设 $R$ 为任意以 $\overline{\FF}_2$ 为剩余域、满足 $2 = u_0\pi^2 + u_1\pi^3 + u_2\pi^4 + \cdots$（$u_0 \in R^\times$，分歧指数 $e = 2$）的离散赋值环。则在 $R/(\pi^5)$ 上不存在任何经过 $A_0^{(5)}$、模 $\pi$ 与 $\mathfrak{u}_5$ 共轭的 $10$ 维积和式常值平坦切片。特别地，对任意二次代数数域 $\QQ(\sqrt{d})$（其在素数 $2$ 处分歧指数 $e \in \{1,2\}$）以及任意 $e \le 2$ 的 $2$-进局部域 $K/\QQ_2$，在 $M_5(K)$ 中均不存在经过 $A_0^{(5)}$ 的 $10$ 维积和式常值线性子空间。
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[证明概要]
+（1）由 Lean 4 模块 {\small\texttt{PermSlices/\allowbreak RealAndRamified.lean}} 中的 {\small\texttt{e2\_mod4\_\allowbreak explicit\_\allowbreak slice\_\allowbreak permanent\_\allowbreak eq\_const}} 与 {\small\texttt{e2\_mod\_pi5\_\allowbreak explicit\_obstruction}} 通过纯内核多项式展开直接机器认证。
+
+（2）按 $2 = \pi^2(1 + u_1\pi + u_2\pi^2 + \cdots)$（经 $\pi$ 的单位重标可规约 $u_0 = 1$）逐阶展开至 $\pi^4$。首先，在模 $\pi^4$ 层级，结合 \texttt{msolve 0.7.5} 与辛各向同性参数化（$Y_1 \in \ker(\Leff)$ 受二次 $2$-进进位约束），全部 $5$ 个 $S_4$-旗胞腔上的幸存轨迹精确分解为 $4$ 个孤立 $\FF_2$-点（胞腔 $C_2$ 的 $C_{2,5}, C_{2,6}$ 与胞腔 $C_3$ 的 $C_{3,1}, C_{3,2}$）以及 $9$ 条单参数仿射曲线（$C_2$ 的 $1$ 条与 $C_1$ 的 $8$ 条，其上恒有 $q_0 = q_1 = 0, q_2 = 1$）。随后在模 $\pi^5$（即 $\pi^4$ 阶）引入 $2{,}795$ 维无进位余核支持（从全部 $3{,}003$ 个次数 $\le 5$ 单项式中剔除 $208$ 维普适 $\pi^2$ 进位支持），将全量线性与非线性松弛项——包含 $D^1(Y_2), D^1(Q_2), D^2(Y_1+G_1), B_2(Z_1,Y_3), e_2(Z_2)+B_2(Z_2,Z_2), B_3(Z_1,Z_1,Z_2)$ 以及精确 $4$-线性极化项 $e_4(Z_1)$——纳入线性相容性系统：
+\begin{itemize}
+  \item \textbf{$4$ 个孤立点}：对任意 $u_1, u_2 \in \overline{\FF}_2$，联立 $\pi^3$ 约束与无进位 $\pi^4$ 余核系统后，所有分支均给出非零残差（$l_{q=0}=0$ 分支残差维数分别为 $17, 3, 25, 1$；其余 $F = 0$ 与 $\mathrm{lead}=1$ 分支残差维数介于 $1$ 至 $57$ 之间，或在 $\pi^3$ 阶直接导出 $1 = 0$）。
+  \item \textbf{$9$ 条单参数曲线（$u \in \overline{\FF}_2 \setminus \{0,1\}$）}：$\pi^3$ 阶纯 $(u,a,b,l)+F$ 约化将全部 $l_{q=0}\neq 0$ 分支压紧至至多 $5$ 个常系数向量 $v_{\mathrm{iso}} \in \FF_2^4$。在精确符号 Witt 环 $W_2(\FF_2[x^2])$（令 $u = x^2$；对两条双曲线 $C_{1,8}, C_{1,13}$ 采用 Laurent 环 $W_2(\FF_2[x^2,x^{-2}])$）上构造多项式对偶证书 $A(x)w_k(x) \equiv 0$，验证对全部 $9$ 条曲线及全部 $6$ 类分支均有 $\gcd_k(b(x)\cdot w_k(x)) \mid x^a(x+1)^b$，从而一次性排除全体 $u \in \overline{\FF}_2 \setminus \{0,1\}$。
+  \item \textbf{$10$ 个去重 $\FF_2$-端点（$u \in \{0,1\}$）}：$6$ 个端点直接在全部 $6$ 个分支产生非零余核残差；$3$ 个端点结合 $\pi^3$ 线性约束与无进位 $\pi^4$ 封死；最后唯一幸存分支 $C_1(0,1,0)$（$v_2 = (1,1,0,1)$）将其 $7$ 个 $\pi^3$ 规范方程（强制 $g_1=g_3=g_6=g_7=g_8=0$）与 $3$ 个精确 $D^2$ $\pi^4$ 方程耦合，于 $0.01\,\mathrm{s}$ 内直接导出 $1 = 0$。
+\end{itemize}
+综上，$R/(\pi^5)$ 上无解。对任意二次域 $\QQ(\sqrt{d})$，素数 $2$ 的分歧指数 $e \in \{1,2\}$，由饱和格约化及上述结论与注记~\ref{rem:singular-ext} 即得全局非存在性。
+\end{proof}
+
+\begin{proposition}[实数域 $\mathbb{R}$ 上的二阶 Hessian 惯性阻断]\label{prop:real-hessian}
+在实矩阵空间 $M_n(\mathbb{R})$ 中，考虑过基点 $A$ 的积和式等值超曲面 $\per_n(A + X) = \per_n(A)$ 及其切超平面 $H_1(A) := \{X \in M_n(\mathbb{R}) : \operatorname{tr}(C_0(A)^T X) = 0\}$，其中 $C_0(A)_{ij} = \per_{n-1}(A^{(i,j)})$ 为积和式余子式矩阵。
+\begin{enumerate}
+  \item \textbf{（全 $1$ 矩阵族 $J_n$，$n \ge 5$）} 对全 $1$ 矩阵 $J_n$，二阶积和式二次型 $P_2(X) = \frac{(n-2)!}{2}\sum_{i_1 \neq i_2,\, j_1 \neq j_2} \allowbreak X_{i_1 j_1} X_{i_2 j_2}$ 限制在 $H_1(J_n) = \{\sum_{i,j} X_{ij} = 0\}$ 上的精确 Sylvester 惯性指数为 $\bigl(+(n-1)^2,\,-2(n-1),\,0\bigr)$。因而对任意满足 $\per_n(J_n + X) = n!$ 的实线性子空间 $W \subset M_n(\mathbb{R})$，均有
+  \[
+    \dim_{\mathbb{R}} W \;\le\; 2(n-1) \;<\; \binom{n}{2} \qquad (\forall\, n \ge 5).
+  \]
+  \item \textbf{（单模基点 $A_0^{(5)}$）} 对 $n = 5$ 时的单模整矩阵 $A_0^{(5)}$，二阶积和式二次型限制在 $24$ 维切超平面 $H_1(A_0^{(5)})$ 上满秩，经精确有理数合同对角化认证其 Sylvester 惯性指数为 $(+16,\,-8,\,0)$。因而任何满足 $\per_5(A_0^{(5)} + X) = 53$ 的实线性子空间 $W \subset M_5(\mathbb{R})$ 必满足
+  \[
+    \dim_{\mathbb{R}} W \;\le\; 8 \;<\; 10,
+  \]
+  从而无需借助 $2$-进提升即直接证得 $\mathbb{R}$（以及 $\QQ \hookrightarrow \mathbb{R}$）上经过 $A_0^{(5)}$ 的 $10$ 维积和式常值平坦切片非存在性。
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+将 $\per_n(A + \lambda X) = \per_n(A)$ 按 $\lambda$ 展开至二阶，任何平坦切片 $W$ 均须包含在 $H_1(A)$ 内，且为二阶二次型 $P_2|_{H_1(A)}$ 的全各向同性子空间。由 Sylvester 惯性定理与 Witt 定理，若非退化实二次型 $P_2|_{H_1(A)}$ 的惯性指数为 $(+p, -q, 0)$，则其最大全各向同性实子空间维数至多为 $\min(p, q)$。
+
+对（1），在 $H_1(J_n)$ 上记第 $i$ 行和 $R_i = \sum_j X_{ij}$、第 $j$ 列和 $C_j = \sum_i X_{ij}$（满足 $\sum_i R_i = \sum_j C_j = 0$）。由恒等式
+\[
+  \sum_{i_1 \neq i_2,\, j_1 \neq j_2} X_{i_1 j_1} X_{i_2 j_2}
+  = \Bigl(\sum_{i,j} X_{ij}\Bigr)^2 - \sum_{i=1}^n R_i^2 - \sum_{j=1}^n C_j^2 + \sum_{i,j} X_{ij}^2
+  = \sum_{i,j} X_{ij}^2 - \sum_{i=1}^n R_i^2 - \sum_{j=1}^n C_j^2,
+\]
+将 $H_1(J_n)$ 按 $S_n \times S_n$ 作用分解为三个在 $P_2$ 下两两正交的不可约子空间之和：$H_1(J_n) = V_{\mathrm{ds}} \oplus V_{\mathrm{row}} \oplus V_{\mathrm{col}}$，其中 $V_{\mathrm{ds}} = \{X : R_i = C_j = 0\}$ 维数为 $(n-1)^2$，其上 $Q(D) = \sum_{i,j} D_{ij}^2$ 严格正定；$V_{\mathrm{row}} = \{u\mathbf{1}^T : \sum u_i = 0\}$ 与 $V_{\mathrm{col}} = \{\mathbf{1}v^T : \sum v_j = 0\}$ 各为 $(n-1)$ 维，其上 $Q(u\mathbf{1}^T) = -n(n-1)\sum u_i^2$ 与 $Q(\mathbf{1}v^T) = -n(n-1)\sum v_j^2$ 均严格负定。故精确惯性指数为 $\bigl(+(n-1)^2,\,-2(n-1),\,0\bigr)$，当 $n \ge 5$ 时 $\min\bigl((n-1)^2, 2(n-1)\bigr) = 2(n-1) < \binom{n}{2}$。对（2），利用 $A_0^{(5)}$ 的前四行 $S_4$ 对称性，可在 $H_1(A_0^{(5)})$ 中显式构造出 $16$ 个整矩阵张成的 $5$-块两两 $P_2$-正交子空间 $V_+ = V_2 \oplus V_{\mathrm{alt3}} \oplus V_{\mathrm{std,anti}} \oplus V_{\mathrm{std,sym}} \oplus V_{\mathrm{triv}}$（维数分解 $2+3+3+6+2 = 16$），其分块 Gram 矩阵经显式平方和分解严格正定，故 $V_+ \cap W = \{0\}$，从而 $\dim_{\mathbb{R}} W \le 24 - 16 = 8 < 10$（该正定基与 $J_n$ 惯性界均已于 Lean 4 模块 {\small\texttt{PermSlices/\allowbreak RealAndRamified.lean}} 机器认证）。
+\end{proof}
+
+
+\begin{theorem}[任意域上的无损块嵌入下降]\label{thm:field-block-descent}
+设 $K$ 为任意域（特征任意），$n \ge 3$，$A \in M_{n-1}(K)$，记其 $(n-1) \times (n-1)$ 积和式余子式矩阵为
+\[
+  C(A)_{ij} := \per_{n-2}\!\bigl(A^{(i,j)}\bigr) \qquad (1 \le i,j \le n-1).
+\]
+假设 $\per_{n-1}(A) \neq 0$ 且 $\det C(A) \neq 0$，令 $\tilde{A} := A \oplus (1) \in M_n(K)$。则：
+\begin{enumerate}
+  \item \textbf{非退化性自动遗传}：$\per_n(\tilde{A}) = \per_{n-1}(A) \neq 0$，且
+  \[
+    C(\tilde{A}) = C(A) \oplus \bigl(\per_{n-1}(A)\bigr),
+    \qquad
+    \det C(\tilde{A}) = \det C(A) \cdot \per_{n-1}(A) \neq 0.
+  \]
+  \item \textbf{维数无损下降}：若 $M_n(K)$ 中存在 $d$ 维 $K$-线性子空间 $W$，满足多项式恒等式 $\per_n(\tilde{A} + X) = \per_n(\tilde{A})$（于 $W$ 上），则 $M_{n-1}(K)$ 中必存在维数 $\ge d - (n-1)$ 的 $K$-线性子空间 $W_0$，满足多项式恒等式 $\per_{n-1}(A + Z) = \per_{n-1}(A)$（于 $W_0$ 上）。特别地，当 $d = \binom{n}{2}$ 时，$\dim_K W_0 \ge \binom{n-1}{2}$。
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+将任意矩阵 $X \in M_n(K)$ 按 $(n-1)+1$ 分块写作 $X = \begin{pmatrix} Z & u \\ v^T & s \end{pmatrix}$（$Z \in M_{n-1}(K)$，$u,v \in K^{n-1}$，$s \in K$）。
+
+（1）在 $\per_n(\tilde{A})$ 的定义中，末行仅 $(n,n)$ 元非零且为 $1$，故仅有满足 $\sigma(n) = n$ 的置换有贡献，即得 $\per_n(\tilde{A}) = \per_{n-1}(A) \neq 0$。对余子式矩阵 $C(\tilde{A})$ 逐块检查：$1 \le i,j \le n-1$ 时 $\tilde{A}^{(i,j)} = A^{(i,j)} \oplus (1)$，给出 $C(\tilde{A})_{ij} = C(A)_{ij}$；$j = n,\, i < n$（或 $i = n,\, j < n$）时 $\tilde{A}^{(i,n)}$ 含全零末行（或 $\tilde{A}^{(n,j)}$ 含全零末列），故余子式为 $0$；$(n,n)$ 处 $\tilde{A}^{(n,n)} = A$，给出 $\per_{n-1}(A)$。于是 $C(\tilde{A}) = C(A) \oplus (\per_{n-1}(A))$，行列式立得。
+
+（2）对任意交换 $K$-代数 $R$ 及 $X \in M_n(R)$，将 $\per_n(\tilde{A}+X)$ 按 $\sigma(n)=n$ 与 $\sigma(n) \neq n$ 展开，得精确恒等式
+\begin{equation}\label{eq:block-per-expand}
+  \per_n(\tilde{A} + X) = (1 + s)\,\per_{n-1}(A + Z) + u^T C(A + Z)\, v.
+\end{equation}
+定义线性投影 $\pi_u : W \to K^{n-1}$，$X \mapsto u$，记 $W_1 := \ker(\pi_u)$ 与 $U_W := \im(\pi_u)$，则 $\dim_K W_1 = \dim_K W - \dim_K U_W$。取 $W_1$ 的一组基 $E_1,\dots,E_r$，在多项式环 $R = K[t_1,\dots,t_r]$ 上令 $X(t) = \sum_{k=1}^r t_k E_k$。因 $u(t) = 0$，代入~\eqref{eq:block-per-expand} 得
+\[
+  \bigl(1 + s(t)\bigr)\,\per_{n-1}\bigl(A + Z(t)\bigr) = \per_{n-1}(A) \in K^\times.
+\]
+由于 $K$ 为域，$K[t_1,\dots,t_r]$ 是整环，比较总次数得 $\deg(1 + s(t)) = 0$ 与 $\deg\per_{n-1}(A + Z(t)) = 0$。因 $s(t)$ 是一次齐次线性型，故 $s = 0$ 在 $W_1$ 上恒成立；同时令 $t = 0$ 即得 $\per_{n-1}(A + Z(t)) = \per_{n-1}(A)$ 在 $W_1$ 上作为多项式恒等式成立。令 $W_0 := \pi_Z(W_1) \subseteq M_{n-1}(K)$，取 $\pi_Z|_{W_1}$ 的线性截面 $\iota : W_0 \hookrightarrow W_1$ 即知 $\per_{n-1}(A + Z) = \per_{n-1}(A)$ 作为多项式恒等式在 $W_0$ 上成立。
+
+因为 $W_1$ 上恒有 $u = 0$ 与 $s = 0$，故 $\ker(\pi_Z|_{W_1}) \cong K_v := \bigl\{v_0 \in K^{n-1} : \bigl(\begin{smallmatrix} 0 & 0 \\ v_0^T & 0 \end{smallmatrix}\bigr) \in W\bigr\}$，从而
+\[
+  \dim_K W_0 = \dim_K W_1 - \dim_K K_v = \dim_K W - \dim_K U_W - \dim_K K_v.
+\]
+任取 $u \in U_W$ 与 $v_0 \in K_v$，存在 $X = \bigl(\begin{smallmatrix} Z & u \\ v^T & s \end{smallmatrix}\bigr) \in W$ 与 $X_0 = \bigl(\begin{smallmatrix} 0 & 0 \\ v_0^T & 0 \end{smallmatrix}\bigr) \in W$。在 $K[t, y]$ 上将恒等式特化到 $t X_0 + y X$ 并应用~\eqref{eq:block-per-expand}：
+\[
+  \per_{n-1}(A) = (1 + y s)\,\per_{n-1}(A + y Z) + (y u)^T C(A + y Z)(t v_0 + y v).
+\]
+比较两边 $t y$ 项的系数，右侧第一项不含 $t$，第二项的 $t y$ 系数恰为 $u^T C(A) v_0$（无需除以 $2$，特征 $2$ 下亦成立），故 $u^T C(A) v_0 = 0$ 对一切 $u \in U_W,\, v_0 \in K_v$ 成立。由 $\det C(A) \neq 0$ 知双线性型 $u^T C(A) v_0$ 非退化，因此 $\dim_K U_W + \dim_K K_v \le n - 1$，立得 $\dim_K W_0 \ge \dim_K W - (n - 1)$。
+\end{proof}
+
+\begin{corollary}[$A_0^{(n)}$ 在 $\mathbb{R}$ 与 $e \le 2$ 二次域上的全维数 $n \ge 5$ 阻断]\label{cor:real-e2-general-n}
+对单模族 $A_0^{(n)} = A_0^{(5)} \oplus I_{n-5} \in \SL_n(\ZZ)$（$n \ge 5$），直接计算得 $\per_5(A_0^{(5)}) = 53 \neq 0$ 且 $\det C(A_0^{(5)}) = 189 \neq 0$。结合命题~\ref{prop:real-hessian}（2）、定理~\ref{thm:e2-ramified}（2）与定理~\ref{thm:field-block-descent} 的 $n - 5$ 次归纳，对一切 $n \ge 5$，基点 $A_0^{(n)}$ 在实数域 $\mathbb{R}$ 上以及在一切满足 $e(K/\QQ_2) \le 2,\, f(K/\QQ_2) = 1$ 的 $2$-进域（特别是全体 $2$ 分裂或分歧的二次代数数域 $\QQ(\sqrt{d})$，含 $\QQ(i), \QQ(\sqrt{-2})$）上均不存在 $\binom{n}{2}$ 维平坦积和式切片。
+\end{corollary}
+
+
+\subsection{全 \texorpdfstring{$1$}{1} 矩阵 \texorpdfstring{$J_n$}{Jn} 上的同权 Fermat \texorpdfstring{$(2,3)$}{(2,3)}-对角化与零求解器复数 \texorpdfstring{$n \ge 11$}{n >= 11} 阻断}
+
+脱离 $2$-进分歧，在特征 $0$ 下直接联立全 $1$ 矩阵 $J_n$ 在半零和子空间 $V_{\mathrm{ds}}(J_n) \oplus V_{\mathrm{row}}(J_n)$ 上的二阶与三阶积和式微分，可建立覆盖一切 $n \ge 11$ 的复数域泛型全局非存在性定理。记归一化后的 $k$ 阶积和式齐次多项式为
+\[
+  Q_k(X) := \sum_{\substack{i_1,\dots,i_k\text{ 互异}\\ j_1,\dots,j_k\text{ 互异}}} X_{i_1 j_1}\cdots X_{i_k j_k},
+  \qquad \per_n(J_n + \lambda X) = \sum_{k=0}^{n} \frac{(n-k)!}{k!}\, Q_k(X)\,\lambda^k.
+\]
+
+\begin{lemma}[$V_{\mathrm{ds}}(J_n) \oplus V_{\mathrm{row}}(J_n)$ 上的同权联立 Fermat $(2,3)$-对角化]\label{lem:Jn-diag}
+设 $n \ge 4$，令 $V_{\mathrm{ds}}(J_n) \oplus V_{\mathrm{row}}(J_n) = \{X = D + u\mathbf{1}^T \in M_n(\mathbb{C}) : \sum_j D_{ij} = \sum_i D_{ij} = 0,\; \sum_i u_i = 0\}$。记
+\[
+  \alpha_i := -\frac{n-2}{2}\, u_i, \qquad Y_{ij} := D_{ij} + \alpha_i, \qquad \gamma_n := -\frac{n^3}{(n-2)^2}.
+\]
+则对一切 $X \in V_{\mathrm{ds}}(J_n) \oplus V_{\mathrm{row}}(J_n)$，恒有
+\[
+  Q_2(X) = \sum_{i,j=1}^n Y_{ij}^2 + \gamma_n \sum_{i=1}^n \alpha_i^2,
+  \qquad
+  Q_3(X) = 4\left(\sum_{i,j=1}^n Y_{ij}^3 + \gamma_n \sum_{i=1}^n \alpha_i^3\right).
+\]
+\end{lemma}
+
+\begin{proof}
+对 $D \in V_{\mathrm{ds}}(J_n)$，在划分格 $\Pi_k \times \Pi_k$（$k \in \{2,3\}$）上施用 M\"obius 反演：凡含单点块的划分均因行列和为零而消去，仅全块划分 $(\mathbf{1}_k, \mathbf{1}_k)$ 存活，给出 $Q_2(D) = \sum_{i,j} D_{ij}^2$ 与 $Q_3(D) = 4\sum_{i,j} D_{ij}^3$。对一般 $X = D + u\mathbf{1}^T$，由 $V_{\mathrm{ds}} \perp_{Q_2} V_{\mathrm{row}}$ 得 $Q_2(X) = \sum_{i,j} D_{ij}^2 - n(n-1)\sum_i u_i^2$。将 $Q_3(D + u\mathbf{1}^T)$ 按 $D$ 的次数展开为四部分：
+\begin{itemize}
+  \item 三次 $D$ 项为 $Q_3(D) = 4\sum_{i,j} D_{ij}^3$；
+  \item 二次 $D$ 一次 $u$ 项：对固定互异 $i_1,i_2$ 与 $j_1,j_2$，自由指标 $i_3 \notin \{i_1,i_2\}$ 求和得 $-(u_{i_1}+u_{i_2})$，$j_3 \notin \{j_1,j_2\}$ 有 $n-2$ 种取法，而 $\sum_{i_2\neq i_1,\, j_2\neq j_1} D_{i_2 j_2} = D_{i_1 j_1}$，故总贡献为 $-6(n-2)\sum_{i,j} u_i D_{ij}^2$；
+  \item 一次 $D$ 二次 $u$ 项因对 $j_1$ 求和得行和 $\sum_{j_1} D_{i_1 j_1} = 0$ 而恒为零；
+  \item 三次 $u$ 项由 Newton 恒等式 $\sum_{i_1,i_2,i_3\text{ 互异}} u_{i_1}u_{i_2}u_{i_3} = 2\sum_i u_i^3$ 给出 $2n(n-1)(n-2)\sum_i u_i^3$。
+\end{itemize}
+代入 $u_i = -\frac{2}{n-2}\alpha_i$ 与 $Y_{ij} = D_{ij} + \alpha_i$，注意到 $\sum_{i,j} Y_{ij}^2 = \sum_{i,j} D_{ij}^2 + n\sum_i \alpha_i^2$ 与 $\sum_{i,j} Y_{ij}^3 = \sum_{i,j} D_{ij}^3 + 3\sum_{i,j}\alpha_i D_{ij}^2 + n\sum_i \alpha_i^3$（因 $\sum_j D_{ij}=0$ 消去 $\alpha_i^2 D_{ij}$ 项），并利用恒等式 $n + \frac{4n(n-1)}{(n-2)^2} = \frac{n^3}{(n-2)^2} = -\gamma_n$，即同时得到 $Q_2(X)$ 与 $Q_3(X)$ 的同权对角表达式。
+\end{proof}
+
+\begin{theorem}[特征 $0$ 加权 Fermat $(2,3)$-子空间的尖锐 $N/3$ 上界]\label{thm:hadamard-linear}
+设 $K$ 为特征 $0$ 的域，$\Lambda = (\lambda_1,\dots,\lambda_N) \in (K^\times)^N$ 为非零对角权重向量，定义非退化双线性型 $\langle x, y \rangle_\Lambda := \sum_{a=1}^N \lambda_a x_a y_a$。假设不存在非空子集 $B \subseteq \{1,\dots,N\}$ 满足 $\sum_{a \in B} \lambda_a = 0$。若 $d$ 维子空间 $U \subseteq K^N$ 同时满足 $U \perp_\Lambda U$ 与 $(U \odot U) \perp_\Lambda U$（等价于 $\sum_a \lambda_a x_a^2 = \sum_a \lambda_a x_a^3 = 0$ 于 $U$ 上恒成立），则
+\[
+  d \;\le\; \left\lfloor \frac{N}{3} \right\rfloor.
+\]
+\end{theorem}
+
+\begin{proof}
+将 $N$ 缩至 $U$ 的支撑集（不破坏无零权子集假设），此时 $\operatorname{supp}(U \odot U) = \operatorname{supp}(U) = \{1,\dots,N\}$。记稳定子代数 $S := \operatorname{St}(U \odot U) := \{a \in K^N : a \odot (U \odot U) \subseteq U \odot U\}$，$s := \dim_K S$。作为含 $\mathbf{1}_N$ 的有限维子代数，$S$ 以支撑集划分 $\{1,\dots,N\} = B_1 \sqcup \dots \sqcup B_s$ 的特征幂等元 $e_{B_1},\dots,e_{B_s}$ 为基。
+
+首先，因 $e_{B_m} \in \operatorname{St}(U \odot U)$，故 $(U \odot U)_m := e_{B_m} \odot (U \odot U) \subseteq U \odot U$，且 $U \odot U = \bigoplus_{m=1}^s (U \odot U)_m$；记 $c_m := \dim_K(U \odot U)_m$，则 $\sum_{m=1}^s c_m = \dim_K(U \odot U)$。其次，记 $U_m := e_{B_m} \odot U \subseteq K^{B_m}$、$d_m := \dim_K U_m$，由单射 $U \hookrightarrow \bigoplus_{m=1}^s U_m$ 得 $d \le \sum_{m=1}^s d_m$。
+
+对每个分块 $B_m$，任意 $w \in (U \odot U)_m \subseteq U \odot U$ 既与 $U_m$ 关于 $\Lambda$ 正交（因 $(U \odot U) \perp_\Lambda U$），又与 $e_{B_m}$ 关于 $\Lambda$ 正交（因对任意 $x, y \in U$，$\langle x \odot y, \mathbf{1}_N \rangle_\Lambda = \langle x, y \rangle_\Lambda = 0$）。断言 $e_{B_m} \notin U_m$：否则存在 $x \in U$ 满足 $e_{B_m} \odot x = e_{B_m}$，于是 $e_{B_m} = e_{B_m} \odot (x \odot x) \in (U \odot U)_m \subseteq U \odot U$，从而 $0 = \langle e_{B_m}, \mathbf{1}_N \rangle_\Lambda = \sum_{a \in B_m} \lambda_a$，与无零权子集假设矛盾。故 $\dim_K(U_m + K e_{B_m}) = d_m + 1$，由 $\langle \cdot, \cdot \rangle_\Lambda$ 在 $K^{B_m}$ 上的非退化性得
+\[
+  c_m + d_m + 1 \;\le\; |B_m| \qquad (\forall\, m = 1,\dots,s).
+\]
+对 $m = 1,\dots,s$ 求和得 $\dim_K(U \odot U) + d + s \le \sum_{m=1}^s |B_m| \le N$。再由 Mirandola--Z\'emor 的 Schur 乘积 Kneser 定理\cite[Theorem 3.3]{MirandolaZemor2015}（其线性 $e$-变换法源自 Hou--Leung--Xiang\cite{HouLeungXiang2002}），$\dim_K(U \odot U) \ge 2d - s$，即 $\dim_K(U \odot U) + s \ge 2d$。两式相加消去 $s$ 即得 $3d \le N$，从而 $d \le \lfloor N/3 \rfloor$。
+\end{proof}
+
+\begin{theorem}[复数域 $\mathbb{C}$ 上 $n \ge 11$ 过泛型基点的积和式平坦切片非存在性]\label{thm:complex-n11}
+\leavevmode
+\begin{enumerate}
+  \item 对一切 $n \ge 7$ 及任意满足 $\per_n(J_n + X) = n!$ 的复线性子空间 $W \subset M_n(\mathbb{C})$，恒有
+  \[
+    \dim_{\mathbb{C}} W \;\le\; \left\lfloor \frac{n^2 + n}{3} \right\rfloor + (n - 1).
+  \]
+  \item 特别地，对一切 $n \ge 11$，均有 $\bigl\lfloor \frac{n^2 + n}{3} \bigr\rfloor + (n - 1) < \binom{n}{2}$（$n = 11$ 时为 $54 < 55$；$n = 10$ 时恰好打平 $45 = 45$），故 $\mathbb{C}$ 上不存在经过 $J_n$ 的 $\binom{n}{2}$ 维积和式常值平坦切片。
+  \item 对一切 $n \ge 11$，存在非空 Zariski 开稠密子集 $\Omega_n \subset \GL_n(\mathbb{C})$，使得对任意基点 $A \in \Omega_n$，均不存在 $\binom{n}{2}$ 维复线性子空间 $W \subset M_n(\mathbb{C})$ 满足 $\per_n(A + X) = \per_n(A)$ 恒成立。
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+（1）由 $\per_n(J_n + \lambda X) = n!$ 必有 $W \subseteq H_1(J_n)$。令 $W' := W \cap \bigl(V_{\mathrm{ds}}(J_n) \oplus V_{\mathrm{row}}(J_n)\bigr)$，因 $\operatorname{codim}_{H_1(J_n)}\bigl(V_{\mathrm{ds}} \oplus V_{\mathrm{row}}\bigr) = \dim V_{\mathrm{col}} = n - 1$，有 $\dim_{\mathbb{C}} W \le \dim_{\mathbb{C}} W' + (n - 1)$。通过单射 $\Phi : X \mapsto (Y_{ij}, \alpha_i) \in \mathbb{C}^{n^2+n}$ 及对角权重 $\Lambda = (+1^{\times n^2},\, \gamma_n^{\times n})$（$\gamma_n = -\frac{n^3}{(n-2)^2}$），引理~\ref{lem:Jn-diag} 极化后给出 $U := \Phi(W')$ 满足 $U \perp_\Lambda U$ 与 $(U \odot U) \perp_\Lambda U$。核查无零权子集条件：若某子集含 $k \le n^2$ 个 $+1$ 权与 $r \in \{1,\dots,n\}$ 个 $\gamma_n$ 权且权和为零，则 $k = r\cdot \frac{n^3}{(n-2)^2}$。将 $\frac{n^3}{(n-2)^2} = \frac{a}{b}$ 约至最简分数，由 $\gcd(n, n-2) \mid 2$ 得 $\gcd(n^3, (n-2)^2) \mid 8$，故 $a \ge n^3/8 > n^2 \ge k$（$\forall n \ge 9$），而 $n = 7, 8$ 时直接有 $a = 343 > 49$、$a = 128 > 64$，均矛盾。应用定理~\ref{thm:hadamard-linear} 即得 $\dim_{\mathbb{C}} W' \le \lfloor \frac{n^2+n}{3} \rfloor$。
+
+（2）由 $\frac{n(n-1)}{2} - \frac{n^2+n}{3} - (n - 1) = \frac{n^2 - 11n + 6}{6} \ge 1 > 0$（$\forall n \ge 11$）立得。
+
+（3）考察关联簇 $\mathcal{I}_n := \{(A, W) \in M_n(\mathbb{C}) \times \operatorname{Gr}(\binom{n}{2}, M_n(\mathbb{C})) : \per_n(A + X) \equiv \per_n(A) \text{ on } W\}$ 及其第一投影 $\pi_1 : \mathcal{I}_n \to M_n(\mathbb{C})$。因 Grassmann 流形射影，$\pi_1$ 为真态射，故像集 $\pi_1(\mathcal{I}_n)$ 为 $M_n(\mathbb{C})$ 中的 Zariski 闭集；由（2）知 $J_n \notin \pi_1(\mathcal{I}_n)$，故 $\pi_1(\mathcal{I}_n)$ 为真闭子集。再由仿射空间 $M_n(\mathbb{C})$ 的不可约性，两个非空开集 $M_n(\mathbb{C}) \setminus \pi_1(\mathcal{I}_n)$ 与 $\GL_n(\mathbb{C})$ 的交 $\Omega_n := \GL_n(\mathbb{C}) \setminus \pi_1(\mathcal{I}_n)$ 必为非空 Zariski 开稠密子集。
+\end{proof}
+
+\subsection{任意阶 \texorpdfstring{$k \ge 2$}{k >= 2} 加权 Fermat 完全交的统一 \texorpdfstring{$N/k$}{N/k} 尖锐界}
+
+上述 $N/3$ 界仅利用了二阶与三阶微分；若进一步联立全部直至偶次 $2m$（$m \ge 2$）的同权 Fermat 方程，借助向子空间添入单位向量 $\mathbf{1}$ 的稳定子刚性技巧与迭代 Schur 乘积 Kneser 界，可将维数上界严格压至精确渐近最优的 $\frac{N}{2m}$。
+
+\begin{theorem}[任意偶次 $2m$ 加权 Fermat 子空间的 $N/(2m)$ 上界]\label{thm:hadamard-quartic}
+设 $K$ 为特征 $0$ 域，$\Lambda = \operatorname{diag}(w_1,\dots,w_N)$ 满足任意非空子集 $B \subseteq \{1,\dots,N\}$ 均有 $\sum_{a \in B} w_a \neq 0$，$m \ge 2$。若 $d$ 维子空间 $U \subset K^N$ 满足
+\[
+  \sum_{a=1}^N w_a u_a^2 \;=\; \sum_{a=1}^N w_a u_a^3 \;=\; \cdots \;=\; \sum_{a=1}^N w_a u_a^{2m} \;=\; 0 \qquad (\forall u \in U),
+\]
+则恒有
+\[
+  d \;\le\; \left\lfloor \frac{\lfloor N/2 \rfloor + m - 1}{m} \right\rfloor \;\le\; \left\lfloor \frac{N + 2m - 2}{2m} \right\rfloor.
+\]
+并且渐近常数 $\frac{1}{2m}$ 对每个 $m \ge 2$ 精确最优（取 $d$ 个互不相交的 $2m$-元块，每块置截断指数多项式 $\sum_{j=0}^{2m} \frac{z^j}{j!} = 0$ 的 $2m$ 个复根即可达 $d = N/(2m)$）。
+\end{theorem}
+
+\begin{proof}
+对任意 $1 \le i, j \le m$，有 $2 \le i + j \le 2m$，在特征 $0$ 下极化 $Q_{i+j} = 0$ 得 $\langle U^{\odot i}, U^{\odot j} \rangle_\Lambda = 0$。故 $W_m := U + U^{\odot 2} + \dots + U^{\odot m}$ 为 $(K^N, \langle \cdot, \cdot \rangle_\Lambda)$ 中的 $\Lambda$-迷向子空间，从而 $\dim_K(W_m) \le \lfloor N/2 \rfloor$；又因 $\langle \mathbf{1}, \mathbf{1} \rangle_\Lambda = \sum_{a=1}^N w_a \neq 0$，必有 $\mathbf{1} \notin W_m$。
+
+令 $\widetilde{U} := U \oplus K \cdot \mathbf{1}$（$\dim_K \widetilde{U} = d + 1$），则 $\widetilde{U}^{\odot m} = K \cdot \mathbf{1} \oplus W_m$，故 $\dim_K(\widetilde{U}^{\odot m}) = 1 + \dim_K(W_m)$。对任意 $2 \le r < m$，若 $v \odot \widetilde{U}^{\odot r} \subseteq \widetilde{U}^{\odot r}$，则 $v \odot \widetilde{U}^{\odot (r+1)} = (v \odot \widetilde{U}^{\odot r}) \odot \widetilde{U} \subseteq \widetilde{U}^{\odot (r+1)}$，从而稳定子链单调递增：
+\[
+  \operatorname{Stab}(\widetilde{U}^{\odot 2}) \subseteq \operatorname{Stab}(\widetilde{U}^{\odot 3}) \subseteq \cdots \subseteq \operatorname{Stab}(\widetilde{U}^{\odot m}).
+\]
+记 $S_m := \operatorname{Stab}(\widetilde{U}^{\odot m})$，$s_m := \dim_K S_m$。对 $r = 2, \dots, m$ 依次应用 Mirandola--Z\'emor 的 Schur 乘积 Kneser 定理~\cite[Theorem 3.3 及式~(12)]{MirandolaZemor2015}于 $\widetilde{U} \odot \widetilde{U}^{\odot (r-1)}$ 并利用 $s_r \le s_m$ 累加，得
+\[
+  1 + \dim_K(W_m) \;=\; \dim_K(\widetilde{U}^{\odot m}) \;\ge\; m(d + 1) - (m - 1) s_m.
+\]
+由于 $S_m$ 是由互不相交的块指示向量 $\mathbf{1}_{B_1}, \dots, \mathbf{1}_{B_{s_m}}$ 张成的含幺子代数且 $\mathbf{1} \in \widetilde{U}^{\odot m}$，必有 $S_m = S_m \odot \mathbf{1} \subseteq \widetilde{U}^{\odot m}$。一方面，由无零权子集假设，$\langle \cdot, \cdot \rangle_\Lambda$ 限制在 $S_m$ 上非退化；另一方面，$W_m$ 在 $\widetilde{U}^{\odot m}$ 中余维为 $1$，故 $T := S_m \cap W_m$ 满足 $\dim_K(T) \ge s_m - 1$，同时 $T$ 又是 $s_m$ 维非退化空间 $S_m$ 中的迷向子空间，故 $\dim_K(T) \le \lfloor s_m/2 \rfloor$。联立得 $s_m - 1 \le \lfloor s_m/2 \rfloor$，迫使 $s_m \le 2$。代入前式即得
+\[
+  1 + \left\lfloor \frac{N}{2} \right\rfloor \;\ge\; 1 + \dim_K(W_m) \;\ge\; m(d + 1) - 2(m - 1) \;=\; m d - m + 2,
+\]
+移项整理即得 $d \le \left\lfloor \frac{\lfloor N/2 \rfloor + m - 1}{m} \right\rfloor$。
+\end{proof}
+
+进一步结合满支撑缩并、奇次乘积 $Y := W_m \odot U'$ 上的分块稳定子抵消以及特征 $0$ 全阶容斥极化恒等式，可将上述偶次界无缝推广至一切奇次 $k = 2m + 1$，从而得到对\textbf{任意阶数 $k \ge 2$} 统一成立的尖锐加权 Fermat 上界。
+
+\begin{theorem}[任意阶 $k \ge 2$ 加权 Fermat 子空间的统一 $N/k$ 上界]\label{thm:hadamard-all-k}
+设 $K$ 为特征 $0$ 域，$\Lambda = \operatorname{diag}(w_1,\dots,w_N)$ 无非空零权子集，$k \ge 2$。若 $d$ 维子空间 $U \subset K^N$ 满足
+\[
+  \sum_{a=1}^N w_a u_a^j \;=\; 0 \qquad (\forall\, u \in U,\; 2 \le j \le k),
+\]
+则恒有：
+\begin{enumerate}
+  \item 当 $k = 2m + 1$（$m \ge 1$）为奇数时，$(2m + 1)\, d \le N + 2(m - 1)$（$m = 1$ 时精确退化为定理~\ref{thm:hadamard-linear} 的 $3d \le N$）；
+  \item 对一切 $k \ge 2$（无论奇偶），统一成立 $k \cdot d \le N + k - 2$，即 $d \le \bigl\lfloor \frac{N - 2}{k} \bigr\rfloor + 1$。
+\end{enumerate}
+（相近地，Li--Liu~\cite{LiLiu2026} 亦借助 Mirandola--Z\'emor 定理对单次极小幂和电路给出了 $1/m$ 阶上界；本定理无需极小性假设，改为在无零权子集下处理联立 $2 \le j \le k$ 阶幂和。）该定理连同特征 $0$ 容斥极化引理已全部在 \texttt{PermSlices/\allowbreak WeightedFermatBounds.lean}（\texttt{weighted\_fermat\_\allowbreak N\_div\_odd}、\texttt{polarize\_\allowbreak fermat\_k} 与 \texttt{weighted\_fermat\_\allowbreak N\_div\_k\_of\_\allowbreak power\_sum}）中完成零 \texttt{sorry} 认证。
+\end{theorem}
+
+\begin{proof}
+由交换环中的容斥恒等式 $\sum_{S \subseteq [r]} (-1)^{r - |S|} (\sum_{t \in S} x_t)^r = r! \prod_{t=1}^r x_t$ 及 $\operatorname{char}(K) = 0$，幂和零化直接极化为全范围正交性 $\langle U^{\odot i}, U^{\odot j} \rangle_\Lambda = 0$（$\forall i, j \ge 1,\; i + j \le k$）。偶次 $k = 2m$ 由 $m = 1$ 的迷向界与定理~\ref{thm:hadamard-quartic} 给出。对奇次 $k = 2m + 1$（$m \ge 1$），将坐标缩至 $U$ 的满支撑 $\iota'$（$|\iota'| \le N$），令 $W_m := \sum_{j=1}^m (U')^{\odot j}$、$Y := W_m \odot U' = \sum_{j=2}^{m+1} (U')^{\odot j}$，记 $S := \operatorname{Stab}(Y)$ 及分块商集 $Q$（$\dim_K S = |Q|$）。对 $W_m \odot U' = Y$ 施一次 Schur--Kneser 界得 $\dim W_m + d \le \dim Y + |Q|$。另一方面，对每个分块 $c \in Q$ 及块示性元 $e_c \in S$，归纳可知对任意 $u \in W_m$ 有 $e_c \odot (u \odot u) \in \sum_{j=2}^{2m} (U')^{\odot j} \perp_\Lambda \mathbf{1}$；若 $\mathbf{1}_{B_c} \in W_m|_{B_c}$ 则 $e_c = e_c \odot (u \odot u)$ 导致 $\sum_{a \in B_c} w_a = 0$，矛盾。故每块上均有 $Y|_{B_c} \perp_\Lambda (W_m|_{B_c} \oplus K \mathbf{1}_{B_c})$，对 $c \in Q$ 求和得 $\dim Y + \dim W_m + |Q| \le N$。与 Kneser 界联立消去 $|Q|$ 即得 $2 \dim W_m + d \le N$。再结合定理~\ref{thm:hadamard-quartic} 证明中关于迷向子空间 $W_m$ 的下界 $\dim W_m \ge m d - (m - 1)$，即证 $(2m + 1) d \le N + 2(m - 1)$。
+\end{proof}
+
+
+\section{通往线性塌缩的结构障碍：双行维数、热带消环与余子式反投影}\label{sec:structural-obstructions}
+
+第~\ref{sec:complex-n11}~节已将复数域过一般基点的平坦切片上界压破 $\binom{n}{2}$；但从参数计数看，过一般基点 $A_0 \in M_n(\mathbb{C})$ 的 $d$ 维平坦切片在 Grassmann 流形 $\mathrm{Gr}(d, n^2)$ 中的预期维数为 $d(n^2 - d) - \bigl(\binom{n+d}{d} - 1\bigr)$，对 $n \ge 4$、$d \ge 4$ 已迅速跌为负值。真正能在一般基点上存活至 $n - 1$ 维的切片，必须依赖某种结构退化或支撑压缩。本节建立多组对任意阶数无条件成立的结构障碍定理与实数域精确维数定理，将线性塌缩问题清晰拆解为压缩族、非压缩族与实数域三大战场。
+
+\subsection{双行平坦切片的精确维数定理}
+
+记 $c_1, \dots, c_n \in \mathbb{C}^n$ 为积和式余子式矩阵 $C(A_0)$ 的各行向量。对任意给定两行 $1 \le i < j \le n$，定义 $n \times n$ 矩阵 $M_{ij}$：当 $p \neq q$ 时，$(M_{ij})_{pq}$ 为 $A_0$ 删去第 $i, j$ 行与第 $p, q$ 列后的 $(n-2)\times(n-2)$ 积和式子式；当 $p = q$ 时，$(M_{ij})_{pp} = 0$。
+
+\begin{theorem}[双行平坦切片的精确维数]\label{thm:two-row-exact}
+设 $n \ge 3$，$A_0 \in M_n(\mathbb{C})$ 满足 $\per_n(A_0) \neq 0$。记 $d_{\max}^{(i,j)}(A_0)$ 为仅在第 $i, j$ 两行非零（其余 $n - 2$ 行全为零）的平坦仿射切片 $A_0 + W \subset \{\per_n = \per_n(A_0)\}$ 的最大维数。则无条件有
+\[
+  d_{\max}^{(i,j)}(A_0) \;=\; n - 1 + \operatorname{corank}(M_{ij}).
+\]
+特别地，当 $\det(M_{ij}) \neq 0$（对 Zariski 泛型 $A_0$ 恒成立）时，一切双行切片维数均严格 $\le n - 1$，且存在连续族的 $n - 1$ 维双行平坦切片 $\bigl(U \times (M_{ij}^T U)^\perp\bigr) \cap \{Q_1 = 0\}$（$U \in \mathrm{Gr}(r, n)$，$1 \le r \le n - 1$）；而双行维数跳变至 $\ge n$ 当且仅当 $A_0$ 落在余维 $1$ 退化超曲面 $\det(M_{ij}(A_0)) = 0$ 上。
+\end{theorem}
+
+\begin{proof}
+记 $X$ 的第 $i, j$ 两行为 $u, v \in \mathbb{C}^n$，其余行全零。则 $Q_3(A_0, X) = \dots = Q_n(A_0, X) \equiv 0$ 自动成立，平坦切片条件等价于
+\[
+  Q_1(u, v) = c_i^T u + c_j^T v = 0, \qquad Q_2(u, v) = u^T M_{ij} v = 0.
+\]
+记 $a_i, a_j \in \mathbb{C}^n$ 为 $A_0$ 的第 $i, j$ 行。按第 $i, j$ 行展开积和式立刻给出恒等式
+\[
+  c_i = M_{ij} a_j, \qquad c_j = M_{ij}^T a_i, \qquad a_i^T M_{ij} a_j = \per_n(A_0).
+\]
+由此可得关键对偶恒等式：当 $M_{ij}$ 可逆时，
+\[
+  c_i^T M_{ij}^{-T} c_j \;=\; (M_{ij} a_j)^T M_{ij}^{-T} (M_{ij}^T a_i) \;=\; a_j^T M_{ij}^T a_i \;=\; \per_n(A_0) \;\neq\; 0.
+\]
+设 $r = \operatorname{corank}(M_{ij})$。对称块矩阵 $\widetilde{M} = \bigl(\begin{smallmatrix} 0 & M_{ij} \\ M_{ij}^T & 0 \end{smallmatrix}\bigr)$ 的秩为 $2(n - r)$，故二次型 $Q_2(u,v) = \frac{1}{2}(u^T, v^T)\widetilde{M}\binom{u}{v}$ 在 $\mathbb{C}^{2n}$ 上的极大迷向子空间维数为 $n + r$。取 $W_0 = \mathbb{C}^n \times \ker(M_{ij})$（维数 $n + r$），其上 $Q_2 \equiv 0$，交上单个线性方程 $Q_1 = 0$ 即得下界 $d_{\max}^{(i,j)}(A_0) \ge n - 1 + r$。
+
+反之，由于 $c_i \in \operatorname{im}(M_{ij}) = \ker(M_{ij}^T)^\perp$ 且 $c_j \in \operatorname{im}(M_{ij}^T) = \ker(M_{ij})^\perp$，线性泛函 $Q_1$ 与二次型 $Q_2$ 均良定义于商空间 $\bigl(\mathbb{C}^n / \ker(M_{ij}^T)\bigr) \times \bigl(\mathbb{C}^n / \ker(M_{ij})\bigr)$ 上，且商空间上的诱导矩阵 $\overline{M}_{ij}$ 满秩、满足 $\bar{c}_i^T \overline{M}_{ij}^{-T} \bar{c}_j = \per_n(A_0) \neq 0$。若存在 $n + r$ 维迷向子空间完全落在 $\{Q_1 = 0\}$ 内，则其商像为诱导非退化二次型的极大迷向子空间且落在 $\{\overline{Q}_1 = 0\}$ 中，迫使 $(\bar{c}_i, \bar{c}_j)$ 为对偶二次型 $\bigl(\begin{smallmatrix} 0 & \overline{M}_{ij}^{-T} \\ \overline{M}_{ij}^{-1} & 0 \end{smallmatrix}\bigr)$ 的迷向向量，即 $\bar{c}_i^T \overline{M}_{ij}^{-T} \bar{c}_j = 0$，与 $\per_n(A_0) \neq 0$ 矛盾。故 $d_{\max}^{(i,j)}(A_0) = n - 1 + r$。
+\end{proof}
+
+\subsection{热带赋值缩放与无 \texorpdfstring{$2/3$}{2/3}-循环消除定理}
+
+在非阿基米德 Laurent 级数域 $K = \mathbb{C}((t))$ 上，选定对角权为 $0$、非对角权集中于同一量级的热带基点，可直接以初等组合方式迫使平坦切片的初始支撑图不含短有向环。
+
+\begin{theorem}[热带无 $2/3$-循环消除定理]\label{thm:tropical-cycles}
+设 $n \ge 3$，$M > \binom{n}{2}$ 为充分大整数，取权重矩阵 $w \in \ZZ_{\ge 0}^{n \times n}$ 满足 $w_{ii} = 0$ 且非对角元 $w_{ij} = M + \varepsilon_{ij}$（$0 < \varepsilon_{ij} \ll M$），使得全部 $\binom{n}{2}$ 个 $2$-循环权重 $w_{ij} + w_{ji}$ 互异且落在 $(2M, 2M + \frac{M}{4})$ 内，全部 $2\binom{n}{3}$ 个 $3$-循环权重 $w_{ij} + w_{jk} + w_{ki}$ 互异且落在 $(3M, 3M + \frac{M}{4})$ 内。令 $A_0(t) \in M_n(K)$ 为 $(A_0(t))_{ij} = t^{w_{ij}}$。若 $W(t) \subset M_n(K)$ 是过 $A_0(t)$ 的 $d$ 维平坦切片，对坐标做匹配缩放 $X_{ij}(t) = t^{w_{ij}} Y_{ij}(t)$ 并取 $W(t)$ 的 $\mathbb{C}[[t]]$-饱和基的常数项极限 $W_0 = \operatorname{in}_0(Y(t)) \subset M_n(\mathbb{C})$（$\dim_{\mathbb{C}} W_0 = d$），则对 $W_0$ 上任意 $Y_0$ 恒有：
+\begin{enumerate}
+  \item $Y_{0, ii} \equiv 0$（对全部 $1 \le i \le n$）；
+  \item $Y_{0, ij} Y_{0, ji} \equiv 0$（对全部 $i \neq j$），即支撑有向图 $G(W_0) = \{(i,j) : Y_{0,ij} \not\equiv 0\}$ 不含 $2$-循环；
+  \item $Y_{0, ij} Y_{0, jk} Y_{0, ki} \equiv 0$（对全部互异 $i,j,k$），即 $G(W_0)$ 不含 $3$-循环。
+\end{enumerate}
+特别地，$\dim_K W(t) = \dim_{\mathbb{C}} W_0 \le \binom{n}{2}$。
+\end{theorem}
+
+\begin{proof}
+将 $Y(t) = Y_0 + t Y_1 + t^2 Y_2 + \dots$ 代入 $\per_n(A_0(t) + X(t)) = \per_n(A_0(t))$，每一置换 $\sigma \in S_n$ 贡献 $t^{w(\sigma)} \prod_{i=1}^n (1 + Y_{i,\sigma(i)}(t))$，其中 $w(\sigma) = \sum_i w_{i,\sigma(i)}$。
+\begin{itemize}
+  \item \textbf{$t^0$ 阶}：唯一最小权重置换为 $\sigma = \mathrm{id}$（$w(\mathrm{id}) = 0$），故 $\prod_{i=1}^n (1 + Y_{0, ii}) \equiv 1$，迫使每个对角线性型 $Y_{0, ii} \equiv 0$。进一步，在 $t^1, \dots, t^{2M}$ 阶没有任何非恒等置换，逐阶比较关于 $Y_0$ 的 $1$ 次项即得 $Y_{m, ii} \equiv 0$ 对一切 $1 \le m \le 2M$ 成立。
+  \item \textbf{$t^{\Delta_{ij}}$ 阶（$\Delta_{ij} = w_{ij} + w_{ji} \in (2M, 2M + M/4)$）}：来自 $\sigma = \mathrm{id}$ 的两个对角微扰项 $Y_{m, aa} Y_{m', bb}$ 相乘的最低阶至少为 $2(2M+1) = 4M + 2 > \Delta_{ij}$，故 $\sigma = \mathrm{id}$ 在 $t^{\Delta_{ij}}$ 阶仅贡献关于 $Y_0$ 的 $1$ 次线性项 $\sum_k Y_{\Delta_{ij}, kk}$。唯一达到权重 $\Delta_{ij}$ 的非恒等置换为 $2$-循环 $(i,j)$，其关于 $Y_0$ 的 $2$ 次齐次项为 $Y_{0, ij} Y_{0, ji}$，无任何项可与之抵消，故 $Y_{0, ij} Y_{0, ji} \equiv 0$。由多项式环无零因子即得 $Y_{0, ij} \equiv 0$ 或 $Y_{0, ji} \equiv 0$。
+  \item \textbf{$t^{\Delta_{ijk}}$ 阶（$\Delta_{ijk} = w_{ij}+w_{jk}+w_{ki} \in (3M, 3M + M/4)$）}：$\sigma = \mathrm{id}$ 的 $3$ 次项最低阶 $\ge 6M$，任何 $2$-循环乘以对角微扰产生的 $3$ 次项最低阶 $\ge 2M + (2M+1) = 4M + 1 > \Delta_{ijk}$。因此 $3$-循环 $(i,j,k)$ 贡献的 $3$ 次齐次项 $Y_{0, ij} Y_{0, jk} Y_{0, ki}$ 无处抵消，迫使 $Y_{0, ij} Y_{0, jk} Y_{0, ki} \equiv 0$。
+\end{itemize}
+由 (1) 与 (2)，$W_0$ 支撑在至多 $\binom{n}{2}$ 个坐标上，故 $\dim_{\mathbb{C}} W_0 \le \binom{n}{2}$。
+\end{proof}
+
+\begin{remark}[唯一最优匹配的天花板]
+定理~\ref{thm:tropical-cycles}~同时揭示了“唯一最优匹配”热带退化的精确边界：当 $\sigma = \mathrm{id}$ 唯一达到最小权重时，严格上三角空间 $\mathfrak{u}_n$ 的每个非恒等环都至少经过一条下三角零边，从而自动通过全部初始循环检验，矛盾被推迟至高阶非线性微扰。要以热带初始形式压破 $\binom{n}{2}$，权重矩阵必须取在多重最优匹配骨架（如 $3$-正则循环图）上。
+\end{remark}
+
+\subsection{关联簇反投影、余子式杀手定理与压缩的秩-\texorpdfstring{$1$}{1} 分解}
+
+考虑关联簇 $\mathcal{I}_d = \{(A_0, W) \in M_n(\mathbb{C}) \times \mathrm{Gr}(d, n^2) : A_0 + W \subset \{\per_n = \per_n(A_0)\}\}$ 及其第二投影 $\pi_2 : \mathcal{I}_d \to \mathrm{Gr}(d, n^2)$。固定 $W \in F_d(\{\per_n = 0\})$，把基点 $A_0$ 视为未知数，倒数第二高阶极化方程
+\[
+  Q_{n-1}(A_0, X) \;=\; \langle A_0, \, C(X) \rangle \;\equiv\; 0 \qquad (\forall X \in W)
+\]
+关于 $A_0$ 是完全线性的。定义 $W$ 的\textbf{积和式余子式线性张成空间}
+\[
+  V(W) \;:=\; \operatorname{span}_{\mathbb{C}}\bigl\{C(X) : X \in W\bigr\} \;\subseteq\; M_n(\mathbb{C}),
+\]
+则必有 $\pi_2^{-1}(W) \subseteq V(W)^\perp$。另一方面，对任意 $X, Y \in W \subseteq \{\per_n = 0\}$，对 $\per_n(X + tY) \equiv 0$ 取 $t^1$ 阶系数即得 $\langle C(X), Y \rangle = 0$，故恒有
+\[
+  V(W) \;\subseteq\; W^\perp, \qquad \dim_{\mathbb{C}} V(W) \;\le\; n^2 - d.
+\]
+
+\begin{theorem}[满秩零水平强制定理]\label{thm:cofactor-full-rank}
+设 $n \ge 3$，$W \in F_d(\{\per_n = 0\})$ 达到余子式张成上限 $\dim_{\mathbb{C}} V(W) = n^2 - d$。则任何满足 $A_0 + W \subset \{\per_n = \per_n(A_0)\}$ 的基点 $A_0 \in M_n(\mathbb{C})$ 必满足 $A_0 \in W$，从而 $\per_n(A_0) = 0$。换言之，满秩余子式子空间不可能成为任何非零水平集 $\{\per_n = c \neq 0\}$ 上的平坦切片。
+\end{theorem}
+
+\begin{proof}
+由 $V(W) \subseteq W^\perp$ 且 $\dim_{\mathbb{C}} V(W) = n^2 - d = \dim_{\mathbb{C}} W^\perp$，立即得 $V(W) = W^\perp$。再由 $Q_{n-1}(A_0, W) = 0$ 知 $A_0 \in V(W)^\perp = (W^\perp)^\perp = W \subseteq \{\per_n = 0\}$，故 $\per_n(A_0) = 0$。
+\end{proof}
+
+当 $W$ 为 Frobenius 压缩子空间时，$V(W)$ 的维数远小于 $n^2 - d$，但余子式矩阵本身发生精确的秩-$1$ 外积分解：
+
+\begin{theorem}[$(r,s)$-压缩的秩-$1$ 余子式分解与满块杀手]\label{thm:compression-rank1}
+设 $n \ge 3$，$r, s \ge 1$ 满足 $r + s = n + 1$，$W \subseteq M_n(\mathbb{C})$ 落在 $(r, s)$-压缩中（即 $W$ 中所有矩阵在某个 $r \times s$ 子块 $B$ 上全为零）。经行列置换把 $B$ 置于右下角，将 $X \in W$ 写作分块矩阵
+\[
+  X \;=\; \begin{pmatrix} P_{(s-1)\times(r-1)} & U_{(s-1)\times s} \\ L_{r\times(r-1)} & 0_{r\times s} \end{pmatrix}.
+\]
+则对一切 $X \in W$：
+\begin{enumerate}
+  \item $C(X)$ 在零块 $B$ 之外恒为零，且在 $B$ 上精确分解为秩-$1$ 外积（完全不依赖左上角块 $P$）：
+  \[
+    C(X)\big|_B \;=\; \mathbf{p}(L)\,\mathbf{q}(U)^T,
+  \]
+  其中 $\mathbf{p}(L) = \bigl(\per_{r-1}(L_{\hat{1}}), \dots, \per_{r-1}(L_{\hat{r}})\bigr)^T \in \mathbb{C}^r$，$\mathbf{q}(U) = \bigl(\per_{s-1}(U_{\hat{1}}), \dots, \per_{s-1}(U_{\hat{s}})\bigr)^T \in \mathbb{C}^s$；
+  \item 从而 $Q_{n-1}(A_0, X) = \mathbf{p}(L)^T A_B \, \mathbf{q}(U) \equiv 0$（$A_B$ 为 $A_0$ 在块 $B$ 上的子矩阵），且 $V(W) \subseteq \mathbb{C}^{r \times s}$；
+  \item \textbf{满块杀手}：若 $\dim_{\mathbb{C}} V(W) = r s$，则 $A_0 \in V(W)^\perp$ 迫使 $A_B = 0$，从而由 Frobenius--K\"onig 定理推出 $\per_n(A_0) = 0$。
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+对任意位置 $(i, j) \notin B$，删去 $X$ 的第 $i$ 行和第 $j$ 列后，剩余 $(n-1)\times(n-1)$ 矩阵仍包含至少大小为 $(r-1)\times s$ 或 $r \times (s-1)$ 的全零子块；两者行列数之和均为 $r + s - 1 = n > n - 1$，故由 Frobenius--K\"onig 定理得 $C(X)_{ij} = 0$。
+
+对任意位置 $(i, j) \in B$，删去 $X$ 的第 $i$ 行（来自 $L$）与第 $j$ 列（来自 $U$）后，剩余 $(n-1)\times(n-1)$ 矩阵形如 $\bigl(\begin{smallmatrix} P & U_{\hat{j}} \\ L_{\hat{i}} & 0_{(r-1)\times(s-1)} \end{smallmatrix}\bigr)$，其中 $U_{\hat{j}}$ 为 $(s-1)\times(s-1)$ 方阵、$L_{\hat{i}}$ 为 $(r-1)\times(r-1)$ 方阵。任何非零置换项在后 $r-1$ 行只能选取前 $r-1$ 列（即 $L_{\hat{i}}$），从而在前 $s-1$ 行只能选取后 $s-1$ 列（即 $U_{\hat{j}}$），故 $C(X)_{ij} = \per_{r-1}(L_{\hat{i}})\,\per_{s-1}(U_{\hat{j}})$，这证明了 (1) 与 (2)。若 $\dim_{\mathbb{C}} V(W) = rs$，则 $V(W) = \mathbb{C}^{r \times s}$，由 $\langle A_0, V(W) \rangle = 0$ 得 $A_B = 0$；因 $r + s = n + 1$，再次应用 Frobenius--K\"onig 定理即得 $\per_n(A_0) = 0$。
+\end{proof}
+
+\subsection{\texorpdfstring{$n = 4$}{n=4} 的 \texorpdfstring{$(2,3)$}{(2,3)}-压缩塌缩定理与单零元降次跳变}
+
+利用定理~\ref{thm:compression-rank1}~的秩-$1$ 分解，我们在 $n = 4$ 处将 $(2,3)$-压缩族彻底闭合至绝对尖锐界 $n - 1 = 3$。
+
+\begin{lemma}[特征基二选一引理]\label{lem:eigenbasis-dichotomy}
+设 $M_1, M_2 \in \mathrm{Sym}_3(\mathbb{C})$ 为两个非退化对称矩阵，且 $M_1^{-1} M_2$ 具有三个两两相异的特征值。则在 $\mathbb{C}^3 \times \mathbb{C}^3$ 中同时使双线性型 $u^T M_1 v = 0$ 与 $u^T M_2 v = 0$ 恒为零的 $3$ 维线性子空间 $V$ 有且仅有 $2^3 = 8$ 个离散坐标子空间：在同时对角化基下，对每个指标 $k \in \{1, 2, 3\}$ 必有 $\tilde{u}_k \equiv 0$ 或 $\tilde{v}_k \equiv 0$。
+\end{lemma}
+
+\begin{proof}
+取同时对角化基使 $u^T M_1 v = \sum_{k=1}^3 \tilde{u}_k \tilde{v}_k$ 且 $u^T M_2 v = \sum_{k=1}^3 \lambda_k \tilde{u}_k \tilde{v}_k$（$\lambda_1, \lambda_2, \lambda_3$ 两两相异）。联立两个方程得三个二次型 $\tilde{u}_k \tilde{v}_k$ 在 $V$ 上恒成固定非零比例 $(\lambda_2 - \lambda_3) : (\lambda_3 - \lambda_1) : (\lambda_1 - \lambda_2)$。若它们不全为零，则三个可约二次型必须共享同一对非零一次因子 $\alpha \cdot \beta$，从而全部 $6$ 个线性坐标泛函 $\tilde{u}_1, \dots, \tilde{v}_3$ 均落入 $2$ 维空间 $\operatorname{span}\{\alpha, \beta\} \subseteq V^*$ 中，与 $\dim V = 3$ 矛盾。故 $\tilde{u}_k \tilde{v}_k \equiv 0$ 对每个 $k$ 成立；由整环无零因子即得 $\tilde{u}_k \equiv 0$ 或 $\tilde{v}_k \equiv 0$。
+\end{proof}
+
+\begin{theorem}[$n = 4$ 的 $(2,3)$-压缩塌缩定理]\label{thm:n4-comp23}
+对 Zariski 泛型基点 $A_0 \in M_4(\mathbb{C})$（以及 $\overline{\FF}_{101}, \overline{\FF}_{107}, \overline{\FF}_{109}$ 上），任何落在 $(2,3)$-压缩（存在 $2 \times 3$ 公共零块）或转置 $(3,2)$-压缩中的平坦仿射切片 $A_0 + W \subset \{\per_4 = \per_4(A_0)\}$ 均满足 $\dim W \le 3$。
+\end{theorem}
+
+\begin{proof}
+取显式整数基点
+\[
+  A_0^{(4)} \;=\; \begin{pmatrix} 1 & 1 & 2 & 1 \\ 1 & 2 & 1 & 3 \\ 2 & 1 & 3 & 1 \\ 1 & 3 & 1 & 2 \end{pmatrix},
+  \qquad \per_4(A_0^{(4)}) = 175, \quad \det C(A_0^{(4)}) = 30{,}653, \quad \det M_{12}(A_0^{(4)}) = -4{,}324.
+\]
+从纯代数结构上看，记 $L = (\ell_1, \ell_2)$ 为最后两行第 $1$ 列，$U = (u, v) \in \mathbb{C}^3 \times \mathbb{C}^3$ 为前两行后三列，则由定理~\ref{thm:compression-rank1}~知 $Q_3(A_0, X) = \ell_2(u^T M_{b_1} v) + \ell_1(u^T M_{b_2} v) \equiv 0$。按 $\operatorname{rank}(L|_W) \in \{0, 1, 2\}$ 分三支：
+\begin{itemize}
+  \item $\operatorname{rank}(L) = 0$ 时，$W$ 为纯双行切片，由定理~\ref{thm:two-row-exact}~及 $\det M_{12} \neq 0$ 立得 $\dim W \le 3$；
+  \item $\operatorname{rank}(L) = 1$（$\ell_2 = t\ell_1$）时，消去 $\ell_1$ 得 $u^T M_b v \equiv 0$，投影 $\pi_U(W)$ 维数 $\le 3$；若 $\dim W = 4$，则 $\ker(\pi_U)$ 吐出非零单列矩阵 $Z$，其交叉泛函 $\Phi_Z$ 将 $\pi_U(W)$ 压入 $4$ 维公共核 $H_t$，并在 $H_t$ 上与 $Q_2|_{H_t}$ 构成无重根四次特征多项式的二次型束，排除一切 $2$ 维公共迷向子空间；
+  \item $\operatorname{rank}(L) = 2$ 时，由 UFD 整除存在唯一一次型 $h \in W^*$ 使 $u^T M_{b_1} v = \ell_1 h$ 且 $u^T M_{b_2} v = -\ell_2 h$；在 $W_h = \ker(h|_W)$（维数 $\ge 3$）上由引理~\ref{lem:eigenbasis-dichotomy}（此处 $M_{b_1}^{-1} M_{b_2}$ 特征值为 $\{1/3, 2, 3\}$）压至 $8$ 个离散坐标子空间或单列核。
+\end{itemize}
+为无遗漏覆盖一切有限孤立参数根与全部边界胞腔，我们将 $10$ 维 $(2,3)$-压缩空间在切超平面 $\{Q_1 = 0\}$ 内的 $9$ 维切空间坐标按 $[u_1,u_2,u_3, v_1,v_2,v_3, p_2, \ell_1, \ell_2]$ 排序，并对 $\mathrm{Gr}(4, 9)$ 的全部 $\binom{9}{4} = 126$ 个 Schubert 胞腔运行 F4 Gr\"obner 基认证脚本 \texttt{scripts/\allowbreak certify\_n4\_\allowbreak comp23\_f101.py}（\texttt{msolve v0.7.5}）。在素数 $p = 101$（耗时 $4.83\,\mathrm{s}$）、$p = 107$（$4.79\,\mathrm{s}$）及 $p = 109$（$5.19\,\mathrm{s}$）上，全部 $126/126$ 个胞腔均精确返回全空证书 \texttt{[-1]:}（零非空、零超时）。由射影簇真性与半连续性，即得 $\mathbb{C}$ 上 Zariski 泛型基点满足 $\dim W \le 3$；转置对称性给出 $(3,2)$-压缩情形。
+\end{proof}
+
+作为对比，下面的初等命题表明在 $n = 4$ 的 $(1,4)$-压缩（三行切片）中，基点第 $4$ 行不能含任何零元：
+
+\begin{proposition}[$n = 4$ 的单零元降次跳变]\label{prop:n4-single-zero}
+若 $A_0 \in M_4(\mathbb{C})$ 含有任意一个零元素 $a_{ij} = 0$，则存在支撑在补 $3 \times 3$ 子块（删去第 $i$ 行与第 $j$ 列）内的 $4$ 维平坦仿射切片 $A_0 + W \subset \{\per_4 = \per_4(A_0)\}$。
+\end{proposition}
+
+\begin{proof}
+不妨设 $a_{44} = 0$，令 $X$ 的第 $4$ 行与第 $4$ 列全为零（构成 $9$ 维空间 $M_3(\mathbb{C})$）。展开 $\per_4(A_0 + X)$ 时，任何选取 $X$ 中 $3$ 个元素的置换项都必从 $A_0$ 的第 $4$ 行选取第 $4$ 列以外的元素，从而迫使前 $3$ 行之一选取 $X$ 的全零第 $4$ 列，故 $Q_3(A_0, X) \equiv 0$；同理 $Q_4(A_0, X) \equiv 0$。于是平坦切片条件在 $8$ 维切超平面 $\{Q_1(A_0, X) = 0\} \subset M_3(\mathbb{C})$ 上仅剩单个二次型 $Q_2(A_0, X) = 0$，其在 $\mathbb{C}^8$ 上必有 $\lfloor 8/2 \rfloor = 4$ 维极大迷向子空间。
+\end{proof}
+
+\subsection{全 \texorpdfstring{$1$}{1} 矩阵 \texorpdfstring{$J_n$}{Jn} 上高阶截断的精确分解、\texorpdfstring{$n^2/k$}{n^2/k} 极值族与解耦障碍}
+
+为进一步突破第~\ref{sec:complex-n11}~节在 $J_n$ 上由 $Q_2 = Q_3 = 0$ 得到的 $\frac{1}{3} n^2$ 二次阶上界，我们在双随机零和空间 $V_{\mathrm{ds}}(J_n)$ 上显式写出四阶极化 $Q_4(J_n, X)$ 的 $S_n \times S_n$ 不变分解。
+
+\begin{proposition}[$Q_4(J_n, X)$ 的精确 Gram--Hadamard 算子分解]\label{prop:Q4-Jn-decomp}
+设 $n \ge 4$，在 $M_n(\mathbb{C})$ 上定义对称线性算子
+\[
+  \mathcal{T}(Y) \;:=\; 6 Y \;-\; 3 (Y \mathbf{1})\mathbf{1}^T \;-\; 3 \mathbf{1}(\mathbf{1}^T Y).
+\]
+则：
+\begin{enumerate}
+  \item 在正交直和 $M_n(\mathbb{C}) = \mathbb{C} J_n \oplus (\text{纯行和}) \oplus (\text{纯列和}) \oplus V_{\mathrm{ds}}(J_n)$ 上，$\mathcal{T}$ 的特征值依次为 $6 - 6n$、$6 - 3n$、$6 - 3n$ 与 $6$，故对一切 $n \ge 3$ 均可逆；
+  \item 对任意 $X \in V_{\mathrm{ds}}(J_n)$ 且满足 $Q_2(J_n, X) = 0$（即 $\sum_{i,j} x_{ij}^2 = 0$），恒有精确分解
+  \[
+    Q_4(J_n, X) \;=\; \frac{(n-4)!}{4}\Bigl(\, \langle X X^T, \, X X^T \rangle_F \;+\; \langle X \odot X, \, \mathcal{T}(X \odot X) \rangle_F \,\Bigr),
+  \]
+  其中 $\langle A, B \rangle_F = \sum_{i,j} A_{ij} B_{ij}$ 为无共轭双线性 Frobenius 配对。
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) 直接验证：$\mathcal{T}(J_n) = (6 - 6n) J_n$；对 $Y = u \mathbf{1}^T$（$\mathbf{1}^T u = 0$）有 $\mathcal{T}(Y) = (6 - 3n)Y$；对 $Y \in V_{\mathrm{ds}}(J_n)$ 有 $Y\mathbf{1} = \mathbf{1}^T Y = 0$ 故 $\mathcal{T}(Y) = 6Y$。(2) $Q_4(J_n, X)$ 是 $(n-4)!$ 乘以 $X$ 的全部 $4 \times 4$ 子阵积和式之和。在 $V_{\mathrm{ds}}(J_n)$ 中所有行和与列和均为零，对 $4$-元无重合行/列索引集做容斥展开时，一切含孤立行或孤立列的划分项均为零；剩余仅含对换双块项 $\frac{1}{2}(\sum x_{ij}^2)^2 = 0$（由 $Q_2 = 0$ 消去）、$4$-循环项 $\frac{1}{4}\bigl(\operatorname{tr}((X X^T)^2) - \sum_i (\sum_j x_{ij}^2)^2 - \sum_j (\sum_i x_{ij}^2)^2 + \sum_{i,j} x_{ij}^4\bigr)$ 以及单点重数项。合并同类项即得 $\frac{1}{4}\bigl(\operatorname{tr}((XX^T)^2) - 3\sum_i(\sum_j x_{ij}^2)^2 - 3\sum_j(\sum_i x_{ij}^2)^2 + 6\sum_{i,j} x_{ij}^4\bigr)$，改写为 $\mathcal{T}$ 即证。
+\end{proof}
+
+\begin{corollary}[零 Gram 子类的 $\frac{1}{4} n^2$ 压维]\label{cor:zero-gram-n4}
+设 $W' \subseteq \mathcal{Z}(J_n) := \{X \in V_{\mathrm{ds}}(J_n) : X X^T = 0,\; X^T X = 0\}$ 满足 $Q_2 = Q_3 = Q_4 = 0$。则对一切 $X \in W'$ 有 $\mathcal{T}(X \odot X) = 6 (X \odot X)$，Hadamard 平方空间 $(W')^{\odot 2}$ 为 Frobenius 配对的迷向子空间，从而 $\dim_{\mathbb{C}} (W')^{\odot 2} \le \lfloor n^2/2 \rfloor$。（注：若仅假设单侧 $X X^T \equiv 0$，则 $n = 4$ 处由 $v_1 = (1,-1,0,0),\, v_2 = (1,1,-2,0)$ 与 $u = (1,-1,i,-i)$ 生成的 $2$ 维子空间满足 $X X^T \equiv 0$ 与 $Q_2 = Q_3 = Q_4 \equiv 0$，但 $\langle X \odot Y, \mathcal{T}(X \odot Y)\rangle_F = 48 \neq 0$，故双侧条件不可或缺。）
+\end{corollary}
+
+\begin{proof}
+由 $X X^T \equiv 0$ 与 $X^T X \equiv 0$，所有行/列平方和 $(X \odot X)\mathbf{1} = \mathbf{1}^T(X \odot X) = 0$，故命题~\ref{prop:Q4-Jn-decomp} 简化为 $\sum_{i,j} X_{ij}^4 = 0$。四线性极化即得 $\langle X \odot Y, Z \odot U \rangle_F = 0$（$\forall X, Y, Z, U \in W'$），从而 $\dim_{\mathbb{C}}(W')^{\odot 2} \le \lfloor n^2/2 \rfloor$。
+\end{proof}
+
+\begin{proposition}[双侧零 Gram 子类上 $Q_5$ 的纯幂和对角化与 $\frac{1}{5} n^2$ 上界]\label{prop:zero-gram-Q5}
+记双侧零 Gram 子类 $\mathcal{Z}(J_n) := \{ X \in V_{\mathrm{ds}}(J_n) : X X^T = 0,\; X^T X = 0 \}$。对一切 $X \in \mathcal{Z}(J_n)$ 与 $m \in \{2, 3, 4, 5\}$，所有交叉二分图不变量均因含 $2$ 度顶点而收缩为零，精确成立
+\[
+  Q_m(J_n, X) \;=\; (n - m)!\,\frac{(m - 1)!}{m} \sum_{i,j=1}^n X_{ij}^m.
+\]
+结合定理~\ref{thm:hadamard-all-k}（取 $w \equiv 1$），任意子空间 $W \subseteq \mathcal{Z}(J_n)$ 若满足 $Q_2 = Q_3 = Q_4 = 0$ 则 $\dim_{\mathbb{C}} W \le \lfloor (n^2 + 2)/4 \rfloor$；若进一步满足 $Q_5 = 0$，则 $\dim_{\mathbb{C}} W \le \lfloor (n^2 + 2)/5 \rfloor$。（在 $m = 6$ 处，首个最小度为 $3$ 的二分多重图 $\bigl(\begin{smallmatrix}2&1\\1&2\end{smallmatrix}\bigr)$ 出现，纯幂和对角化恰好在 $m = 6$ 失效。）
+\end{proposition}
+
+另一方面，必须指出\textbf{任何固定有限阶截断 $Q_1 = \dots = Q_k = 0$ 在 $J_n$ 上均无法打破 $\Theta(n^2)$ 维数屏障}——下面的显式 Fourier（Reed--Solomon）张量积族在任意阶 $k$ 处都精确匹配定理~\ref{thm:hadamard-all-k} 的主项常数 $\frac{1}{k}$：
+
+\begin{proposition}[$J_n$ 上任意 $k$ 阶截断的 $\frac{n^2}{k}$ 极值族]\label{prop:Jn-RS-lower}
+对任意 $n \ge 2$ 与 $1 \le k \le n - 1$，令 $\zeta_n = e^{2\pi i / n}$、$d := \lfloor (n - 1)/k \rfloor$，记 $U_{\mathrm{RS}}(n, d) := \operatorname{span}_{\mathbb{C}}\{(1, \zeta_n^r, \dots, \zeta_n^{(n-1)r}) : 1 \le r \le d\} \subset \mathbf{1}^\perp$，并构造
+\[
+  W_{\mathrm{RS}, k} \;:=\; \mathbf{1}^\perp \otimes U_{\mathrm{RS}}(n, d) \;\subset\; V_{\mathrm{ds}}(J_n), \qquad \dim_{\mathbb{C}} W_{\mathrm{RS}, k} \;=\; (n - 1)\left\lfloor \frac{n - 1}{k} \right\rfloor \;=\; \frac{n^2}{k} - O(n).
+\]
+则对一切 $X \in W_{\mathrm{RS}, k}$ 恒有 $X X^T = 0$ 且 $Q_1(J_n, X) = Q_2(J_n, X) = \dots = Q_k(J_n, X) = 0$。此外，取斜对角频率带 $S_k := \{(r, s) \in \{1,\dots,n-1\}^2 : 1 \le (r+s)\bmod n \le d\}$ 张成的循环平移不变子空间 $W_{S_k} := \operatorname{span}\{\chi_r \chi_s^T : (r, s) \in S_k\} \subset V_{\mathrm{ds}}(J_n)$，亦满足全 $k$ 阶零化 $Q_1 = \dots = Q_k \equiv 0$ 与 $\operatorname{tr}((XX^T)^2) \equiv 0$（$k \ge 4$），维数为 $(n - 2)\lfloor (n-1)/k \rfloor = \frac{n^2}{k} - O(n)$，且泛型秩为满额 $n - 1$、两侧 Gram 均非零（证明高维极值族不必退化为单侧零 Gram）。（若取互素分解 $k + 1 = ab$ 的 $a$-块与 $b$-块单位根张量积 $V_a \otimes U_b$，亦可得维数 $\lfloor n/a \rfloor \lfloor n/b \rfloor \sim \frac{n^2}{k+1}$ 的高稳定子族。）
+\end{proposition}
+
+\begin{proof}
+对任意 $1 \le m \le k$ 与 $1 \le r_1, \dots, r_m \le d$，频率和满足 $1 \le r_1 + \dots + r_m \le m d \le n - 1 < n$，故 $\sum_{j=0}^{n-1} \zeta_n^{(r_1+\dots+r_m)j} = 0$，从而对一切 $u^{(1)}, \dots, u^{(m)} \in U_{\mathrm{RS}}(n, d)$ 有 $\sum_j \prod_{t=1}^m u^{(t)}_j = 0$。在 $Q_m(J_n, X)$ 中固定任意 $m$ 个互异行标后，对互异列标的求和按集合划分格 $\Pi_m$ 做容斥展开，每一划分块的大小均在 $[1, m] \subseteq [1, k]$ 内，其列向求和因子恒为零，故 $Q_m(J_n, X) \equiv 0$。
+\end{proof}
+
+针对去掉零 Gram 假设后的一般子空间 $W \subseteq V_{\mathrm{ds}}(J_n) \cap \{Q_2 = Q_3 = Q_4 = 0\}$，我们确立如下两条无条件结构工具：
+
+\begin{proposition}[四次 Fermat 缺陷主不等式与块缩放 4-圈解耦]\label{prop:Q4-defect-block}
+\leavevmode
+\begin{enumerate}
+  \item \textbf{无条件缺陷主不等式}：对任意 $W \subseteq V_{\mathrm{ds}}(J_n) \cap \{Q_2 = Q_3 = 0\}$，记四次 Fermat 缺陷 $r(W) := \dim_{\mathbb{C}}(W^{\odot 3} / (W^{\odot 3} \cap W^\perp))$ 与增广稳定子维数 $\widetilde{q}_3 := \dim_{\mathbb{C}} \operatorname{Stab}(\mathbb{C} J_n \oplus W + W^{\odot 2} + W^{\odot 3})$，则由迭代 Schur--Kneser 界直接有
+  \[
+    4 \dim_{\mathbb{C}} W \;\le\; n^2 + r(W) + 2 \widetilde{q}_3 - 2.
+  \]
+  当 $Q_4|_W \equiv 0$ 时，$r(W)$ 恰好等于交叉算子 $\Psi_{\mathrm{cross}}(X) := 3 \operatorname{diag}(X X^T) X + 3 X \operatorname{diag}(X^T X) - (X X^T) X$ 在 $W^*$ 上投影的秩。
+  \item \textbf{块缩放 4-圈正交与 Kronecker 解耦}：设 $[n] = R_1 \sqcup \dots \sqcup R_M = C_1 \sqcup \dots \sqcup C_M$，若 $W \subseteq V_{\mathrm{ds}}(J_n) \cap \{Q_2 = Q_3 = Q_4 = 0\}$ 在分块缩放下封闭（$\operatorname{span}\{\mathbf{1}_{R_a \times C_b}\} \subseteq \operatorname{Stab}(W)$），则对任意 $X \in W$ 与互异行块 $a_1 \neq a_2$，交叉 Gram 矩阵 $G^{(a_1,a_2)}_b(X) := X|_{R_{a_1}\times C_b}(X|_{R_{a_2}\times C_b})^T$ 满足两两 Frobenius 正交 $\langle G^{(a_1,a_2)}_{b_1}, G^{(a_1,a_2)}_{b_2} \rangle_F = 0$（$\forall b_1 \neq b_2$），从而非迷向列块个数至多为 $|R_{a_1}|\cdot|R_{a_2}|$（与 $M, n$ 无关）。特别地，对任意 Kronecker 族 $W = M_M(\mathbb{C}) \otimes A_0$（$M \ge 2,\; A_0 \in V_{\mathrm{ds}}(J_s)$），必有 $\operatorname{tr}((X X^T)^2) \equiv 0$。
+\end{enumerate}
+\end{proposition}
+
+\subsection{零子块降次跳变、十字塌缩与实数域精确维数定理}
+
+在陈述开放猜想之前，我们先给出四项已获 Lean 4 纯内核认证的刚性与精确维数定理：前两项分别否证了稀疏 $3$-正则循环骨架并完成全部三类已知极值支撑的塌缩，后两项则在实数域上直接突破无条件线性塌缩与 $J_n$ 精确最大维数。
+
+\begin{theorem}[任意阶零子块降次跳变与 $3$-正则稀疏骨架的二次阶反证，Lean 4 认证]\label{thm:zero-subblock-drop}
+设 $n \ge 4$，$A_0 \in M_n(\mathbb{C})$ 含有一个 $r \times s$ 零子块 $A_0[I, J] = 0$，且满足 $r + s \ge n - 2$。则对任意支撑在补子块 $I^c \times J^c$ 上的矩阵 $X \in M_n(\mathbb{C})$，多项式 $\per_n(A_0 + t X)$ 的次数恒满足 $\deg_t \per_n(A_0 + t X) \le 2$（一切次数 $\ge 3$ 的项恒为零，已由 Lean 4 定理 {\small\texttt{zero\_subblock\_degree\_drop}} 在任意交换环上纯内核认证）。进而在 $(n-r)(n-s) - 1$ 维切超平面 $\{Q_1(A_0, X) = 0\}$ 上仅余单个二次型 $Q_2(A_0, X) = 0$，故必存在平坦积和式切片满足
+\[
+  d_{\max}(A_0) \;\ge\; \left\lfloor \frac{(n - r)(n - s) - 1}{2} \right\rfloor.
+\]
+特别地，对任意 $n \ge 4$ 的加权 $3$-正则循环矩阵 $A_n^{(3)} = I_n + D_1 P + D_2 P^2$，取 $r = \lfloor (n-2)/2 \rfloor$、$s = n - 2 - r$ 即得 $r \times s$ 零子块，从而
+\[
+  d_{\max}\bigl(A_n^{(3)}\bigr) \;\ge\; \left\lfloor \frac{\lfloor (n+2)/2 \rfloor \lceil (n+2)/2 \rceil - 1}{2} \right\rfloor \;=\; \frac{n^2}{8} + \Theta(n) \;\gg\; n - 1.
+\]
+由此表明：带宽 $3$ 的稀疏骨架虽然在局部满秩性（$\det C \neq 0$、双行 $M_{ij}$ 满秩）上表现似一般基点，但在全局切片维数上对一切 $n \ge 4$ 均以二次阶失败；任何满足线性塌缩 $d_{\max}(A_0) = n - 1$ 的基点 $A_0$ 必须不含任何 $r + s \ge n - 2$ 的零子块。
+\end{theorem}
+
+\begin{theorem}[任意阶十字切片的精确塌缩，Lean 4 认证]\label{thm:cross-slice-collapse}
+设 $K$ 为任意域，$n \ge 2$，$A_0 \in M_n(K)$ 满足 $C(A_0)_{rc} \neq 0$ 且 $(n-1) \times (n-1)$ 交叉配对矩阵 $M_{\mathrm{cross}}(A_0)_{ij} := \per_{n-2}(A_0^{(r,i;\, c,j)})$（$i \neq r,\, j \neq c$）满秩。则任何支撑在“十字”区域 $\{X \in M_n(K) : i \neq r \land j \neq c \implies X_{ij} = 0\}$ 上的平坦积和式切片 $W$ 均满足
+\[
+  \dim_K W \;\le\; n - 1.
+\]
+（证明：由 $Q_1 = 0$ 及 $C(A_0)_{rc} \neq 0$ 唯一解出交叉元 $X_{rc}$，而 $Q_2(A_0, X) = u^T M_{\mathrm{cross}}(A_0) v = 0$ 不含 $X_{rc}$ 并在 $K^{n-1} \times K^{n-1}$ 上诱导非退化分裂双线性型，由 Lean 4 定理 {\small\texttt{cross\_slice\_split\_isotropic\_finrank\_le}} 立得 $\dim_K W \le n - 1$。）结合定理~\ref{thm:two-row-exact}，全部三类已知极值结构（单行/列、双行/列、十字）在任意阶 $n \ge 2$ 上均被严格压至 $n - 1$。
+\end{theorem}
+
+\begin{theorem}[$n = 4$ 实数域无条件线性塌缩定理，Lean 4 认证]\label{thm:real-collapse-n4}
+考虑 $J_n + D$ 族中的显式无零元对称整矩阵 $A_0 := J_4 - 2 I_4 \in M_4(\mathbb{Z})$（$\per_4(A_0) = 8$，$C(A_0) = 2 A_0$，$\det C(A_0) = -256 \neq 0$）。其二阶积和式二次型 $Q_2(A_0, X)$ 限制在 $15$ 维切超平面 $H_1(A_0) \subset M_4(\mathbb{R})$ 上具有精确 Sylvester 惯性指数 $(+3,\,-12,\,0)$：在 $H_1(A_0)$ 内存在 $12$ 个两两 $Q_2$-正交的显式 $S_4$-同型整矩阵基元，其 $12 \times 12$ Gram 矩阵严格对角且全负，依次为 $\operatorname{diag}(-4,\, -16,\, -32,\, -12,\, -48,\, -96,\, -24,\, -96,\, -192,\, -16,\, -32,\, -32)$。因而对\emph{任意}满足 $Q_1(A_0, X) = Q_2(A_0, X) = 0$ 的实线性子空间 $W \subset M_4(\mathbb{R})$（无需任何压缩假设或 F4 求解器），恒有
+\[
+  \dim_{\mathbb{R}} W \;\le\; 15 - 12 \;=\; 3 \;=\; n - 1,
+  \qquad\text{从而}\qquad
+  d_{\max}^{\mathbb{R}}(J_4 - 2I_4) \;=\; 3.
+\]
+由 Sylvester 惯性指数的欧氏开性，该结论在 $J_4 - 2I_4 \in M_4(\mathbb{R})$ 的显式开邻域内普遍成立（已由 Lean 4 模块 {\small\texttt{PermSlices/\allowbreak RealLinearCollapseN4.lean}} 中的 {\small\texttt{real\_linear\_collapse\_n4\_J4m2I4}} 纯内核认证）。作为对比，在 $n = 5$ 处将 $H_4 = J_4 - 2I_4$ 镶边微扰为 $\begin{pmatrix} H_4 & \varepsilon\mathbf{1} \\ \varepsilon\mathbf{1}^T & s \end{pmatrix}$（$\varepsilon = s = \frac{1}{5}$）给出实惯性 $(+6, -18, 0)$，将纯二阶实上界压至 $6 < 2(n-1) = 8$。
+\end{theorem}
+
+\begin{theorem}[全阶 $n \ge 3$ 上 $J_n$ 的精确实最大维数，Lean 4 认证]\label{thm:real-Jn-exact}
+对一切整数 $n \ge 3$，全 $1$ 矩阵 $J_n \in M_n(\mathbb{R})$ 上积和式平坦切片的最大实维数精确等于
+\[
+  d_{\max}^{\mathbb{R}}(J_n) \;=\; 2n - 3.
+\]
+\end{theorem}
+
+\begin{proof}
+\textbf{（下界 $\ge 2n - 3$）} 取十字支撑族 $X(u, v) := -\bigl(\sum_{j=2}^n v_j\bigr) E_{11} + \sum_{j=2}^n v_j E_{1j} + \sum_{i=2}^n u_i E_{i1}$，其中 $u_2, \dots, u_n \in \mathbb{R}$ 满足 $\sum_{i=2}^n u_i = 0$（$n - 2$ 维）而 $v_2, \dots, v_n \in \mathbb{R}$ 完全自由（$n - 1$ 维），总维数为 $2n - 3$。按 $\sigma(1) = 1$ 与 $\sigma(1) \neq 1$ 拆分置换和即得 $\per_n(J_n + X(u, v)) \equiv n!$（已由 Lean 4 定理 {\small\texttt{Jn\_cross\_2n\_minus\_3\_flat}} 对一切 $n \ge 2$ 纯内核认证）。
+
+\textbf{（上界 $\le 2n - 3$）} 由命题~\ref{prop:real-hessian}（1）已知 $d_{\max}^{\mathbb{R}}(J_n) \le 2n - 2$。反设存在 $2n - 2$ 维实平坦切片 $W \subset H_1(J_n) = V_{\mathrm{ds}} \oplus V_{\mathrm{row}} \oplus V_{\mathrm{col}}$。由于 $Q_2$ 在 $V_{\mathrm{ds}}$ 上严格正定、在 $V_{\mathrm{row}} \oplus V_{\mathrm{col}}$ 上严格负定，投影 $W \to V_{\mathrm{row}} \oplus V_{\mathrm{col}}$ 必为线性同构，故 $W$ 同时包含 $n - 1$ 维零列和子空间 $W_{\mathrm{row}} = W \cap (V_{\mathrm{ds}} \oplus V_{\mathrm{row}})$ 与 $n - 1$ 维零行和子空间 $W_{\mathrm{col}} = W \cap (V_{\mathrm{ds}} \oplus V_{\mathrm{col}})$。将 $W_{\mathrm{row}}$ 的参数化 $u \mapsto X(u)$ 按列写作线性算子 $A_1, \dots, A_n : \mathbb{R}_0^n \to \mathbb{R}_0^n$，则引理~\ref{lem:Jn-diag} 的 $Q_2 = Q_3 = 0$ 条件化为 $\sum_{j=1}^n A_j = I$、$\sum_{j=1}^n A_j^T A_j = I$ 与 $\sum_{j,i} (A_j u)_i^3 = \sum_i u_i^3$。极化三次恒等式得 $\sum_{j=1}^n A_j^T \pi_0(A_j u \odot A_j v) = \pi_0(u \odot v)$；因分块算子 $\mathbf{A} = (A_1, \dots, A_n)^T$ 为等距（$\mathbf{A}^T \mathbf{A} = I$），对 $\mathbb{R}_0^n$ 的标准正交基 $\{u_a\}_{a=1}^{n-1}$ 求和得
+\[
+  \frac{(n-1)(n-2)}{n} \;=\; \sum_{a,b=1}^{n-1} \|\pi_0(u_a \odot u_b)\|_2^2 \;\le\; \sum_{j=1}^n \Bigl(\sum_{i=1}^n (H_j)_{ii}^2 - \frac{1}{n}\tr(H_j^2)\Bigr),
+\]
+其中 $H_j := B_j B_j^T$（$B_j = A_j P_0$）对称半正定且满足 $H_j \mathbf{1} = 0$、$0 \le (H_j)_{ii} \le \frac{n-1}{n}$ 及 $\sum_j \tr(H_j) = n - 1$。由 Lean 4 认证的矩阵不等式 {\small\texttt{psd\_hadamard\_diag\_offdiag\_bound}} 与等号刻画 {\small\texttt{psd\_hadamard\_diag\_dichotomy\_of\_eq}}，每个 $H_j$ 满足 $\sum_i (H_j)_{ii}^2 - \frac{1}{n}\tr(H_j^2) \le \frac{n-2}{n}\tr(H_j)$，求和恰好撞上左端 $\frac{(n-1)(n-2)}{n}$，从而强制每行取等且 $(H_j)_{ii} \in \{0, \frac{n-1}{n}\}$、非对角元 $(H_j)_{ik} = -\frac{1}{n-1}(H_j)_{ii}$。由对称性必有 $H_j \in \{0, P_0\}$，结合 $\sum_j \tr(H_j) = n - 1$ 与 $\sum_j A_j = I$ 得唯一 $j_0$ 使 $A_{j_0} = I$、其余 $A_j = 0$，即 $W_{\mathrm{row}} = \{u e_{j_0}^T : \sum u_i = 0\}$。对称地 $W_{\mathrm{col}} = \{e_{i_0} v^T : \sum v_j = 0\}$。取混合元 $X = u e_{j_0}^T + e_{i_0} v^T \in W$（$u_{i_0} v_{j_0} \neq 0$），由 {\small\texttt{single\_col\_row\_mixed\_Q2\_ne\_zero}} 得二阶交叉和等于 $2 u_{i_0} v_{j_0} \neq 0$，与 $Q_2|_W = 0$ 矛盾。
+\end{proof}
+
+
+\subsection{通往线性塌缩的精确猜想}
+
+结合定理~\ref{thm:two-row-exact}--\ref{thm:real-Jn-exact}~与低维数值探测，线性塌缩猜想自然分解为以下四个更锋利的子猜想：
+
+\begin{conjecture}[双战场余子式分层猜想]\label{conj:dual-front}
+对任意 $n \ge 4$ 与 Zariski 泛型基点 $A_0 \in M_n(\mathbb{C})$，过 $A_0$ 的最大平坦切片维数 $d_{\max}(A_0) = n - 1$。等价地，对一切 $d \ge n$：（i）在一切 $(r,s)$-压缩（$r+s=n+1$）中，双线性方程 $\mathbf{p}(L)^T A_B \mathbf{q}(U) = 0$ 与低阶极化共同将维数压至 $\le n - 1$；（ii）在 $F_d(\{\per_n = 0\})$ 的非压缩分支上，余子式不满秩退化层 $\{W : \dim V(W) < n^2 - d\}$ 在 $\pi_1$ 下的像均不覆盖 $M_n(\mathbb{C})$。
+\end{conjecture}
+
+\begin{conjecture}[三阶极化线性缩放猜想]\label{conj:cubic-linear}
+对 Zariski 泛型基点 $A_0 \in M_n(\mathbb{C})$，仅要求前三阶极化 $Q_1(A_0, W) = Q_2(A_0, W) = Q_3(A_0, W) = 0$ 的最大子空间维数 $d_{\max}^{(3)}(A_0)$ 已从 $\Theta(n^2)$ 塌缩至线性阶，并渐近满足预期维数零点 $d_{\max}^{(3)}(A_0) \sim \sqrt{6}\, n$。（在 $n=4, 5$ 上，解析 Jacobian 数值探测分别给出精确阈值 $d=5$ 与 $d=7$，与预期维数公式 $d(n^2-d) = \binom{d+3}{3}-1$ 完全吻合。）
+\end{conjecture}
+
+\begin{conjecture}[对角微扰全 $1$ 族 $J_n + D$ 的线性塌缩归约猜想]\label{conj:Jn-diag-collapse}
+对一切 $n \ge 4$ 与一般对角阵 $D = \operatorname{diag}(d_1, \dots, d_n)$（$d_i \in \mathbb{C}^\times$ 两两互异且 $1 + d_i \neq 0$），仅含 $n$ 个参数的无零元矩阵族 $A_n(D) := J_n + D$ 已具备一般基点的全部刚性：
+\[
+  d_{\max}(J_n + D) \;=\; n - 1.
+\]
+该猜想在架构上直接桥接线性塌缩猜想~\ref{conj:dual-front} 与 $J_n$ 理论：（1）由 $\mathrm{Gr}(n, M_n(\mathbb{C}))$ 的真性与上半连续性，对任意单个 $J_n + D$ 证得 $d_{\max}(J_n + D) = n - 1$ 即无条件蕴含全部 Zariski 泛型 $A_0 \in M_n(\mathbb{C})$ 满足 $d_{\max}(A_0) = n - 1$；（2）$J_n + D$ 全元素非零，彻底免疫定理~\ref{thm:zero-subblock-drop} 的零子块二次阶跳变，且在 $n = 3, 4, 5$ 上（取 $d_i = 2^{i-1}$）已验证 $\det C(J_n + D) \neq 0$ 及全部双行、十字配对矩阵满秩；（3）在单参数微扰极限 $A_n(\varepsilon \Lambda) = J_n + \varepsilon \Lambda$（$\varepsilon \to 0$）下，零阶层直接继承第~\ref{sec:complex-n11}~节的加权 Fermat 界，而一阶微扰 $\sum_{i=1}^n \lambda_i \per_{n-1}\bigl((J_n + X)^{(i,i)}\bigr) = \text{const}$ 打破 $S_n \times S_n$ 对称性并摧毁 $J_n$ 上的高维 Reed--Solomon 族 $W_{\mathrm{RS}, k}$。
+\end{conjecture}
+
+\begin{conjecture}[$J_n$ 上统一 $k$ 阶截断的 $\frac{n^2}{k}$ 上界与解耦猜想]\label{conj:Jn-uniform-k}
+记 $d_{\max}^{(1,\dots,k)}(J_n)$ 为切空间 $T_{J_n}\{\per_n = n!\}$ 中满足 $Q_1(J_n, X) = \dots = Q_k(J_n, X) = 0$ 的最大复线性子空间维数。则对一切 $n \ge 2$ 与 $1 \le k \le n - 1$，存在绝对常数 $C > 0$ 使得
+\[
+  d_{\max}^{(1,\dots,k)}(J_n) \;\le\; \frac{n^2}{k} + C n.
+\]
+由命题~\ref{prop:Jn-RS-lower}，$W_{\mathrm{RS}, k}$ 精确匹配主项 $\frac{n^2}{k}$，且 $k = 2, 3$ 已由定理~\ref{thm:complex-n11} 无条件确立；若本猜想对 $k = 4$ 成立，将直接把 $J_n$ 上无求解器的复数非存在性阈值从 $n \ge 11$ 压至 $n \ge 7$；若对 $k = n - 1$ 一致成立，则直接跨越 $\Theta(n^2) \to O(n)$ 的线性屏障。在 $k = 4$ 处，由命题~\ref{prop:Q4-defect-block}，该猜想自然归结为小稳定子区域的缺陷压制（$\widetilde{q}_3 = o(n^2) \Rightarrow r(W) = o(n^2)$）与大稳定子区域的四次 Gram 迹解耦（$\operatorname{tr}((XX^T)^2) \equiv 0$）。
+\end{conjecture}
+
+\section{Lean 4 形式化认证架构与展望}
+
+本文第~2--5~节与第~6.2~节中关于模~$4$~线性化、Fano 切空间、$n=3,4$~幸存性、$n \ge 5$~模~$4$/$\QQ_2$/$\mathbb{R}$/$e=2$~阻断及任意域块嵌入下降的核心定理，第~6.3--6.4~节的加权 Fermat $N/3$、$N/(2m)$ 与全阶统一 $N/k$ 极化界（含从第一性原理自包含证明的 Mirandola--Z\'emor Schur 积 Kneser 定理）及零求解器复数域 $n \ge 11$ 主定理，以及第~7~节全部纯代数结构障碍定理、分层代数与 $e=2$ 多项式对偶证书（\texttt{AlgebraicCertificates}、\texttt{E2DualCertificates}），外加实数域 $n = 4$ 无条件线性塌缩与全阶 $J_n$ 精确维数定理（\texttt{RealLinearCollapseN4}、\texttt{RealJnExactDim}），均已在 Lean 4（\texttt{v4.36.0} + Mathlib \cite{deMouraUllrich2021,Mathlib2020}）中完成端到端机器认证（第~6.1~节与第~7.4~节另给出可复现的 $56$ 胞腔与 $126$ 胞腔 F4 认证脚本）。全部 $14$ 个核心模块（共 $17{,}534$ 行，连同 $14$ 行顶层入口 \texttt{PermSlices.lean} 共计 $17{,}548$ 行）均严格遵循纯内核验证原则：零 \texttt{sorry}、零 \texttt{native\_decide}、零自定义宏或公理，具体模块汇总见表~\ref{tab:lean}。
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Lean 4 形式化认证模块清单（全部 0 错误、0 警告、零 \texttt{sorry}、零 \texttt{native\_decide}）}
+\label{tab:lean}
+\begin{tabularx}{\linewidth}{l r >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{文件名} & \textbf{行数} & \textbf{已认证核心定理标识符} \\
+\midrule
+\footnotesize\texttt{PermSlices/Core.lean} & $2{,}665$ & \footnotesize\texttt{linearization\_mod4\_carry}, \texttt{prop\_4\_kernel\_finrank}, \texttt{gl3\_passing\_flag\_distribution}, \texttt{gl3\_every\_basepoint\_has\_passing\_flag} \\
+\addlinespace[3pt]
+\footnotesize\texttt{PermSlices/Mod4Linearization.lean} & $363$ & \footnotesize\texttt{prop\_1\_lift\_iff\_mem\_range\_linMapEff}, \texttt{prop\_1\_image\_finrank} \\
+\addlinespace[3pt]
+\footnotesize\texttt{PermSlices/N5Obstruction.lean} & $3{,}130$ & \footnotesize\texttt{witnesses20\_annihilate\_range}, \texttt{prop\_2A\_delta5\_not\_mem\_range}, \texttt{prop\_2A\_no\_mod4\_slice} \\
+\addlinespace[3pt]
+\footnotesize\texttt{PermSlices/N4Survival.lean} & $1{,}466$ & \footnotesize\texttt{deltaN\_left\_right\_perm}, \texttt{prop\_2A\_n4\_every\_basepoint\_survives}, \texttt{prop\_2A\_n4\_mod4\_slice\_exists} \\
+\addlinespace[3pt]
+\footnotesize\texttt{PermSlices/FanoTangent.lean} & $1{,}165$ & \footnotesize\texttt{prop\_3\_kernel\_basis}, \texttt{prop\_3\_kernel\_finrank}, \texttt{prop\_3\_fano\_tangent\_equiv}, \texttt{prop\_3\_fano\_nonreduced\_for\_ge\_three} \\
+\addlinespace[3pt]
+\footnotesize\texttt{PermSlices/GeneralNObstruction.lean} & $881$ & \footnotesize\texttt{block\_embed\_descent}, \texttt{prop\_2A\_general\_n\_delta\_not\_mem\_range}, \texttt{prop\_2A\_general\_n\_no\_mod4\_slice} \\
+\addlinespace[3pt]
+\footnotesize\texttt{PermSlices/RealAndRamified.lean} & $1{,}079$ & \footnotesize\texttt{prop\_real\_hessian\_allOnes}, \texttt{prop\_real\_hessian\_A0\_5}, {\small\texttt{e2\_mod4\_\allowbreak explicit\_\allowbreak slice\_\allowbreak permanent\_\allowbreak eq\_const}}, {\small\texttt{e2\_mod\_pi5\_\allowbreak explicit\_obstruction}} \\
+\addlinespace[3pt]
+\footnotesize\texttt{PermSlices/FieldBlockDescent.lean} & $921$ & \footnotesize\texttt{permanent\_block\_expansion}, \texttt{det\_permCofactor\_blockEmbedOne}, \texttt{field\_block\_embedding\_descent}, \texttt{A0\_5\_permanent\_and\_detCofactor} \\
+\addlinespace[3pt]
+\footnotesize\texttt{PermSlices/StructuralObstructions.lean} & $1{,}177$ & \footnotesize\texttt{zero\_level\_forcing}, \texttt{compression\_cofactor\_rank1\_factorization}, \texttt{two\_row\_dual\_pairing\_eq\_permanent}, \texttt{T\_op\_eq\_zero\_imp}, \texttt{block\_scalable\_4cycle\_orth}, \texttt{pairwise\_orth\_nonisotropic\_card\_le}, \texttt{kronecker\_quartic\_decoupling} \\
+\addlinespace[3pt]
+\footnotesize\texttt{PermSlices/WeightedFermatBounds.lean} & $2{,}799$ & \footnotesize\texttt{schur\_kneser\_full\_support}, \texttt{weighted\_fermat\_N\_div\_3}, \texttt{weighted\_fermat\_N\_div\_2m}, \texttt{weighted\_fermat\_\allowbreak N\_div\_odd}, \texttt{weighted\_fermat\_\allowbreak N\_div\_k\_of\_\allowbreak power\_sum}, \texttt{Jn\_fermat\_23\_diagonalization}, \texttt{complex\_n11\_no\_slice\_at\_Jn}, \texttt{quartic\_fermat\_defect\_master\_ineq}, \texttt{zero\_gram\_Q4\_bound}, \texttt{zero\_gram\_Q5\_bound} \\
+\addlinespace[3pt]
+\footnotesize\texttt{PermSlices/AlgebraicCertificates.lean} & $601$ & \footnotesize\texttt{nullstellensatz\_unsat}, \texttt{dag\_trace\_unsat}, \texttt{linear\_dual\_unsat}, \texttt{f2x\_poly\_dual\_unsat}, \texttt{schubert\_chart\_cover}, \texttt{A0\_3\_permanent\_and\_detCofactor}, \texttt{A0\_3\_pivot7\_Q2\_nonzero\_mod103}, \texttt{charp\_basepoints\_nondeg}, \texttt{A0\_4\_permanent\_and\_detCofactor}, \texttt{A0\_4\_M12\_det}, \texttt{A0\_4\_Mb\_pencil\_charpoly}, \texttt{zero\_subblock\_degree\_drop}, \texttt{cross\_slice\_split\_isotropic\_finrank\_le} \\
+\addlinespace[3pt]
+\footnotesize\texttt{PermSlices/E2DualCertificates.lean} & $391$ & \footnotesize\texttt{toF2Poly\_xor}, \texttt{toF2Poly\_gf2Mul}, \texttt{e2\_all\_7\_poly\_curves\_dual\_certified} \\
+\addlinespace[3pt]
+\footnotesize\texttt{PermSlices/RealLinearCollapseN4.lean} & $311$ & \footnotesize\texttt{H\_J4m2I4\_eq\_per2}, \texttt{negBasis12\_gram\_diag}, \texttt{real\_linear\_collapse\_n4\_J4m2I4} \\
+\addlinespace[3pt]
+\footnotesize\texttt{PermSlices/RealJnExactDim.lean} & $585$ & \footnotesize\texttt{Jn\_cross\_2n\_minus\_3\_flat}, \texttt{psd\_hadamard\_diag\_offdiag\_bound}, \texttt{psd\_hadamard\_diag\_dichotomy\_of\_eq}, \texttt{single\_col\_row\_mixed\_Q2\_ne\_zero} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+随着定理~\ref{thm:complex-n3} 将复数域过一般基点的非存在性推进至绝对尖锐边界 $n \ge 3$，下一步最自然的工程与理论开放问题包括：
+\begin{enumerate}
+  \item \textbf{将 $56$ 胞腔 $\FF_{103}$ 证书接入 Lean 4}：为定理~\ref{thm:complex-n3}（1）中 $A_0^{(3)}$ 的 $56$ 个 Schubert 胞腔导出显式 Nullstellensatz 余因子恒等式并接入 Lean 4，使复数域全体 $n \ge 3$ 的终极主定理实现 $100\%$ 端到端纯内核认证；
+  \item \textbf{线性塌缩猜想（$d_{\max} = n - 1$）}：对一切 $n \ge 4$ 与 Zariski 泛型基点 $A_0 \in M_n(\mathbb{C})$，过 $A_0$ 的最大积和式平坦切片维数是否精确等于 $n - 1$（由单行/单列、双行/双列及十字双线性切片达到）？
+  \item \textbf{$J_n$ 上 $k = 4$ 解耦与有限域 $\FF_q$ 推广}：在 $J_n$ 上证明猜想~\ref{conj:Jn-uniform-k} 的 $k = 4$ 情形（即小稳定子缺陷压制与大稳定子四次 Gram 迹解耦）将无求解器地把复数阈值压至 $n \ge 7$；另一方面，将定理~\ref{thm:hadamard-all-k} 的统一 $N/k$ 加权 Fermat 界精细推广至大特征有限域 $\FF_q$（追踪显式阈值 $q \ge N,\, \operatorname{char}(\FF_q) > k$），可直接对接基于编码的后量子密码分析与高阶乘法秘密共享（MPC）码率上界；
+  \item \textbf{Immanant 二分刚性猜想与正特征唯一性}：对 $n \ge 4$ 及 $S_n$ 任意不可约表示 $\lambda \vdash n$，immanant $\operatorname{imm}_\lambda$ 等值超曲面过一般基点存在 $\binom{n}{2}$ 维平坦切片是否当且仅当 $\lambda = (1^n)$（行列式本身）？同时，结合定理~\ref{thm:complex-n3} 与注记~\ref{rem:char3-and-qperm} 已知在 $n = 3$ 处特征 $2$ 与特征 $3$ 均为例外特征，而 $p \in \{5, 7, 11, 103\}$ 均全空；泛型非存在性是否对一切 $p \ge 5$（全阶数 $n \ge 3$）以及对 $p = 3$ 的高阶情形 $n \ge 4$ 普遍成立？
+\end{enumerate}
+
+\section*{致谢}
+本研究由作者独立完成，未接受任何机构资助。
+本文的初始动机源自 \texttt{pequalnp.com} 上提出的 \texttt{L\_gct\_229} 问题，特此致谢。感谢 Lean 4 开发团队与 Mathlib 社区提供的形式化基础库。本文在问题讨论、证明探索、文稿整理及 Lean 4 形式化过程中使用了 Google Gemini 进行辅助；表~\ref{tab:lean}~所列全部核心定理均已通过 Lean 4.36.0 纯内核独立验证（零 \texttt{sorry}、零 \texttt{native\_decide}），作者对论文的最终陈述与全部内容负责。
+
+{\small
+\begin{thebibliography}{99}
+\setlength{\itemsep}{1.5pt}
+\bibitem{AltmanKleiman1977}
+A.~B.~Altman and S.~L.~Kleiman, \emph{Foundations of the theory of Fano schemes}, Compositio Mathematica \textbf{34} (1977), no.~1, 3--47.
+
+\bibitem{ChanIlten2015}
+M.~Chan and N.~Ilten, \emph{Fano schemes of determinants and permanents}, Algebra \& Number Theory \textbf{9} (2015), no.~3, 629--679.
+
+\bibitem{DebarreManivel1998}
+O.~Debarre and L.~Manivel, \emph{Sur la vari\'et\'e des espaces lin\'eaires contenus dans une intersection compl\`ete}, Mathematische Annalen \textbf{312} (1998), no.~3, 549--574.
+
+\bibitem{deMouraUllrich2021}
+L.~de~Moura and S.~Ullrich, \emph{The Lean 4 theorem prover and programming language}, in \emph{Automated Deduction -- CADE 28}, LNCS 12699, Springer, 2021, pp.~625--635.
+
+\bibitem{Dieudonne1949}
+J.~Dieudonn\'e, \emph{Sur une g\'en\'eralisation du groupe orthogonal \`a quatre variables}, Archiv der Mathematik \textbf{1} (1949), 282--287.
+
+\bibitem{EisenbudHarris1988}
+D.~Eisenbud and J.~Harris, \emph{Vector spaces of matrices of low rank}, Advances in Mathematics \textbf{70} (1988), no.~2, 135--155.
+
+\bibitem{EisenbudHarris2016}
+D.~Eisenbud and J.~Harris, \emph{3264 and All That: A Second Course in Algebraic Geometry}, Cambridge University Press, Cambridge, 2016.
+
+\bibitem{Gerstenhaber1958}
+M.~Gerstenhaber, \emph{On nilalgebras and linear varieties of nilpotent matrices, I}, American Journal of Mathematics \textbf{80} (1958), 614--622.
+
+\bibitem{Hartshorne2010}
+R.~Hartshorne, \emph{Deformation Theory}, Graduate Texts in Mathematics, vol.~257, Springer, New York, 2010.
+
+\bibitem{HornJohnson2013}
+R.~A.~Horn and C.~R.~Johnson, \emph{Matrix Analysis}, 2nd ed., Cambridge University Press, Cambridge, 2013.
+
+\bibitem{Landsberg2017}
+J.~M.~Landsberg, \emph{Geometry and Complexity Theory}, Cambridge Studies in Advanced Mathematics, vol.~169, Cambridge University Press, Cambridge, 2017.
+
+\bibitem{MarcusMinc1961}
+M.~Marcus and H.~Minc, \emph{On the relation between the determinant and the permanent}, Illinois Journal of Mathematics \textbf{5} (1961), no.~3, 376--381.
+
+\bibitem{Mathlib2020}
+The mathlib Community, \emph{The Lean mathematical library}, in \emph{Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)}, ACM, New York, 2020.
+
+\bibitem{Minc1978}
+H.~Minc, \emph{Permanents}, Encyclopedia of Mathematics and its Applications, vol.~6, Addison-Wesley, Reading, MA, 1978.
+
+\bibitem{MulmuleySohoni2001}
+K.~D.~Mulmuley and M.~Sohoni, \emph{Geometric complexity theory I: An approach to the P vs.\ NP and related problems}, SIAM Journal on Computing \textbf{31} (2001), no.~2, 496--526.
+
+\bibitem{MulmuleySohoni2008}
+K.~D.~Mulmuley and M.~Sohoni, \emph{Geometric complexity theory II: Towards explicit obstructions for embeddings among class varieties}, SIAM Journal on Computing \textbf{38} (2008), no.~3, 1175--1206.
+
+\bibitem{Serre1979}
+J.-P.~Serre, \emph{Local Fields}, Graduate Texts in Mathematics, vol.~67, Springer-Verlag, New York, 1979.
+
+\bibitem{Valiant1979}
+L.~G.~Valiant, \emph{The complexity of computing the permanent}, Theoretical Computer Science \textbf{8} (1979), no.~2, 189--201.
+
+\bibitem{Valiant1979b}
+L.~G.~Valiant, \emph{Completeness classes in algebra}, in \emph{Proceedings of the 11th Annual ACM Symposium on Theory of Computing (STOC 1979)}, ACM, New York, 1979, pp.~249--261.
+
+\bibitem{CerminaraGondimIlardiZappala2020}
+A.~Cerminara, R.~Gondim, G.~Ilardi, and G.~Zappal\`a, \emph{On the Hilbert function of Gorenstein algebras of socle degree four}, Journal of Pure and Applied Algebra \textbf{224} (2020), no.~12, 106434.
+
+\bibitem{MiglioreZanello2017}
+J.~Migliore and F.~Zanello, \emph{Stanley{\fontspec{Latin Modern Roman}'}s nonunimodal Gorenstein $h$-vector is optimal}, Proceedings of the American Mathematical Society \textbf{145} (2017), no.~1, 1--9.
+
+\bibitem{MirandolaZemor2015}
+D.~Mirandola and G.~Z\'emor, \emph{Critical pairs for the product Singleton bound}, IEEE Transactions on Information Theory \textbf{61} (2015), no.~9, 4928--4937.
+
+\bibitem{Randriambololona2015}
+H.~Randriambololona, \emph{On products and powers of linear codes under componentwise multiplication}, in \emph{Algorithmic Arithmetic, Geometry, and Coding Theory}, Contemporary Mathematics, vol.~637, AMS, Providence, RI, 2015, pp.~3--78.
+
+\bibitem{RodriguezPajaresRuanoSalizzoni2026}
+G.~Rodr\'iguez-Pajares, D.~Ruano, and F.~Salizzoni, \emph{A combinatorial description of when a self-associated set of points fails to be arithmetically Gorenstein}, preprint, arXiv:2512.16766 (2025/2026).
+
+\bibitem{Stanley1978}
+R.~P.~Stanley, \emph{Hilbert functions of graded algebras}, Advances in Mathematics \textbf{28} (1978), no.~1, 57--83.
+
+\bibitem{BerthomieuEderSafeyElDin2021}
+J.~Berthomieu, C.~Eder, and M.~Safey El Din, \emph{\texttt{msolve}: A library for solving polynomial systems}, in \emph{Proceedings of the 2021 International Symposium on Symbolic and Algebraic Computation (ISSAC {\fontspec{Latin Modern Roman}'}21)}, ACM, New York, 2021, pp.~51--58.
+
+\bibitem{DeckerGreuelPfisterSchoenemann}
+W.~Decker, G.-M.~Greuel, G.~Pfister, and H.~Sch\"onemann, \emph{\textsc{Singular} 4-3-1 --- A computer algebra system for polynomial computations}, \texttt{https://www.singular.uni-kl.de} (2022).
+
+\bibitem{Faugere1999}
+J.-C.~Faug\`ere, \emph{A new efficient algorithm for computing Gr\"obner bases ($F_4$)}, Journal of Pure and Applied Algebra \textbf{139} (1999), no.~1--3, 61--88.
+
+\bibitem{Hartshorne1977}
+R.~Hartshorne, \emph{Algebraic Geometry}, Graduate Texts in Mathematics, vol.~52, Springer-Verlag, New York, 1977.
+
+\bibitem{HouLeungXiang2002}
+X.-d.~Hou, K.~H.~Leung, and Q.~Xiang, \emph{A generalization of an addition theorem of Kneser}, Journal of Number Theory \textbf{97} (2002), no.~1, 1--9.
+\bibitem{LiLiu2026}
+H.~Li and X.~Liu,
+\textit{Sharp bounds for minimal dependencies of linear-form powers},
+preprint, \texttt{arXiv:2606.24349} (2026).
+
+\end{thebibliography}
+}
+
+\end{document}

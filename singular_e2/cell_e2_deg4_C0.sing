@@ -1,0 +1,590 @@
+LIB "matrix.lib";
+ring R = 2, (l10,l20,l21,l30,l31,l32,c0,c1,c2,c3), dp;
+matrix P[5][5];
+P[1,1] = c0;
+P[1,2] = 1;
+P[2,1] = c1;
+P[2,2] = l10;
+P[2,3] = 1;
+P[3,1] = c2;
+P[3,2] = l20;
+P[3,3] = l21;
+P[3,4] = 1;
+P[4,1] = c3;
+P[4,2] = l30;
+P[4,3] = l31;
+P[4,4] = l32;
+P[4,5] = 1;
+P[5,1] = 1;
+matrix Pinv[5][5];
+int r, c;
+intvec iv1, iv2;
+int ii;
+for (r = 1; r <= 5; r++) {
+  iv1 = 0;
+  for (ii = 1; ii <= 5; ii++) { if (ii != r) { iv1 = iv1, ii; } }
+  iv1 = iv1[2..5];
+  for (c = 1; c <= 5; c++) {
+    iv2 = 0;
+    for (ii = 1; ii <= 5; ii++) { if (ii != c) { iv2 = iv2, ii; } }
+    iv2 = iv2[2..5];
+    Pinv[c, r] = det(submat(P, iv1, iv2));
+  }
+}
+matrix A0[5][5] = 0,1,1,1,1, 1,0,1,1,1, 1,1,0,1,1, 1,1,1,0,1, 1,1,1,1,1;
+matrix AP = A0 * P;
+matrix B0[5][5];
+for (r=1; r<=5; r++) { for (c=1; c<=5; c++) { B0[r,c] = AP[r,1] * Pinv[2,c]; } }
+matrix B1[5][5];
+for (r=1; r<=5; r++) { for (c=1; c<=5; c++) { B1[r,c] = AP[r,1] * Pinv[3,c]; } }
+matrix B2[5][5];
+for (r=1; r<=5; r++) { for (c=1; c<=5; c++) { B2[r,c] = AP[r,1] * Pinv[4,c]; } }
+matrix B3[5][5];
+for (r=1; r<=5; r++) { for (c=1; c<=5; c++) { B3[r,c] = AP[r,1] * Pinv[5,c]; } }
+matrix B4[5][5];
+for (r=1; r<=5; r++) { for (c=1; c<=5; c++) { B4[r,c] = AP[r,2] * Pinv[3,c]; } }
+matrix B5[5][5];
+for (r=1; r<=5; r++) { for (c=1; c<=5; c++) { B5[r,c] = AP[r,2] * Pinv[4,c]; } }
+matrix B6[5][5];
+for (r=1; r<=5; r++) { for (c=1; c<=5; c++) { B6[r,c] = AP[r,2] * Pinv[5,c]; } }
+matrix B7[5][5];
+for (r=1; r<=5; r++) { for (c=1; c<=5; c++) { B7[r,c] = AP[r,3] * Pinv[4,c]; } }
+matrix B8[5][5];
+for (r=1; r<=5; r++) { for (c=1; c<=5; c++) { B8[r,c] = AP[r,3] * Pinv[5,c]; } }
+matrix B9[5][5];
+for (r=1; r<=5; r++) { for (c=1; c<=5; c++) { B9[r,c] = AP[r,4] * Pinv[5,c]; } }
+intmat OP[60][5] =
+1,2,3,5,4,
+1,2,4,3,5,
+1,2,5,4,3,
+1,3,2,4,5,
+1,3,4,5,2,
+1,3,5,2,4,
+1,4,2,5,3,
+1,4,3,2,5,
+1,4,5,3,2,
+1,5,2,3,4,
+1,5,3,4,2,
+1,5,4,2,3,
+2,1,3,4,5,
+2,1,4,5,3,
+2,1,5,3,4,
+2,3,1,5,4,
+2,3,4,1,5,
+2,3,5,4,1,
+2,4,1,3,5,
+2,4,3,5,1,
+2,4,5,1,3,
+2,5,1,4,3,
+2,5,3,1,4,
+2,5,4,3,1,
+3,1,2,5,4,
+3,1,4,2,5,
+3,1,5,4,2,
+3,2,1,4,5,
+3,2,4,5,1,
+3,2,5,1,4,
+3,4,1,5,2,
+3,4,2,1,5,
+3,4,5,2,1,
+3,5,1,2,4,
+3,5,2,4,1,
+3,5,4,1,2,
+4,1,2,3,5,
+4,1,3,5,2,
+4,1,5,2,3,
+4,2,1,5,3,
+4,2,3,1,5,
+4,2,5,3,1,
+4,3,1,2,5,
+4,3,2,5,1,
+4,3,5,1,2,
+4,5,1,3,2,
+4,5,2,1,3,
+4,5,3,2,1,
+5,1,2,4,3,
+5,1,3,2,4,
+5,1,4,3,2,
+5,2,1,3,4,
+5,2,3,4,1,
+5,2,4,1,3,
+5,3,1,4,2,
+5,3,2,1,4,
+5,3,4,2,1,
+5,4,1,2,3,
+5,4,2,3,1,
+5,4,3,1,2;
+list Blist = B0,B1,B2,B3,B4,B5,B6,B7,B8,B9;
+
+proc coeff1(int e1) {
+  matrix M1 = Blist[e1];
+  poly res = 0;
+  int p, c, k, ok;
+  for (p = 1; p <= 60; p++) {
+    for (c = 1; c <= 5; c++) {
+      ok = 1;
+      for (k = 1; k <= 5; k++) {
+        if (k != c && A0[OP[p,k], k] == 0) { ok = 0; break; }
+      }
+      if (ok) { res = res + M1[OP[p,c], c]; }
+    }
+  }
+  return(res);
+}
+proc coeff2(int e1, int e2) {
+  matrix M1 = Blist[e1];
+  matrix M2 = Blist[e2];
+  poly res = 0;
+  int p, c1, c2, k, ok;
+  for (p = 1; p <= 60; p++) {
+    for (c1 = 1; c1 <= 5; c1++) {
+      for (c2 = c1 + 1; c2 <= 5; c2++) {
+        ok = 1;
+        for (k = 1; k <= 5; k++) {
+          if (k != c1 && k != c2 && A0[OP[p,k], k] == 0) { ok = 0; break; }
+        }
+        if (ok) {
+          if (e1 == e2) {
+            res = res + M1[OP[p,c1], c1] * M1[OP[p,c2], c2];
+          } else {
+            res = res + M1[OP[p,c1], c1] * M2[OP[p,c2], c2] + M2[OP[p,c1], c1] * M1[OP[p,c2], c2];
+          }
+        }
+      }
+    }
+  }
+  return(res);
+}
+proc coeff3(int e1, int e2, int e3) {
+  matrix M1 = Blist[e1];
+  matrix M2 = Blist[e2];
+  matrix M3 = Blist[e3];
+  poly res = 0;
+  int p, c1, c2, c3, k, ok;
+  for (p = 1; p <= 60; p++) {
+    for (c1 = 1; c1 <= 5; c1++) {
+      for (c2 = c1 + 1; c2 <= 5; c2++) {
+        for (c3 = c2 + 1; c3 <= 5; c3++) {
+          ok = 1;
+          for (k = 1; k <= 5; k++) {
+            if (k != c1 && k != c2 && k != c3 && A0[OP[p,k], k] == 0) { ok = 0; break; }
+          }
+          if (ok) {
+            if (e1 == e2 && e2 == e3) {
+              res = res + M1[OP[p,c1],c1]*M1[OP[p,c2],c2]*M1[OP[p,c3],c3];
+            } else {
+              if (e1 == e2) {
+                res = res + M1[OP[p,c1],c1]*M1[OP[p,c2],c2]*M3[OP[p,c3],c3]
+                          + M1[OP[p,c1],c1]*M3[OP[p,c2],c2]*M1[OP[p,c3],c3]
+                          + M3[OP[p,c1],c1]*M1[OP[p,c2],c2]*M1[OP[p,c3],c3];
+              } else {
+                if (e2 == e3) {
+                  res = res + M1[OP[p,c1],c1]*M2[OP[p,c2],c2]*M2[OP[p,c3],c3]
+                            + M2[OP[p,c1],c1]*M1[OP[p,c2],c2]*M2[OP[p,c3],c3]
+                            + M2[OP[p,c1],c1]*M2[OP[p,c2],c2]*M1[OP[p,c3],c3];
+                } else {
+                  res = res + M1[OP[p,c1],c1]*M2[OP[p,c2],c2]*M3[OP[p,c3],c3]
+                            + M1[OP[p,c1],c1]*M3[OP[p,c2],c2]*M2[OP[p,c3],c3]
+                            + M2[OP[p,c1],c1]*M1[OP[p,c2],c2]*M3[OP[p,c3],c3]
+                            + M2[OP[p,c1],c1]*M3[OP[p,c2],c2]*M1[OP[p,c3],c3]
+                            + M3[OP[p,c1],c1]*M1[OP[p,c2],c2]*M2[OP[p,c3],c3]
+                            + M3[OP[p,c1],c1]*M2[OP[p,c2],c2]*M1[OP[p,c3],c3];
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  return(res);
+}
+
+poly mc0 = coeff3(1,1,1);
+poly mc1 = coeff3(1,1,2);
+poly mc2 = coeff3(1,1,3);
+poly mc3 = coeff3(1,1,4);
+poly mc4 = coeff3(1,1,7);
+poly mc5 = coeff3(1,2,2);
+poly mc6 = coeff3(1,2,3);
+poly mc7 = coeff3(1,2,4);
+poly mc8 = coeff3(1,2,6);
+poly mc9 = coeff3(1,2,7);
+poly mc10 = coeff3(1,2,9);
+poly mc11 = coeff3(1,3,3);
+poly mc12 = coeff3(1,3,4);
+poly mc13 = coeff3(1,3,6);
+poly mc14 = coeff3(1,3,7);
+poly mc15 = coeff3(1,3,9);
+poly mc16 = coeff3(1,4,4);
+poly mc17 = coeff3(1,4,6);
+poly mc18 = coeff3(1,4,7);
+poly mc19 = coeff3(1,4,9);
+poly mc20 = coeff3(1,6,6);
+poly mc21 = coeff3(1,6,7);
+poly mc22 = coeff3(1,7,7);
+poly mc23 = coeff3(1,7,9);
+poly mc24 = coeff3(1,9,9);
+poly mc25 = coeff3(2,2,2);
+poly mc26 = coeff3(2,2,3);
+poly mc27 = coeff3(2,2,4);
+poly mc28 = coeff3(2,2,5);
+poly mc29 = coeff3(2,2,6);
+poly mc30 = coeff3(2,2,7);
+poly mc31 = coeff3(2,2,8);
+poly mc32 = coeff3(2,2,9);
+poly mc33 = coeff3(2,2,10);
+poly mc34 = coeff3(2,3,3);
+poly mc35 = coeff3(2,3,4);
+poly mc36 = coeff3(2,3,5);
+poly mc37 = coeff3(2,3,6);
+poly mc38 = coeff3(2,3,7);
+poly mc39 = coeff3(2,3,8);
+poly mc40 = coeff3(2,3,9);
+poly mc41 = coeff3(2,3,10);
+poly mc42 = coeff3(2,4,4);
+poly mc43 = coeff3(2,4,5);
+poly mc44 = coeff3(2,4,6);
+poly mc45 = coeff3(2,4,7);
+poly mc46 = coeff3(2,4,8);
+poly mc47 = coeff3(2,4,9);
+poly mc48 = coeff3(2,4,10);
+poly mc49 = coeff3(2,5,5);
+poly mc50 = coeff3(2,5,6);
+poly mc51 = coeff3(2,5,7);
+poly mc52 = coeff3(2,6,6);
+poly mc53 = coeff3(2,6,7);
+poly mc54 = coeff3(2,6,8);
+poly mc55 = coeff3(2,6,9);
+poly mc56 = coeff3(2,7,7);
+poly mc57 = coeff3(2,7,8);
+poly mc58 = coeff3(2,7,9);
+poly mc59 = coeff3(2,7,10);
+poly mc60 = coeff3(2,9,9);
+poly mc61 = coeff3(2,9,10);
+poly mc62 = coeff3(3,3,3);
+poly mc63 = coeff3(3,3,4);
+poly mc64 = coeff3(3,3,5);
+poly mc65 = coeff3(3,3,6);
+poly mc66 = coeff3(3,3,7);
+poly mc67 = coeff3(3,3,8);
+poly mc68 = coeff3(3,3,9);
+poly mc69 = coeff3(3,3,10);
+poly mc70 = coeff3(3,4,4);
+poly mc71 = coeff3(3,4,5);
+poly mc72 = coeff3(3,4,6);
+poly mc73 = coeff3(3,4,7);
+poly mc74 = coeff3(3,4,8);
+poly mc75 = coeff3(3,4,9);
+poly mc76 = coeff3(3,4,10);
+poly mc77 = coeff3(3,5,5);
+poly mc78 = coeff3(3,5,6);
+poly mc79 = coeff3(3,5,7);
+poly mc80 = coeff3(3,5,9);
+poly mc81 = coeff3(3,6,6);
+poly mc82 = coeff3(3,6,7);
+poly mc83 = coeff3(3,6,8);
+poly mc84 = coeff3(3,6,9);
+poly mc85 = coeff3(3,6,10);
+poly mc86 = coeff3(3,7,7);
+poly mc87 = coeff3(3,7,8);
+poly mc88 = coeff3(3,7,9);
+poly mc89 = coeff3(3,7,10);
+poly mc90 = coeff3(3,8,8);
+poly mc91 = coeff3(3,8,9);
+poly mc92 = coeff3(3,9,9);
+poly mc93 = coeff3(3,9,10);
+poly mc94 = coeff3(3,10,10);
+poly mc95 = coeff3(4,4,4);
+poly mc96 = coeff3(4,4,5);
+poly mc97 = coeff3(4,4,6);
+poly mc98 = coeff3(4,4,7);
+poly mc99 = coeff3(4,4,8);
+poly mc100 = coeff3(4,4,9);
+poly mc101 = coeff3(4,4,10);
+poly mc102 = coeff3(4,5,5);
+poly mc103 = coeff3(4,5,6);
+poly mc104 = coeff3(4,5,7);
+poly mc105 = coeff3(4,5,9);
+poly mc106 = coeff3(4,6,6);
+poly mc107 = coeff3(4,6,7);
+poly mc108 = coeff3(4,6,8);
+poly mc109 = coeff3(4,6,9);
+poly mc110 = coeff3(4,6,10);
+poly mc111 = coeff3(4,7,7);
+poly mc112 = coeff3(4,7,8);
+poly mc113 = coeff3(4,7,9);
+poly mc114 = coeff3(4,7,10);
+poly mc115 = coeff3(4,8,8);
+poly mc116 = coeff3(4,8,9);
+poly mc117 = coeff3(4,9,9);
+poly mc118 = coeff3(4,9,10);
+poly mc119 = coeff3(4,10,10);
+poly mc120 = coeff3(5,5,5);
+poly mc121 = coeff3(5,5,6);
+poly mc122 = coeff3(5,5,7);
+poly mc123 = coeff3(5,6,6);
+poly mc124 = coeff3(5,6,7);
+poly mc125 = coeff3(5,6,9);
+poly mc126 = coeff3(5,7,7);
+poly mc127 = coeff3(5,7,9);
+poly mc128 = coeff3(5,9,9);
+poly mc129 = coeff3(6,6,6);
+poly mc130 = coeff3(6,6,7);
+poly mc131 = coeff3(6,6,8);
+poly mc132 = coeff3(6,6,9);
+poly mc133 = coeff3(6,6,10);
+poly mc134 = coeff3(6,7,7);
+poly mc135 = coeff3(6,7,8);
+poly mc136 = coeff3(6,7,9);
+poly mc137 = coeff3(6,7,10);
+poly mc138 = coeff3(6,8,8);
+poly mc139 = coeff3(6,8,9);
+poly mc140 = coeff3(6,9,9);
+poly mc141 = coeff3(6,9,10);
+poly mc142 = coeff3(7,7,7);
+poly mc143 = coeff3(7,7,8);
+poly mc144 = coeff3(7,7,9);
+poly mc145 = coeff3(7,7,10);
+poly mc146 = coeff3(7,8,8);
+poly mc147 = coeff3(7,8,9);
+poly mc148 = coeff3(7,9,9);
+poly mc149 = coeff3(7,9,10);
+poly mc150 = coeff3(7,10,10);
+poly mc151 = coeff3(8,8,8);
+poly mc152 = coeff3(8,8,9);
+poly mc153 = coeff3(8,9,9);
+poly mc154 = coeff3(9,9,9);
+poly mc155 = coeff3(9,9,10);
+poly mc156 = coeff3(9,10,10);
+poly mc157 = coeff3(10,10,10);
+ideal I = 0;
+I = I, (mc0);
+I = I, (mc1);
+I = I, (mc2);
+I = I, (mc3);
+I = I, (mc5);
+I = I, (mc6);
+I = I, (mc7);
+I = I, (mc10 + mc4);
+I = I, (mc11);
+I = I, (mc12);
+I = I, (mc15);
+I = I, (mc16);
+I = I, (mc19);
+I = I, (mc24);
+I = I, (mc25);
+I = I, (mc26);
+I = I, (mc27);
+I = I, (mc28);
+I = I, (mc29);
+I = I, (mc30);
+I = I, (mc31 + mc8);
+I = I, (mc32 + mc9);
+I = I, (mc33);
+I = I, (mc34);
+I = I, (mc35);
+I = I, (mc36);
+I = I, (mc37);
+I = I, (mc38);
+I = I, (mc39 + mc13);
+I = I, (mc40 + mc14);
+I = I, (mc41 + mc9);
+I = I, (mc42);
+I = I, (mc43);
+I = I, (mc44);
+I = I, (mc45);
+I = I, (mc46 + mc17);
+I = I, (mc47 + mc18);
+I = I, (mc48);
+I = I, (mc49);
+I = I, (mc50);
+I = I, (mc51);
+I = I, (mc52);
+I = I, (mc53);
+I = I, (mc54 + mc20);
+I = I, (mc56);
+I = I, (mc57 + mc21 + mc55);
+I = I, (mc58 + mc22);
+I = I, (mc59);
+I = I, (mc60 + mc23);
+I = I, (mc62);
+I = I, (mc63);
+I = I, (mc64);
+I = I, (mc65);
+I = I, (mc66);
+I = I, (mc67);
+I = I, (mc68);
+I = I, (mc69 + mc14);
+I = I, (mc70);
+I = I, (mc71);
+I = I, (mc72);
+I = I, (mc73);
+I = I, (mc74);
+I = I, (mc75);
+I = I, (mc76 + mc18);
+I = I, (mc77);
+I = I, (mc78);
+I = I, (mc79);
+I = I, (mc81);
+I = I, (mc82);
+I = I, (mc83);
+I = I, (mc84);
+I = I, (mc85 + mc55 + mc80);
+I = I, (mc86);
+I = I, (mc87);
+I = I, (mc88);
+I = I, (mc89 + mc22);
+I = I, (mc90);
+I = I, (mc91);
+I = I, (mc92);
+I = I, (mc93 + mc23);
+I = I, (mc94 + mc61);
+I = I, (mc95);
+I = I, (mc96);
+I = I, (mc97);
+I = I, (mc98);
+I = I, (mc99);
+I = I, (mc100);
+I = I, (mc101);
+I = I, (mc102);
+I = I, (mc103);
+I = I, (mc104);
+I = I, (mc106);
+I = I, (mc107);
+I = I, (mc108);
+I = I, (mc109);
+I = I, (mc110 + mc105);
+I = I, (mc111);
+I = I, (mc112);
+I = I, (mc113);
+I = I, (mc114);
+I = I, (mc115);
+I = I, (mc116);
+I = I, (mc117);
+I = I, (mc118);
+I = I, (mc119);
+I = I, (mc120);
+I = I, (mc121);
+I = I, (mc122);
+I = I, (mc123);
+I = I, (mc124);
+I = I, (mc126);
+I = I, (mc129);
+I = I, (mc130);
+I = I, (mc131);
+I = I, (mc132);
+I = I, (mc133 + mc125);
+I = I, (mc134);
+I = I, (mc135);
+I = I, (mc136);
+I = I, (mc137 + mc127);
+I = I, (mc138);
+I = I, (mc139);
+I = I, (mc140);
+I = I, (mc141 + mc128);
+I = I, (mc142);
+I = I, (mc143);
+I = I, (mc144);
+I = I, (mc145);
+I = I, (mc146);
+I = I, (mc147);
+I = I, (mc148);
+I = I, (mc149);
+I = I, (mc150);
+I = I, (mc151);
+I = I, (mc152);
+I = I, (mc153);
+I = I, (mc154);
+I = I, (mc155);
+I = I, (mc156);
+I = I, (mc157);
+I = simplify(I, 2);
+printf("Cell C_0 (10 vars): nonzero eqs = %s", ncols(I));
+
+proc coeff4_pure(int e1) {
+  matrix M1 = Blist[e1];
+  poly res = 0;
+  poly prod;
+  int p, c, k;
+  for (p = 1; p <= 60; p++) {
+    for (c = 1; c <= 5; c++) {
+      if (A0[OP[p,c], c] == 1) {
+        prod = 1;
+        for (k = 1; k <= 5; k++) {
+          if (k != c) { prod = prod * M1[OP[p,k], k]; }
+        }
+        res = res + prod;
+      }
+    }
+  }
+  return(res);
+}
+proc coeff4_22(int e1, int e2) {
+  matrix M1 = Blist[e1];
+  matrix M2 = Blist[e2];
+  poly res = 0;
+  int p, c, k, c1, c2, c3, c4;
+  intvec cols;
+  for (p = 1; p <= 60; p++) {
+    for (c = 1; c <= 5; c++) {
+      if (A0[OP[p,c], c] == 1) {
+        cols = 0;
+        for (k = 1; k <= 5; k++) { if (k != c) { cols = cols, k; } }
+        cols = cols[2..5];
+        c1 = cols[1]; c2 = cols[2]; c3 = cols[3]; c4 = cols[4];
+        res = res
+          + M1[OP[p,c1],c1]*M1[OP[p,c2],c2]*M2[OP[p,c3],c3]*M2[OP[p,c4],c4]
+          + M1[OP[p,c1],c1]*M2[OP[p,c2],c2]*M1[OP[p,c3],c3]*M2[OP[p,c4],c4]
+          + M1[OP[p,c1],c1]*M2[OP[p,c2],c2]*M2[OP[p,c3],c3]*M1[OP[p,c4],c4]
+          + M2[OP[p,c1],c1]*M1[OP[p,c2],c2]*M1[OP[p,c3],c3]*M2[OP[p,c4],c4]
+          + M2[OP[p,c1],c1]*M1[OP[p,c2],c2]*M2[OP[p,c3],c3]*M1[OP[p,c4],c4]
+          + M2[OP[p,c1],c1]*M2[OP[p,c2],c2]*M1[OP[p,c3],c3]*M1[OP[p,c4],c4];
+      }
+    }
+  }
+  return(res);
+}
+ideal G3 = slimgb(I);
+ideal I4 = G3;
+I4 = I4, reduce(coeff4_pure(1), G3);
+I4 = I4, reduce(coeff4_pure(2), G3);
+I4 = I4, reduce(coeff4_pure(3), G3);
+I4 = I4, reduce(coeff4_pure(4), G3);
+I4 = I4, reduce(coeff4_pure(5), G3);
+I4 = I4, reduce(coeff4_pure(6), G3);
+I4 = I4, reduce(coeff4_pure(7), G3);
+I4 = I4, reduce(coeff4_pure(8), G3);
+I4 = I4, reduce(coeff4_pure(9), G3);
+I4 = I4, reduce(coeff4_pure(10), G3);
+I4 = I4, reduce(coeff4_22(1, 2), G3);
+I4 = I4, reduce(coeff4_22(1, 3), G3);
+I4 = I4, reduce(coeff4_22(1, 4), G3);
+I4 = I4, reduce(coeff4_22(1, 5), G3);
+I4 = I4, reduce(coeff4_22(1, 6), G3);
+I4 = I4, reduce(coeff4_22(1, 7), G3);
+I4 = I4, reduce(coeff4_22(1, 9), G3);
+I4 = I4, reduce(coeff4_22(2, 3), G3);
+I4 = I4, reduce(coeff4_22(2, 4), G3);
+I4 = I4, reduce(coeff4_22(2, 5), G3);
+I4 = I4, reduce(coeff4_22(2, 6), G3);
+I4 = I4, reduce(coeff4_22(2, 7), G3);
+I4 = I4, reduce(coeff4_22(2, 8), G3);
+I4 = I4, reduce(coeff4_22(2, 9), G3);
+I4 = I4, reduce(coeff4_22(2, 10), G3);
+I4 = I4, reduce(coeff4_22(3, 4), G3);
+I4 = I4, reduce(coeff4_22(3, 5), G3);
+I4 = I4, reduce(coeff4_22(3, 6), G3);
+I4 = I4, reduce(coeff4_22(3, 7), G3);
+I4 = I4, reduce(coeff4_22(3, 8), G3);
+I4 = I4, reduce(coeff4_22(3, 9), G3);
+I4 = I4, reduce(coeff4_22(3, 10), G3);
+I4 = I4, reduce(coeff4_22(4, 5), G3);
+I4 = I4, reduce(coeff4_22(4, 6), G3);
+I4 = I4, reduce(coeff4_22(4, 7), G3);
+
+I4 = simplify(I4, 2);
+ideal G4 = slimgb(I4);
+printf("  deg<=4 slimgb size = %s, G4[1] = %s, dim = %s, vdim = %s", ncols(G4), G4[1], dim(G4), vdim(G4));
+if (dim(G4) >= 0 && dim(G4) <= 1 && ncols(G4) <= 25) { G4; }
+quit;

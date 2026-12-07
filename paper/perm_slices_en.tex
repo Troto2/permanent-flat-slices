@@ -1,0 +1,1183 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[a4paper,margin=22mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx,array,float}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+
+\definecolor{primary}{RGB}{24, 62, 108}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=primary,
+  urlcolor=primary,
+  pdftitle={Flat Linear Slices of Permanent Level Hypersurfaces: Global Obstructions, Fano Tangent Geometry, and Weighted Fermat Bounds},
+  pdfauthor={Zhengbiao Li}
+}
+
+\setlength{\parskip}{3pt plus 1pt minus 1pt}
+\setlength{\headheight}{14pt}
+\emergencystretch=1.5em
+\makeatletter
+\newcommand{\needspace}[1]{\par\penalty-100\begingroup\setlength{\dimen@}{#1}\dimen@ii\pagegoal\advance\dimen@ii-\pagetotal\ifdim\dimen@ii<\dimen@\newpage\fi\endgroup}
+\makeatother
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{gray} Flat Linear Slices of Permanent Level Hypersurfaces and Global Obstructions}
+\fancyhead[R]{\small\color{gray}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{conjecture}[theorem]{Conjecture}
+
+\newcommand{\per}{\operatorname{per}}
+\newcommand{\oddperm}{\operatorname{oddperm}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\Leff}{\mathcal{L}_{\mathrm{eff}}}
+\newcommand{\un}{\mathfrak{u}_n}
+\newcommand{\FF}{\mathbb{F}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\QQ}{\mathbb{Q}}
+
+
+\title{\textbf{\Large Flat Linear Slices of Permanent Level Hypersurfaces:\\[4pt]Global Obstructions, Fano Tangent Geometry, and Weighted Fermat Bounds}}
+\author{Zhengbiao Li\\[3pt]\small Yellow River Conservancy Technical University\\[-1pt]\small\texttt{trototwice@outlook.com}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Over characteristic $2$, the permanent $\per_n$ equals $\det_n$, so every invertible matrix admits a $\binom{n}{2}$-dimensional flat affine slice conjugate to $\un$. Away from characteristic $2$, this structure collapses. We develop a global obstruction theory for flat linear slices of permanent level hypersurfaces $\per_n(A_0 + X) = \per_n(A_0)$.
+
+First, for all $n \ge 2$, we prove an exact mod-$4$ lifting criterion with $\dim \im(\Leff) = \frac{n^4 - 2n^3 - n^2 + 14n - 16}{4}$, construct a three-family signed syzygy basis of $\ker(\Leff^{(k)})$ over any field $k$, and prove that $F_{\binom{n}{2}}(Z_n)$ has tangent dimension $\frac{n^3 - 7n + 8}{2}$ at $[\un]$ and is non-reduced for $n \ge 3$. Second, we establish the mod-$4$ phase transition between $n \le 4$ survival and $n = 5$ obstruction, lifting to all $n \ge 5$ over $\ZZ/4\ZZ$, $\QQ_2$, $\QQ$, all $e \le 2$ ramified local rings, quadratic fields $\QQ(\sqrt{d})$, and $\mathbb{R}$. Over $\mathbb{C}$, we give two unconditional routes: (i) $56$-cell F4 emptiness over $\overline{\FF}_{103}$ at $n = 3$ plus arbitrary-field block-embedding descent proves generic non-existence of $\binom{n}{2}$-dimensional slices for all $n \ge 3$ (sharp); (ii) solver-free, we prove a unified weighted Fermat bound $k d \le N + k - 2$ ($k \ge 2$) via Schur--Kneser, giving $\dim_{\mathbb{C}} W \le \lfloor(n^2+n)/3\rfloor + (n-1)$ at $J_n$ ($n \ge 11$). Toward Linear Collapse ($d_{\max} = n - 1$), we establish structural bounds on two-row and cross slices, zero-subblock degree drops, compressions, $n^2/k$ extremal families at $J_n$, and quartic decoupling, together with unconditional real linear collapse $d_{\max}^{\mathbb{R}}(J_4 - 2I_4) = 3$ and the exact all-$n$ identity $d_{\max}^{\mathbb{R}}(J_n) = 2n - 3$ ($n \ge 3$). All core theorems are kernel-checked in Lean 4 ($14$ core modules plus umbrella, $17{,}548$ lines, zero \texttt{sorry}).
+
+\medskip
+\noindent\textbf{Keywords:} permanent; determinant; mod-4 lifting; Fano scheme; weighted Fermat bound; Lean 4 formalization.
+
+\smallskip
+\noindent\textbf{2020 Mathematics Subject Classification:} 14N05, 15A15, 14M15, 68V20.
+\end{abstract}
+
+\section{Introduction and Main Results}
+
+The algebraic and geometric divergence between the permanent and the determinant lies at the foundation of algebraic complexity theory \cite{MarcusMinc1961,Minc1978,Valiant1979,Valiant1979b,MulmuleySohoni2001,MulmuleySohoni2008,Landsberg2017}. Over a field $k$ of characteristic $2$, the sign character vanishes and $\per_n = \det\nolimits_n$ holds identically. Yet upon taking a first-order $2$-adic thickening to a commutative local ring $R$ with $4 = 0$, $R/2R \cong k$, and $\ker(\cdot 2 : R \to R) = 2R$ (such as $\ZZ/4\ZZ$ or the length-$2$ Witt ring $W_2(k)$ \cite{Serre1979}), the two polynomials split immediately at the $2R$-level:
+\begin{equation}\label{eq:perm-det-split-en}
+  \per_n(M) = \det\nolimits_n(M) + 2\,\oddperm_n(M),
+\end{equation}
+where $\oddperm_n(M) := \sum_{\sigma \in S_n,\, \operatorname{sgn}(\sigma) = -1} \prod_{i=0}^{n-1} M_{i,\sigma(i)}$. This purely arithmetic first-order splitting raises a concrete question: which high-dimensional linear subspaces preserved by $\det\nolimits_n$ modulo $2$ can be lifted to linear slices preserving $\per_n$ modulo $4$?
+
+Let $U(t) = \sum_{0 \le i < j < n} t_{ij} E_{ij} \in M_n(R[t_{ij}])$ be the generic strictly upper triangular matrix spanning $\un$; by Gerstenhaber's classical theorem \cite{Gerstenhaber1958}, $\un$ attains the sharp upper bound $\binom{n}{2}$ on the dimension of any linear space of nilpotent matrices in $M_n(k)$. For any invertible base point $A_0 \in \GL_n(R)$ and any change-of-basis matrix $\tilde{P} \in \GL_n(R)$, the mod-$2$ reduction automatically satisfies
+\[
+  \per_n\!\big(\bar{A}_0 + \bar{A}_0 \bar{P} U(t) \bar{P}^{-1}\big)
+  = \det\nolimits_n(\bar{A}_0)\det\nolimits_n(I_n + U(t))
+  = \det\nolimits_n(\bar{A}_0)
+  = \per_n(\bar{A}_0).
+\]
+We ask whether there exists a linear matrix function $Y(t) = \sum_{0 \le i < j < n} t_{ij} D_{ij} \in M_n(R[t_{ij}])$ such that the first-order perturbed slice
+\begin{equation}\label{eq:mod4-slice-en}
+  X(t) = A_0 \tilde{P}\big(U(t) + 2 Y(t)\big)\tilde{P}^{-1}
+\end{equation}
+satisfies $\per_n(A_0 + X(t)) = \per_n(A_0)$ identically in $R[t_{ij}]$.
+
+Independently of the mod-$4$ carry term, the underlying linearization operator over an \emph{arbitrary} field $k$ (including $\operatorname{char} k = 0$ and odd primes) governs the Zariski tangent space at $[\un]$ to the Fano scheme $F_{\binom{n}{2}}(Z_n)$ parametrizing $\binom{n}{2}$-dimensional linear subspaces through the origin (as a closed subscheme of $\operatorname{Gr}\!\big(\binom{n}{2}, M_n(k)\big)$) contained in the affine determinant hypersurface $Z_n := \{X \in M_n(k) : \det\nolimits_n(I_n + X) = 1\}$, connecting directly to the classical geometry of linear spaces of matrices and Fano schemes of determinantal and permanent hypersurfaces \cite{Dieudonne1949,AltmanKleiman1977,EisenbudHarris1988,DebarreManivel1998,ChanIlten2015,EisenbudHarris2016}. Table~\ref{tab:overview-en} summarizes our main results and their Lean 4 certificates. To help readers navigate the paper's architecture, our results organize into three overarching pillars:
+\begin{itemize}
+  \item \textbf{Main Theorem A (Sharp Complex and Arithmetic Thresholds, Sections 2--6.2)}: Over $\mathbb{C}$ and odd primes $p \in \{5, 7, 11, 103\}$, generic $\binom{n}{2}$-dimensional flat permanent slices fail for every $n \ge 3$ (sharp threshold), whereas exceptional characteristics $p = 2, 3$ exhibit universal low-order survival ($n = 3, 4$ mod $4$; $n = 3$ mod $3$) followed by sharp phase transitions at $n \ge 5$ (unramified) and mod $\pi^4/\pi^5$ ($e = 2$ ramified).
+  \item \textbf{Main Theorem B (Solver-Free Weighted Fermat Theory, Sections 6.3--6.4)}: Via a self-contained proof of the Schur-product Kneser theorem, we prove the unified weighted Fermat polarization bound $k \dim U \le N + k - 2$ for all $k \ge 2$, yielding a solver-free proof of generic complex non-existence for all $n \ge 11$ at $J_n$.
+  \item \textbf{Main Theorem C (Linear Collapse Obstructions and Exact Real Dimensions, Section 7)}: For all $n \ge 2$, all three known extremal families (single-row/column, two-row/column, and cross slices) collapse sharply to $\le n - 1$, while any base point with an $r + s \ge n - 2$ zero subblock suffers a quadratic blow-up (refuting $3$-regular sparse skeletons); over $\mathbb{R}$, we unconditionally prove full linear collapse at $n = 4$ ($d_{\max}^{\mathbb{R}}(J_4 - 2I_4) = 3$) and the exact real maximum dimension $d_{\max}^{\mathbb{R}}(J_n) = 2n - 3$ for every $n \ge 3$.
+\end{itemize}
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.05}
+\caption{Summary of Main Theorems and Lean 4 Certificates}
+\label{tab:overview-en}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{2.1cm} >{\raggedright\arraybackslash}p{2.2cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.9cm}}
+\toprule
+\textbf{Result} & \textbf{Scope} & \textbf{Core Mathematical Statement} & \textbf{Lean 4 Module} \\
+\midrule
+Thm.~\ref{thm:prop1-en} & General $n \ge 2$, local ring $R$ & Mod-$4$ slice exists $\iff \Delta_n(\bar{A}_0,\bar{P}) \in \im(\Leff)$; image dimension $\frac{n^4-2n^3-n^2+14n-16}{4}$ & \scriptsize\texttt{PermSlices.\allowbreak Mod4Linearization} \\
+\addlinespace[2pt]
+Thms.~\ref{thm:prop3-ker-en}--\ref{thm:prop3-fano-en} & Arbitrary field $k$, $n \ge 2$ & $\dim_k \ker(\Leff^{(k)}) = \dim_k T_{[\un]} F_{\binom{n}{2}}(Z_n) = \frac{n^3-7n+8}{2}$; explicit 3-family basis; non-reduced for $n \ge 3$ & \scriptsize\texttt{PermSlices.\allowbreak FanoTangent} \\
+\addlinespace[2pt]
+Thm.~\ref{thm:n3-en} & $n = 3$, $\GL_3(\FF_2)$ & Complete $168 \times 21$ classification; $\ge 12$ passing flags per base point ($2{,}592/3{,}528$ pairs) & \scriptsize\texttt{PermSlices.Core} \\
+\addlinespace[2pt]
+Thm.~\ref{thm:n4-en} & $n = 4$, $\GL_4(\FF_2)$ \& $\GL_4(\ZZ/4\ZZ)$ & Universal survival across all $20{,}160$ base points via $51$ $S_4\times S_4$ double cosets ($190$ sparse terms) & \scriptsize\texttt{PermSlices.\allowbreak N4Survival} \\
+\addlinespace[2pt]
+Thm.~\ref{thm:n5-en} & $n = 5$, $\SL_5(\ZZ/4\ZZ)$ & Explicit $A_0^{(5)}$ obstructed on all $693$ $S_4$-flag orbits via $20$ sparse witnesses of degree $\le 3$ & \scriptsize\texttt{PermSlices.\allowbreak N5Obstruction} \\
+\midrule
+Thm.~\ref{thm:complex-n3-en} & $\mathbb{C}$ and $\overline{\FF}_{103}$, all $n \ge 3$ & Explicit $A_0^{(3)} \oplus I_{n-3}$ and $56$-cell emptiness $\implies$ sharp generic non-existence over $\mathbb{C}$ for all $n \ge 3$ & \scriptsize\texttt{FieldBlockDescent} + $\FF_{103}$ $56$-cell cert. \\
+\addlinespace[2pt]
+Lem.~\ref{lem:block-descent-en}, Thm.~\ref{thm:general-n-ge-5-en} & General $n \ge 5$, $\SL_n(\ZZ/4\ZZ)$ & Inductive block-embedding descent and global mod-$4$ non-existence for $A_0^{(n)} = A_0^{(5)} \oplus I_{n-5}$ & \scriptsize\texttt{PermSlices.\allowbreak GeneralNObstruction} \\
+\addlinespace[2pt]
+Thm.~\ref{thm:e2-ramified-en}, Prop.~\ref{prop:real-hessian-en} & $\mathbb{R}$, $e = 2$ rings \& $\QQ(\sqrt{d})$ & Real Hessian bounds for $J_n$ \& $A_0^{(5)}$; explicit $\ZZ[\sqrt{2}]/(4)$ slice \& mod-$\pi^5$ global obstruction & \scriptsize\texttt{PermSlices.\allowbreak RealAndRamified} \\
+\addlinespace[2pt]
+Thm.~\ref{thm:field-block-descent-en}, Cor.~\ref{cor:real-e2-general-n-en} & Arbitrary field $K$, $n \ge 5$ & Lossless field block-embedding descent; all-$n \ge 5$ obstructions for $A_0^{(n)}$ over $\mathbb{R}$ and $e \le 2$ quadratic fields & \scriptsize\texttt{PermSlices.\allowbreak FieldBlockDescent} \\
+\addlinespace[2pt]
+Lem.~\ref{lem:Jn-diag-en}, Thms.~\ref{thm:hadamard-linear-en}--\ref{thm:hadamard-all-k-en} & $\mathbb{C}$, general $n \ge 7$ ($n \ge 11$ kill) & Schur-product Kneser, $J_n$ $(2,3)$-diagonalization, unified $N/k$ weighted Fermat bounds, solver-free $n \ge 11$ obstruction & \scriptsize\texttt{PermSlices.\allowbreak WeightedFermatBounds} \\
+\addlinespace[2pt]
+Thms.~\ref{thm:two-row-exact-en}--\ref{thm:cross-slice-collapse-en} & Arbitrary ring/field, general $n$ & Zero-level forcing, $(r,s)$-compression rank-$1$ factorization, two-row/cross collapse, zero-subblock drop, $n=4$ collapse, $4$-cycle decoupling & \scriptsize\texttt{StructuralObstructions}, \texttt{AlgebraicCertificates} \\
+\addlinespace[2pt]
+Thms.~\ref{thm:real-collapse-n4-en}--\ref{thm:real-Jn-exact-en} & $\mathbb{R}$, $n = 4$ and all $n \ge 3$ & Unconditional real linear collapse $d_{\max}^{\mathbb{R}}(J_4 - 2I_4) = 3$ and exact all-$n$ identity $d_{\max}^{\mathbb{R}}(J_n) = 2n - 3$ & \scriptsize\texttt{RealLinearCollapseN4}, \texttt{RealJnExactDim} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+
+\section{Mod-4 Carry Linearization and the Effective Operator \texorpdfstring{$\Leff$}{L\_eff}}
+
+Let $n \ge 2$, $\mathrm{Edge}(n) := \{(i,j) \in \{0,\dots,n-1\}^2 : i < j\}$ (of cardinality $\binom{n}{2}$), and $\mathrm{PairLE}(n) := \{(u,v) \in \{0,\dots,n-1\}^2 : u \le v\}$ (of cardinality $\binom{n+1}{2}$). Over a field $k$ of characteristic $2$, nilpotency $U(t)^n = 0$ gives the finite formal inverse
+\[
+  P(t) := \sum_{r=0}^{n-1} U(t)^r = (I_n + U(t))^{-1} \in M_n(k[t_{ij}]).
+\]
+Denoting by $M_n^{\le}(k)$ the space of lower triangular $n \times n$ matrices (identified with $\mathrm{PairLE}(n) \to k$ via the transpose basis $(u,v) \mapsto E_{vu}$, so that $\tr(P(t)Y(t)) = \sum_{e \in \mathrm{Edge}(n)} \sum_{u \le v} c(e,(u,v))\, t_e P(t)_{uv}$), define the \emph{effective linearization operator}
+\begin{equation}\label{eq:Leff-char2-en}
+  \Leff : \operatorname{Hom}_k(\un, M_n^{\le}(k)) \longrightarrow k[t_{ij}],
+  \qquad
+  \Leff(Y)(t) := \tr\!\big(P(t) Y(t)\big),
+\end{equation}
+and, for any $\bar{A}_0, \bar{P} \in \GL_n(k)$, the \emph{mod-$2$ obstruction polynomial}
+\begin{equation}\label{eq:deltaN-en}
+  \Delta_n(\bar{A}_0, \bar{P})(t)
+  := \oddperm_n\!\big(\bar{A}_0 + \bar{A}_0 \bar{P} U(t) \bar{P}^{-1}\big) - \oddperm_n(\bar{A}_0) \in k[t_{ij}].
+\end{equation}
+
+\begin{lemma}[Mod-4 First-Order Carry Identity]\label{lem:carry-en}
+Let $R$ be a commutative ring with $4 = 0$, and let $A \in \GL_n(R)$ and $B \in M_n(R)$. Then
+\[
+  \per_n(A + 2B) = \det\nolimits_n(A) + 2\det\nolimits_n(A)\tr(A^{-1} B) + 2\,\oddperm_n(A).
+\]
+\end{lemma}
+
+\begin{proof}[Proof sketch]
+By \eqref{eq:perm-det-split-en}, $2\,\oddperm_n(A + 2B) = 2\,\oddperm_n(A)$ because $4 = 0$ annihilates every term containing a positive power of $2B$. Expanding $\det\nolimits_n(A + 2B)$ in powers of $2B$ via the algebraic specialization of Jacobi's first-order determinant identity \cite{HornJohnson2013} likewise kills all terms of order $\ge 2$, leaving $\det\nolimits_n(A) + 2\tr(\operatorname{adj}(A)B) = \det\nolimits_n(A) + 2\det\nolimits_n(A)\tr(A^{-1}B)$.
+\end{proof}
+
+\begin{theorem}[Proposition 1: First-Order Mod-4 Lifting Criterion and Image Dimension]\label{thm:prop1-en}
+Let $n \ge 2$, let $R$ be a commutative local ring with $4 = 0$, $R/2R \cong k$, and $\ker(\cdot 2 : R \to R) = 2R$, and let $A_0, \tilde{P} \in \GL_n(R)$ with mod-$2$ reductions $\bar{A}_0, \bar{P} \in \GL_n(k)$.
+\begin{enumerate}
+  \item \textbf{(Lifting criterion)} There exists a linear matrix function $Y(t) = \sum_{i<j} t_{ij} D_{ij}$ with coefficients $D_{ij} \in M_n(R)$ such that the slice $X(t)$ in~\eqref{eq:mod4-slice-en} satisfies $\per_n(A_0 + X(t)) = \per_n(A_0)$ in $R[t_{ij}]$ if and only if
+  \[
+    \Delta_n(\bar{A}_0, \bar{P}) \in \im(\Leff) \subset k[t_{ij}].
+  \]
+  \item \textbf{(Exact image dimension)} The image of $\Leff$ has exact $k$-dimension
+  \[
+    \dim_k \im(\Leff)
+    = \binom{n}{2}\binom{n+1}{2} - \frac{n^3 - 7n + 8}{2}
+    = \frac{n^4 - 2n^3 - n^2 + 14n - 16}{4}.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Set $A = A_0 \tilde{P}(I_n + U(t))\tilde{P}^{-1}$ and $B = A_0 \tilde{P} Y(t) \tilde{P}^{-1}$. Since $\det\nolimits_n(A) = \det\nolimits_n(A_0)$ and $\tr(A^{-1}B) = \tr((I_n + U(t))^{-1} Y(t))$, Lemma~\ref{lem:carry-en} reduces $\per_n(A_0 + X(t)) = \per_n(A_0)$ to
+\[
+  2\Big(\det\nolimits_n(A_0)\tr\big((I_n + U(t))^{-1} Y(t)\big) + \oddperm_n(A) - \oddperm_n(A_0)\Big) = 0.
+\]
+Using $\ker(\cdot 2) = 2R$ and $\det\nolimits_n(\bar{A}_0) \in k^\times$, rescaling $Y$ by $\det\nolimits_n(A_0)^{-1}$ and reducing modulo $2$ yields $\tr(P(t)\bar{Y}(t)) = \Delta_n(\bar{A}_0, \bar{P})(t)$. Because $P(t)$ is upper triangular, strictly upper triangular entries of $\bar{Y}(t)$ contribute zero to the trace, allowing restriction to $M_n^{\le}(k)$. Part (2) follows from rank--nullity and Theorem~\ref{thm:prop3-ker-en}.
+\end{proof}
+
+\begin{proposition}[Borel Right-Invariance and Bilateral Permutation Invariance]\label{prop:symmetries-en}
+Over $\FF_2$, let $\bar{A}_0, \bar{P} \in \GL_n(\FF_2)$.
+\begin{enumerate}
+  \item For every upper triangular invertible matrix $B \in B_n(\FF_2)$, $\Delta_n(\bar{A}_0, \bar{P}B) \in \im(\Leff)$ if and only if $\Delta_n(\bar{A}_0, \bar{P}) \in \im(\Leff)$. Thus liftability depends only on the complete flag $[\bar{P}] \in \GL_n(\FF_2)/B_n(\FF_2)$.
+  \item For any permutations $\sigma, \tau \in S_n$ with permutation matrices $Q_\sigma, Q_\tau$,
+  \[
+    \Delta_n(Q_\sigma \bar{A}_0 Q_\tau^{-1},\, Q_\tau \bar{P}) = \Delta_n(\bar{A}_0, \bar{P}).
+  \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+Part (1) follows because conjugation $U(t) \mapsto B U(t) B^{-1}$ induces an invertible linear change of variables on $t_{ij}$ preserving $\im(\Leff)$. For part (2), if $\sigma\tau^{-1}$ is even then $\oddperm_n$ is unchanged; if $\sigma\tau^{-1}$ is odd then $\oddperm_n$ swaps with $\operatorname{evenperm}_n = \det\nolimits_n + \oddperm_n$, and the determinant term $\det\nolimits_n(\bar{A}_0 + \bar{A}_0 \bar{P} U(t) \bar{P}^{-1}) = \det\nolimits_n(\bar{A}_0)$ cancels identically against $\det\nolimits_n(\bar{A}_0)$ in $\Delta_n$.
+\end{proof}
+
+\section{Characteristic-Free Kernel Basis and Affine Determinant Fano Tangent Spaces}
+
+We now drop the characteristic-$2$ hypothesis completely. Let $k$ be \emph{any field} (including $\operatorname{char} k = 0$ and arbitrary odd primes) and $n \ge 2$. Define
+\[
+  P^{(k)}(t) := (I_n + U(t))^{-1} = \sum_{r=0}^{n-1} (-1)^r U(t)^r \in M_n(k[t_{ij}]),
+  \qquad
+  \Leff^{(k)}(Y)(t) := \tr\!\big(P^{(k)}(t) Y(t)\big).
+\]
+
+\begin{lemma}[Variable-Negation Involution]\label{lem:negvars-en}
+Let $\iota : k[t_{ij}] \to k[t_{ij}]$ be the $k$-algebra involution $\iota(t_{ij}) = -t_{ij}$. Over any commutative ring $k$, $\iota(P(t)) = P^{(k)}(t)$ and $\iota(\Leff(Y)) = -\Leff^{(k)}(Y)$; consequently, $\ker(\Leff^{(k)}) = \ker(\Leff)$.
+\end{lemma}
+
+\begin{theorem}[Proposition 3, Part 1: Explicit Signed Syzygy Basis and Kernel Dimension]\label{thm:prop3-ker-en}
+Let $k$ be any field and $n \ge 2$. Then
+\[
+  \dim_k \ker\!\big(\Leff^{(k)}\big) = \frac{n^3 - 7n + 8}{2},
+\]
+and an explicit $k$-basis of $\ker(\Leff^{(k)})$ is given by three families of signed syzygies:
+\begin{enumerate}
+  \item \textbf{Diagonal redundancy} ($\binom{n}{2}(n-1)$ vectors): for $(i,j) \in \mathrm{Edge}(n)$ and $1 \le a < n$,
+  \[
+    t_{ij} P^{(k)}_{aa} - t_{ij} P^{(k)}_{00} = 0;
+  \]
+  \item \textbf{Adjacent-edge swap} ($\binom{n-1}{2}$ vectors): for $0 \le i < l < n-1$,
+  \[
+    t_{i,i+1} P^{(k)}_{l,l+1} - t_{l,l+1} P^{(k)}_{i,i+1} = 0;
+  \]
+  \item \textbf{Long-path syzygy} ($\binom{n-2}{2}$ vectors): for $0 \le a, c < n$ with $a + 3 \le c$,
+  \[
+    \sum_{a < b < c} \Big(t_{ab} P^{(k)}_{bc} - t_{bc} P^{(k)}_{ab}\Big) = 0.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Membership in $\ker(\Leff^{(k)})$ follows directly from $P^{(k)}_{aa} = 1$, $P^{(k)}_{l,l+1} = -t_{l,l+1}$, and the $(a,c)$-entry of $(I_n + U)P^{(k)} = I_n = P^{(k)}(I_n + U)$, which yields $\sum_{a<b<c} t_{ab} P^{(k)}_{bc} = -P^{(k)}_{ac} - t_{ac} = \sum_{a<b<c} P^{(k)}_{ab} t_{bc}$. Define the coordinate projection
+\[
+  \pi : \ker\!\big(\Leff^{(k)}\big) \longrightarrow k^{\binom{n}{2}(n-1)} \oplus k^{\binom{n-1}{2}} \oplus k^{\binom{n-2}{2}}
+\]
+extracting $c(e,(a,a))$ ($a \ge 1$), $c((i,i+1),(l,l+1))$ ($i < l$), and $c((a,a+1),(a+1,c))$ ($a + 3 \le c$). The three families map to the standard basis under $\pi$, proving surjectivity. By Lemma~\ref{lem:negvars-en}, injectivity reduces to $\ker(\Leff)$ and follows by extracting monomial coefficients of $\Leff(c) = 0$: degree-$1$ monomials kill all diagonal entries; degree-$2$ monomials enforce $c(e,e)=0$ and skew-symmetry $c(e_1,e_2) = -c(e_2,e_1)$; and degree-$3$ path monomials alone kill both adjacent/non-adjacent and non-adjacent/non-adjacent remaining entries by strong induction on the span $v - u \ge 2$. Note that at $c = a + 2$, the long-path sum reduces to the single term $b = a + 1$, which already appears in family~(2) for $(i,l) = (a,a+1)$; hence restricting family~(3) to $a + 3 \le c$ avoids both omission and double-counting. Summing the three cardinalities gives $\frac{n^3 - 7n + 8}{2}$.
+\end{proof}
+
+Passing to the ring of dual numbers $k[\varepsilon]/(\varepsilon^2)$ (formalized via \texttt{TrivSqZeroExt k k}) in the standard deformation-theoretic framework for Fano schemes \cite{AltmanKleiman1977,Hartshorne2010,EisenbudHarris2016}---complementing projective results for determinantal and permanent hypersurfaces \cite{DebarreManivel1998,ChanIlten2015}---a Zariski tangent vector at $[\un]$ to the Fano scheme $F_{\binom{n}{2}}(Z_n) \subset \operatorname{Gr}\!\big(\binom{n}{2}, M_n(k)\big)$ of $\binom{n}{2}$-dimensional linear subspaces through the origin, in the Grassmannian chart centered at $M_n^{\le}(k)$ is a linear map $D \in \operatorname{Hom}_k(\un, M_n^{\le}(k))$ such that $\det\nolimits_n(I_n + U(t) + \varepsilon Y_D(t)) = 1$ in $k[\varepsilon]/(\varepsilon^2)[t_{ij}]$.
+
+\begin{theorem}[Proposition 3, Part 2: Fano Tangent Space Dimension and Non-Reducedness]\label{thm:prop3-fano-en}
+Let $k$ be any field, $n \ge 2$, and $Z_n = \{X \in M_n(k) : \det\nolimits_n(I_n + X) = 1\}$. Then:
+\begin{enumerate}
+  \item In $k[\varepsilon]/(\varepsilon^2)[t_{ij}]$, the first-order Jacobi expansion \cite{HornJohnson2013} holds identically:
+  \[
+    \det\nolimits_n\!\big(I_n + U(t) + \varepsilon Y_D(t)\big) = 1 + \varepsilon\,\Leff^{(k)}(D)(t).
+  \]
+  \item There is a canonical $k$-linear isomorphism $T_{[\un]} F_{\binom{n}{2}}(Z_n) \cong \ker(\Leff^{(k)})$, so
+  \[
+    \dim_k T_{[\un]} F_{\binom{n}{2}}(Z_n) = \frac{n^3 - 7n + 8}{2}.
+  \]
+  \item For every $n \ge 3$, $\dim_k T_{[\un]} F_{\binom{n}{2}}(Z_n) = \frac{n^3 - 7n + 8}{2} > \binom{n}{2} = \dim(\GL_n / B_n)$, so $F_{\binom{n}{2}}(Z_n)$ is non-reduced (and singular) at $[\un]$. Indeed, for any geometric point $V \in F_{\binom{n}{2}}(Z_n)(\bar{k})$ and $X \in V$, scaling $t \mapsto tX$ forces $\det\nolimits_n(I_n + tX) \equiv 1$, so every $X \in V$ is nilpotent; by Gerstenhaber's theorem~\cite{Gerstenhaber1958}, every $\binom{n}{2}$-dimensional nilpotent subspace over $\bar{k}$ is $\GL_n(\bar{k})$-conjugate to $\un$, whence $(F_{\binom{n}{2}}(Z_n)_{\bar{k}})_{\mathrm{red}} \cong \GL_n / B_n$ has exact dimension $\binom{n}{2} < \frac{n^3 - 7n + 8}{2}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Exact Dimensions for Small $n$ (Valid Over Any Field $k$)}
+\label{tab:dims-en}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}} r r r r r r @{}}
+\toprule
+$n$ & $\dim(\GL_n/B_n) = \binom{n}{2}$ & $\dim \operatorname{Hom}(\un, M_n^{\le})$ & $\dim \ker(\Leff^{(k)})$ & $\dim \im(\Leff^{(k)})$ & Excess $\dim T - \binom{n}{2}$ \\
+\midrule
+$2$ & $1$  & $3$   & $1$  & $2$   & $0$ \\
+$3$ & $3$  & $18$  & $7$  & $11$  & $4$ \\
+$4$ & $6$  & $60$  & $22$ & $38$  & $16$ \\
+$5$ & $10$ & $150$ & $49$ & $101$ & $39$ \\
+$6$ & $15$ & $315$ & $91$ & $224$ & $76$ \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\section{Universal Survival in Low Dimensions: \texorpdfstring{$n = 3$}{n=3} and \texorpdfstring{$n = 4$}{n=4}}
+
+Despite the growing excess tangent dimension at $n = 3$ and $n = 4$, every invertible base point in these two dimensions admits a complete flag passing the mod-$4$ lifting test.
+
+\subsection{\texorpdfstring{$n = 3$}{n=3}: Complete Classification of \texorpdfstring{$\GL_3(\FF_2)$}{GL\_3(F\_2)}}
+
+At $n = 3$, $\Delta_3$ lies in the $(3 + 6 + 10) = 19$-dimensional space of zero-constant polynomials of degree $\le 3$ in $3$ variables, while $\dim_{\FF_2} \im(\Leff) = 11$; thus $\im(\Leff)$ is cut out exactly by $19 - 11 = 8$ explicit linear obstruction equations. The group $\GL_3(\FF_2)$ has $168$ elements and $21$ complete flags, each uniquely determined by an orthogonal pair $(v, w) \in (\FF_2^3 \setminus \{0\})^2$ with $v \cdot w = 0$.
+
+\begin{theorem}[Complete $n = 3$ Classification]\label{thm:n3-en}
+Among all $168 \times 21 = 3{,}528$ pairs $(\bar{A}_0, [\bar{P}])$ in $\GL_3(\FF_2) \times \GL_3(\FF_2)/B_3(\FF_2)$, exactly $2{,}592$ satisfy all $8$ mod-$4$ obstruction equations, following the exact distribution in Table~\ref{tab:gl3-en}. In particular, every $\bar{A}_0 \in \GL_3(\FF_2)$ admits at least $12$ passing flags.
+\end{theorem}
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Exact Passing-Flag Distribution Across All $168$ Matrices in $\GL_3(\FF_2)$}
+\label{tab:gl3-en}
+\begin{tabularx}{\linewidth}{X r r r}
+\toprule
+\textbf{Base-Point Class} & \textbf{Passing Flags / 21} & \textbf{Matrices} & \textbf{Passing Pairs} \\
+\midrule
+High-survival class & $18$ & $18$  & $324$ \\
+Generic class       & $16$ & $108$ & $1{,}728$ \\
+Sub-generic class   & $13$ & $36$  & $468$ \\
+Permutation matrices ($S_3$) & $12$ & $6$ & $72$ \\
+\midrule
+\textbf{Total} & $\ge 12$ & $\mathbf{168}$ & $\mathbf{2{,}592 / 3{,}528}$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{\texorpdfstring{$n = 4$}{n=4}: Universal Survival Over \texorpdfstring{$\GL_4(\FF_2)$}{GL\_4(F\_2)} and \texorpdfstring{$\GL_4(\ZZ/4\ZZ)$}{GL\_4(Z/4Z)}}
+
+At $n = 4$, $|\GL_4(\FF_2)| = 20{,}160$. By bilateral permutation invariance (Proposition~\ref{prop:symmetries-en}(2)), the entire group partitions into only $51$ double cosets under $S_4 \times S_4$.
+
+\needspace{6\baselineskip}
+\begin{theorem}[Universal Survival at $n = 4$]\label{thm:n4-en}
+\leavevmode
+\begin{enumerate}
+  \item For every $\bar{A}_0 \in \GL_4(\FF_2)$, there exists $\bar{P} \in \GL_4(\FF_2)$ such that $\Delta_4(\bar{A}_0, \bar{P}) \in \im(\Leff)$. Explicitly, each of the $51$ $S_4 \times S_4$ double-coset representatives admits a certified surviving flag and a sparse $\Leff$-preimage (totaling $190$ nonzero terms across all $51$ representatives).
+  \item Since any entrywise lift $\tilde{P} \in M_4(\ZZ/4\ZZ)$ of $\bar{P} \in \GL_4(\FF_2)$ has odd determinant ($\in (\ZZ/4\ZZ)^\times$) and is therefore invertible in $\GL_4(\ZZ/4\ZZ)$, Theorem~\ref{thm:prop1-en} implies that every $A_0 \in \GL_4(\ZZ/4\ZZ)$ admits $\tilde{P} \in \GL_4(\ZZ/4\ZZ)$ and a linear matrix function $Y(t)$ over $\ZZ/4\ZZ$ such that $\per_4(A_0 + A_0 \tilde{P}(U(t) + 2Y(t))\tilde{P}^{-1}) = \per_4(A_0)$ in $(\ZZ/4\ZZ)[t_{ij}]$.
+\end{enumerate}
+\end{theorem}
+
+\section{Sharp Phase Transition at \texorpdfstring{$n = 5$}{n=5}: Global Mod-4 Non-Existence}
+
+At $n = 5$, universal survival breaks down completely. Consider the explicit unimodular matrix $A_0^{(5)} \in \SL_5(\ZZ/4\ZZ)$ and its explicit inverse over $\ZZ/4\ZZ$:
+\begin{equation}\label{eq:A05-en}
+  A_0^{(5)} := \begin{pmatrix}
+    0 & 1 & 1 & 1 & 1 \\
+    1 & 0 & 1 & 1 & 1 \\
+    1 & 1 & 0 & 1 & 1 \\
+    1 & 1 & 1 & 0 & 1 \\
+    1 & 1 & 1 & 1 & 1
+  \end{pmatrix} \in \SL_5(\ZZ/4\ZZ),
+  \qquad
+  \big(A_0^{(5)}\big)^{-1} = \begin{pmatrix}
+    3 & 0 & 0 & 0 & 1 \\
+    0 & 3 & 0 & 0 & 1 \\
+    0 & 0 & 3 & 0 & 1 \\
+    0 & 0 & 0 & 3 & 1 \\
+    1 & 1 & 1 & 1 & 1
+  \end{pmatrix}.
+\end{equation}
+Its mod-$2$ reduction $\bar{A}_0^{(5)} \in \GL_5(\FF_2)$ is invariant under conjugation by $S_4$ acting on the first four coordinates.
+
+\begin{theorem}[Proposition 2A: Global Mod-4 Non-Existence at $n = 5$]\label{thm:n5-en}
+For every $\bar{P} \in \GL_5(\FF_2)$,
+\[
+  \Delta_5(\bar{A}_0^{(5)}, \bar{P}) \notin \im(\Leff) \subset \FF_2[t_{ij}].
+\]
+In particular, there exist no $\tilde{P} \in \GL_5(\ZZ/4\ZZ)$ and no linear matrix function $Y(t) = \sum_{0 \le i < j < 5} t_{ij} D_{ij} \in M_5((\ZZ/4\ZZ)[t_{ij}])$ such that $X(t) = A_0^{(5)} \tilde{P}(U(t) + 2Y(t))\tilde{P}^{-1}$ satisfies $\per_5(A_0^{(5)} + X(t)) = \per_5(A_0^{(5)})$ identically in $(\ZZ/4\ZZ)[t_{ij}]$.
+\end{theorem}
+
+\begin{proof}[Proof and certificate architecture]
+The proof proceeds in three machine-checked stages:
+\begin{enumerate}
+  \item \textbf{Flag and $S_4$-orbit reduction:} By Borel right-invariance (Proposition~\ref{prop:symmetries-en}(1)), $\GL_5(\FF_2)$ ($9{,}999{,}360$ matrices) modulo $B_5(\FF_2)$ ($1{,}024$ matrices) reduces to $9{,}765$ complete flags. Under the $S_4$-stabilizer of $\bar{A}_0^{(5)}$, these collapse further to $693$ orbit representatives.
+  \item \textbf{Sparse cokernel witnesses:} We exhibit $20$ explicit sparse linear functionals $\omega_0, \dots, \omega_{19} : \FF_2[t_{ij}] \to \FF_2$, each supported exclusively on monomials of degree $\le 3$, and verify directly on all $150$ basis elements of $\operatorname{Hom}_{\FF_2}(\mathfrak{u}_5, M_5^{\le}(\FF_2))$ that $\omega_\ell|_{\im(\Leff)} \equiv 0$.
+  \item \textbf{Exhaustive orbit obstruction:} For every one of the $693$ orbit representatives $[\bar{P}]$, an explicit witness index $\ell \in \{0,\dots,19\}$ satisfies $\omega_\ell(\Delta_5(\bar{A}_0^{(5)}, \bar{P})) = 1 \ne 0$, proving $\Delta_5(\bar{A}_0^{(5)}, \bar{P}) \notin \im(\Leff)$. Theorem~\ref{thm:prop1-en} then rules out any mod-$4$ lifting slice. \qedhere
+\end{enumerate}
+\end{proof}
+
+
+\begin{corollary}[Characteristic-$0$ Non-Existence of $10$-Dimensional Flat Slices Over $\QQ_2$]\label{cor:q2-n5-en}
+View the integer matrix $A_0^{(5)}$ of~\eqref{eq:A05-en} as an element of $\SL_5(\ZZ_2) \subset \GL_5(\QQ_2)$. Then there exists no $10$-dimensional $\QQ_2$-linear subspace $W \subset M_5(\QQ_2)$ such that $\per_5(A_0^{(5)} + X) = \per_5(A_0^{(5)})$ for all $X \in W$. In particular, no $10$-dimensional flat permanent-preserving slice through $A_0^{(5)}$ exists over $\QQ \hookrightarrow \QQ_2$.
+\end{corollary}
+
+\begin{corollary}[Exact Dimension Equality under Block Embedding]\label{cor:exact-block-dim-en}
+Let $A \in M_n(K)$ over a field $K$ satisfy $\per_n(A) \neq 0$ and $\det C(A) \neq 0$, and let $d_{\max}(M)$ denote the maximum dimension of a flat permanent slice passing through $M$. Then
+\[
+  d_{\max}\bigl(A \oplus (1)\bigr) \;=\; d_{\max}(A) + n.
+\]
+In particular, for the explicit family $A_0^{(n)} = A_0^{(3)} \oplus I_{n-3}$ of Theorem~\ref{thm:complex-n3-en}, $d_{\max}(A_0^{(3)}) = 2$ yields $d_{\max}(A_0^{(n)}) = \binom{n}{2} - 1$ for all $n \ge 3$.
+\end{corollary}
+
+\begin{proof}
+The upper bound $d_{\max}(A \oplus (1)) \le d_{\max}(A) + n$ follows immediately from Theorem~\ref{thm:field-block-descent-en}. For the lower bound, given any $d_{\max}(A)$-dimensional flat slice $W_0 \subset M_n(K)$ through $A$, define
+\[
+  W := \left\{\begin{pmatrix} X & 0 \\ v^T & 0 \end{pmatrix} : X \in W_0,\; v \in K^n \right\}.
+\]
+Expanding $\per_{n+1}((A \oplus (1)) + \tilde{X})$ along the last column $(0,\dots,0,1)^T$ gives $\per_n(A + X) \equiv \per_n(A)$, so $\dim W = d_{\max}(A) + n$. Thus the $+n$ step in block-embedding descent is sharp, and any attack on the linear collapse conjecture $d_{\max} = n - 1$ must avoid block-diagonal base points.
+\end{proof}
+
+\section{Sharp Complex Non-Existence (\texorpdfstring{$n \ge 3$}{n >= 3}) and Weighted Fermat Polarization Bounds}\label{sec:complex-n11-en}
+
+\subsection{Sharp Generic Non-Existence over \texorpdfstring{$\mathbb{C}$}{C} and \texorpdfstring{$\overline{\FF}_{103}$}{F103-bar} for All \texorpdfstring{$n \ge 3$}{n >= 3}}
+
+\begin{theorem}[Sharp Generic Non-Existence over $\mathbb{C}$ and $\overline{\FF}_{103}$ for All $n \ge 3$]\label{thm:complex-n3-en}
+Let
+\[
+  A_0^{(3)} := \begin{pmatrix} 1 & 1 & 2 \\ 1 & 2 & 3 \\ 2 & 3 & 7 \end{pmatrix} \in M_3(\ZZ),
+  \qquad
+  A_0^{(n)} := A_0^{(3)} \oplus I_{n-3} \in M_n(\ZZ) \quad (n \ge 3).
+\]
+Then:
+\begin{enumerate}
+  \item $\per_3(A_0^{(3)}) = 50 \neq 0$, the permanent cofactor matrix \[C(A_0^{(3)}) = \begin{pmatrix}23&13&7\\13&11&5\\7&5&3\end{pmatrix}\] satisfies $\det C(A_0^{(3)}) = 48 \neq 0$, and no $3$-dimensional flat permanent slice passes through $A_0^{(3)}$ over $\overline{\FF}_{103}$ (all $\binom{8}{3} = 56$ Schubert cells of $\mathrm{Gr}(3, 8)$ yield unit Gr\"obner basis $\{1\}$ over $\FF_{103}$).
+  \item For every $n \ge 3$ and $K \in \{\mathbb{C}, \overline{\FF}_{103}\}$, no $\binom{n}{2}$-dimensional flat permanent slice $A_0^{(n)} + W \subset \{\per_n = \per_n(A_0^{(n)})\}$ passes through $A_0^{(n)}$.
+  \item For every $n \ge 3$, there is a nonempty Zariski-open dense subset $\Omega_n \subset \GL_n(\mathbb{C})$ such that no $\binom{n}{2}$-dimensional affine linear subspace in $\{\per_n = \per_n(A)\}$ passes through any $A \in \Omega_n$. The threshold $n \ge 3$ is sharp: at $n = 2$, $\binom{2}{2} = 1$, and every $A \in M_2(\mathbb{C})$ admits a $1$-dimensional flat slice since the conic $\{\per_2(X) = 0\} \cap H_1(A)$ is nonempty in $\mathbb{P}^2(\mathbb{C})$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Since $C_{1,1}(A_0^{(3)}) = 11 \not\equiv 0 \pmod{103}$, the tangent hyperplane $H_1(A_0^{(3)}) \subset M_3(\overline{\FF}_{103})$ has dimension $8$. Any $3$-dimensional subspace $W \subset H_1(A_0^{(3)})$ lies in one of the $\binom{8}{3} = 56$ disjoint Schubert cells of $\mathrm{Gr}(3, 8)$ indexed by RREF pivot triples $0 \le c_0 < c_1 < c_2 < 8$. On each cell, running the F4 Gr\"obner basis algorithm \cite{Faugere1999} in \texttt{msolve} (v0.7.5) \cite{BerthomieuEderSafeyElDin2021} over $\FF_{103}$ on the $6$ quadratic equations $Q_2(A_0^{(3)}, B_r, B_s) = 0$ and $10$ cubic equations $Q_3(B_r, B_s, B_t) = 0$ certifies $1 \in I$ across all $56/56$ cells (total wall time $15.60$s), hence $F_3(A_0^{(3)})(\overline{\FF}_{103}) = \emptyset$.
+
+(2) For $n = 3$ and $K = \mathbb{C}$, if $F_3(A_0^{(3)})(\mathbb{C}) \neq \emptyset$, then by Hilbert's Nullstellensatz it has a $\overline{\QQ}$-point, hence a point over a number field $L$; by the valuative criterion of properness \cite{Hartshorne1977} for $\mathrm{Gr}(3, 8)$ over $\mathcal{O}_{L, \mathfrak{p}}$ ($\mathfrak{p} \mid 103$), reduction modulo $\mathfrak{p}$ produces an $\overline{\FF}_{103}$-point, contradicting (1). Thus $F_3(A_0^{(3)})(\mathbb{C}) = \emptyset$. Since $\per_3(A_0^{(3)}) = 50$ and $\det C(A_0^{(3)}) = 48$ are nonzero in both $\mathbb{C}$ and $\overline{\FF}_{103}$, induction via Theorem~\ref{thm:field-block-descent-en} establishes (2) for all $n \ge 3$.
+
+(3) Properness of $\pi_1 : \mathcal{I}_n \to M_n(\mathbb{C})$ together with $A_0^{(n)} \notin \pi_1(\mathcal{I}_n)$ immediately implies that $\Omega_n := \GL_n(\mathbb{C}) \setminus \pi_1(\mathcal{I}_n)$ is nonempty and Zariski-open dense.
+\end{proof}
+
+\begin{remark}[The $8$-Dimensional Cremona Locus at $n = 3$ and Sharpness of $N/3$]\label{rem:gorenstein-bridge-en}
+Although Theorem~\ref{thm:complex-n3-en} rules out $3$-dimensional flat slices through generic $3 \times 3$ complex matrices, special base points still admit them: whenever $B \in M_3(\mathbb{C})$ lies on the $8$-dimensional cubic hypersurface $\det(2\operatorname{diag}(B) - B) = 0$ (which includes $I_3 + J_3$; while $J_3$ lies off this cubic, it admits its own complex $3$-dimensional slice), any right-kernel vector $(c_0^{-1}, c_1^{-1}, c_2^{-1}) \in (\mathbb{C}^*)^3$ yields the explicit $3$-dimensional flat slice $X(x,y,z) = \bigl(\begin{smallmatrix}0 & c_1 x & -c_2 x \\ c_0 y & 0 & -c_2 y \\ c_0 z & -c_1 z & 0\end{smallmatrix}\bigr)$, whose Gauss map $X \mapsto C(X)$ degenerates to the $3$-dimensional Cremona plane $(x:y:z) \mapsto (yz:xz:xy)$. Meanwhile, the constant $1/3$ in Theorem~\ref{thm:hadamard-linear-en} is sharp in unconstrained $\mathbb{C}^N$ (achieved by $d$ disjoint $3$-element blocks), connecting directly to standard graded Artinian Gorenstein algebras of socle degree $4$~\cite{Stanley1978,MiglioreZanello2017,CerminaraGondimIlardiZappala2020} and Schur-square theory for self-dual codes~\cite{Randriambololona2015,RodriguezPajaresRuanoSalizzoni2026}.
+\end{remark}
+
+\begin{corollary}[Sharp $n \ge 3$ generic non-existence in small odd characteristics $p \in \{5, 7, 11\}$]\label{cor:small-odd-primes-en}
+Over $\overline{\FF}_5$, $\overline{\FF}_7$, and $\overline{\FF}_{11}$, consider the explicit base points
+\[
+  A_5 = \begin{pmatrix}1&1&3\\3&4&3\\2&4&4\end{pmatrix}, \qquad
+  A_7 = \begin{pmatrix}3&6&6\\5&2&6\\3&1&2\end{pmatrix}, \qquad
+  A_{11} = \begin{pmatrix}2&1&5\\4&4&3\\2&9&2\end{pmatrix}.
+\]
+For each $p \in \{5, 7, 11\}$, all $56/56$ Schubert cells of $\mathrm{Gr}(3, 8)$ return unit Gr\"obner basis $\{1\}$ over $\FF_p$ (certified by \texttt{scripts/certify\_n3\_charp.py} in $5.29\,\mathrm{s}$, $6.63\,\mathrm{s}$, and $22.72\,\mathrm{s}$ respectively, with zero nonempty cells and zero timeouts). By Theorem~\ref{thm:field-block-descent-en}, no $\binom{n}{2}$-dimensional flat permanent slice passes through a Zariski-generic base point over $\overline{\FF}_5, \overline{\FF}_7, \overline{\FF}_{11}$ for any $n \ge 3$.
+\end{corollary}
+
+\begin{proposition}[Universal survival over the prime field $\FF_3$ at $n = 3$]\label{prop:f3-universal-survival-en}
+Over the prime field $\FF_3$, \emph{every} matrix $A_0 \in M_3(\FF_3)$ (all $3^9 = 19{,}683$ base points, without exception) admits a $3$-dimensional flat permanent slice $A_0 + W \subset \{\per_3 = \per_3(A_0)\}$.
+\end{proposition}
+
+\begin{proof}
+Partition $M_3(\FF_3)$ as follows:
+\begin{enumerate}
+  \item If $A_0$ has a zero entry ($19{,}171$ matrices), then $\det M_{ij} = 2a_{k1}a_{k2}a_{k3} = 0$ for the complementary row pair $(i, j)$, yielding a $3$-dimensional two-row slice by Theorem~\ref{thm:two-row-exact-en}.
+  \item If $A_0$ is nowhere zero with $\per_3(A_0) = 0$ ($32$ matrices), the zero level set admits $3$-dimensional slices directly.
+  \item If $A_0$ is nowhere zero with $\per_3(A_0) \in \{1, 2\}$ ($480$ matrices), all six permutation products $p_\sigma = \prod_i a_{i,\sigma(i)}$ lie in $\{1, 2\} = \FF_3^*$. Since they cannot all equal $1$ (sum $6 \equiv 0$) or all equal $2$ (sum $12 \equiv 0$), some $\sigma \in S_3$ satisfies $2p_\sigma \equiv \per_3(A_0) \pmod 3$, placing $A_0$ on one of the six Cremona cubic hypersurfaces and yielding an explicit $3$-dimensional Cremona slice.
+\end{enumerate}
+The script \texttt{scripts/certify\_n3\_charp.py} independently verifies all $19{,}683$ matrices exhaustively (zero uncovered).
+\end{proof}
+
+\begin{remark}[Exceptionality of characteristic $3$ over $\overline{\FF}_3$ and $q$-permanent extension]\label{rem:char3-and-qperm-en}
+(1) \emph{Characteristic $3$ is also exceptional over $\overline{\FF}_3$ at $n = 3$}: even for a generic base point over $\FF_9 = \FF_3[a]/(a^2+1)$ avoiding all zero entries, all nine $C_{ij}=0$, all six Cremona cubics, $\det = 0$, $\per_3 \pm \det_3 = 0$, and $\det C = 0$ (e.g., $A_0 = \bigl(\begin{smallmatrix}2+2a & a & 1+a \\ 1 & a & 2a \\ 2+a & 2+2a & 1\end{smallmatrix}\bigr)$), four Schubert cells of $\mathrm{Gr}(3,8)$ remain nonempty $0$-dimensional fat points (of multiplicities $6$ and $12$). Thus characteristic $2$ is \emph{not} the sole exceptional characteristic at $n = 3$, in sharp contrast to the $56/56$ emptiness for $p \in \{5, 7, 11, 103\}$ in Corollary~\ref{cor:small-odd-primes-en}.
+(2) \emph{$q$-permanent ($q = 2$) and the $q = -1 + \varepsilon$ mirror}: replacing $\per_3$ by the $q$-permanent $\per_3^{(q)}(X) = \sum_{\sigma \in S_3} q^{\operatorname{inv}(\sigma)} \prod_i X_{i,\sigma(i)}$ at $q = 2$ and $A_0^{(3)}$, all $56/56$ Schubert cells over $\overline{\FF}_{103}$ again certify empty via F4 ($24.79\,\mathrm{s}$, zero nonempty, zero timeouts), showing generic non-existence extends beyond $q = 1$; conversely, at first order around $q = -1 + \varepsilon$, all eight cokernel equations vanish identically on the Bruhat cell $w = (2,1,0)$, mirroring mod-$4$ survival at $n = 3$ in characteristic $0$.
+\end{remark}
+
+\subsection{Higher-Order Lifting: \texorpdfstring{$n \ge 5$}{n >= 5} Mod-\texorpdfstring{$4/\QQ_2$}{4/Q2}, \texorpdfstring{$e=2$}{e=2} Ramified, Real Hessian, and Arbitrary-Field Descent}
+
+Combining Borel right-invariance with single-vertex variable restriction lifts the $n = 5$ obstruction losslessly to every dimension $n \ge 5$.
+
+\begin{lemma}[Inductive Block-Embedding Descent]\label{lem:block-descent-en}
+Let $k$ be any field of characteristic $2$, $n \ge 3$, and $\bar{A} \in \GL_{n-1}(k)$, and set $\bar{A} \oplus (1) := \operatorname{diag}(\bar{A}, 1) \in \GL_n(k)$. Then for every $\bar{P} \in \GL_n(k)$, there exists $\bar{P}' \in \GL_{n-1}(k)$ such that
+\[
+  \Delta_n\!\big(\bar{A} \oplus (1),\, \bar{P}\big) \in \im\!\big(\Leff^{(n)}\big)
+  \;\Longrightarrow\;
+  \Delta_{n-1}\!\big(\bar{A},\, \bar{P}'\big) \in \im\!\big(\Leff^{(n-1)}\big).
+\]
+\end{lemma}
+
+\begin{proof}
+Let $r = (r_0, \dots, r_{n-1}) \in k^n \setminus \{0\}$ be row $n-1$ of $\bar{P}$, and let $k^* := \min\{j : r_j \neq 0\}$ be its leftmost nonzero coordinate. Define the upper triangular invertible matrix $B \in B_n(k)$ with $B_{k^*, k^*} = r_{k^*}^{-1}$, $B_{k^*, j} = r_{k^*}^{-1} r_j$ for all $j > k^*$ (using $-1 = 1$ in characteristic $2$), remaining diagonal entries $1$, and all other entries $0$. Then $\tilde{P} := \bar{P} B \in \GL_n(k)$ has last row $e_{k^*}^T$. By Proposition~\ref{prop:symmetries-en}(1) (valid over any characteristic-$2$ field $k$), $\Delta_n(\bar{A}\oplus(1), \bar{P}) \in \im(\Leff^{(n)})$ if and only if $\Delta_n(\bar{A}\oplus(1), \tilde{P}) \in \im(\Leff^{(n)})$.
+
+Set $Q := \tilde{P}^{-1}$. Comparing row $n-1$ of $\tilde{P} Q = I_n$ shows that row $k^*$ of $Q$ is $e_{n-1}^T$. Let $\phi_{k^*} : \{0,\dots,n-2\} \xrightarrow{\sim} \{0,\dots,n-1\} \setminus \{k^*\}$ be the unique order-preserving bijection, let $\bar{P}' \in M_{n-1}(k)$ be obtained by deleting row $n-1$ and column $k^*$ of $\tilde{P}$, and let $Q' \in M_{n-1}(k)$ be obtained by deleting row $k^*$ and column $n-1$ of $Q$. For all $0 \le i, j \le n-2$, since $Q_{k^*, j} = 0$,
+\[
+  \delta_{ij} = (\tilde{P} Q)_{i,j} = \tilde{P}_{i, k^*} Q_{k^*, j} + \sum_{m \neq k^*} \tilde{P}_{i,m} Q_{m,j} = (\bar{P}' Q')_{i,j},
+\]
+so $\bar{P}' \in \GL_{n-1}(k)$ with $(\bar{P}')^{-1} = Q'$.
+
+Define the evaluation homomorphism $\rho_{k^*} : k[t_{ij}]_{0 \le i < j < n} \to k[t_{ab}]_{0 \le a < b < n-1}$ setting every edge variable incident to $k^*$ ($t_{i,k^*}, t_{k^*,j}$) to $0$ and relabeling the remaining edges via $\phi_{k^*}^{-1}$. Setting $U_n|_{k^*=0} := \rho_{k^*}(U_n(t))$, both row $k^*$ and column $k^*$ of $U_n|_{k^*=0}$ vanish. Hence row $n-1$ of $\tilde{P}\, U_n|_{k^*=0}\, Q$ is identically zero (since $\tilde{P}_{n-1, a} = 0$ for all $a \neq k^*$), while its leading $(n-1)\times(n-1)$ block equals $\bar{P}' U_{n-1}(t) (\bar{P}')^{-1}$. Thus
+\[
+  (\bar{A} \oplus (1)) + (\bar{A} \oplus (1))\,\tilde{P}\, U_n|_{k^*=0}\, Q
+  = \begin{pmatrix} \bar{A} + \bar{A}\,\bar{P}' U_{n-1}(t)(\bar{P}')^{-1} & * \\ 0 & 1 \end{pmatrix}.
+\]
+Because the bottom row is $(0,\dots,0,1)$, every odd permutation contributing to $\oddperm_n$ must fix $n-1$, so the upper-right column $*$ drops out and $\rho_{k^*}(\Delta_n(\bar{A}\oplus(1), \tilde{P})) = \Delta_{n-1}(\bar{A}, \bar{P}')$.
+
+On the image side, for any basis generator $t_e P_n(t)_{uv}$ ($e \in \mathrm{Edge}(n)$, $u \le v$): if $k^* \in e$, then $\rho_{k^*}(t_e P_n(t)_{uv}) = 0$; if $k^* \notin e$ and $u = v = k^*$, then $\rho_{k^*}(t_e P_n(t)_{k^*,k^*}) = t_{\phi_{k^*}^{-1}(e)} \cdot 1 = t_{\phi_{k^*}^{-1}(e)} P_{n-1}(t)_{0,0} \in \im(\Leff^{(n-1)})$; if $k^* \notin e$, $u < v$, and $k^* \in \{u, v\}$, every path from $u$ to $v$ uses an edge incident to $k^*$, so $\rho_{k^*}(P_n(t)_{uv}) = 0$; and if $k^* \notin e \cup \{u, v\}$, only paths avoiding $k^*$ survive, giving $\rho_{k^*}(t_e P_n(t)_{uv}) = t_{e'} P_{n-1}(t)_{u'v'} \in \im(\Leff^{(n-1)})$ for $e' = \phi_{k^*}^{-1}(e)$ and $(u',v') = (\phi_{k^*}^{-1}(u),\phi_{k^*}^{-1}(v))$. Therefore $\rho_{k^*}(\im(\Leff^{(n)})) \subseteq \im(\Leff^{(n-1)})$, and applying $\rho_{k^*}$ completes the proof.
+\end{proof}
+
+\begin{theorem}[Global Mod-$4$ and $\QQ_2$ Non-Existence for All $n \ge 5$]\label{thm:general-n-ge-5-en}
+For every integer $n \ge 5$, define the unimodular integer matrix $A_0^{(n)} := A_0^{(5)} \oplus I_{n-5} \in \SL_n(\ZZ)$. Then:
+\begin{enumerate}
+  \item \textbf{(Mod-$4$ non-existence)} For every $\bar{P} \in \GL_n(\FF_2)$, $\Delta_n(\bar{A}_0^{(n)}, \bar{P}) \notin \im(\Leff^{(n)})$. Consequently, no $\binom{n}{2}$-dimensional mod-$4$ permanent-preserving slice through $A_0^{(n)}$ with mod-$2$ reduction conjugate to $\un$ exists over $\ZZ/4\ZZ$.
+  \item \textbf{(Characteristic-$0$ non-existence over $\QQ_2$ and $\QQ$)} There exists no $\binom{n}{2}$-dimensional linear subspace $W \subset M_n(\QQ_2)$ (and hence none over $\QQ \hookrightarrow \QQ_2$) such that $\per_n(A_0^{(n)} + X) = \per_n(A_0^{(n)})$ for all $X \in W$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(1) follows by induction on $n \ge 5$ from the base case Theorem~\ref{thm:n5-en} ($n = 5$) via Lemma~\ref{lem:block-descent-en}, combined with Theorem~\ref{thm:prop1-en}. Part~(2) follows verbatim from part~(1) by the argument of Corollary~\ref{cor:q2-n5-en}: $\ZZ_2$-lattice saturation, Gerstenhaber's theorem~\cite{Gerstenhaber1958} over $\overline{\FF}_2$ with rational joint-kernel flag descent to $\FF_2$, and Nakayama normalization modulo $4$.
+\end{proof}
+
+\begin{remark}[Singular Extension to $\QQ_2^{\mathrm{unr}}$ and Local Artinian Structure at $n = 3$]\label{rem:singular-ext-en}
+Exploiting the $S_4$-symmetry of $A_0^{(5)}$ on rows $\{0,1,2,3\}$, the entire flag variety $\GL_5(\overline{\FF}_2)/B_5(\overline{\FF}_2)$ modulo $S_4$ is covered by five affine cells $C_0,\dots,C_4$ of dimensions $6,\dots,10$. Computing \texttt{slimgb} in Singular 4.3.1 \cite{DeckerGreuelPfisterSchoenemann} on the $186$ cokernel equations of degree $\le 3$ yields the unit ideal $\langle 1 \rangle$ on all five cells (total runtime $9.46\,\mathrm{s}$), establishing $\mathcal{V}_{\mathrm{unram}}(\overline{\FF}_2) = \emptyset$. Feeding this base case into Lemma~\ref{lem:block-descent-en} extends Theorem~\ref{thm:general-n-ge-5-en} to every length-$2$ Witt ring $W_2(k)$ (for any characteristic-$2$ field $k$), to the maximal unramified extension $\QQ_2^{\mathrm{unr}}$, and to every number field unramified at $2$. Moreover, for the non-reduced tangent structure at $n = 3$, Singular computes the transverse slice of $F_3(Z_3)$ at $[\mathfrak{u}_3]$ to be a $0$-dimensional Artinian local scheme of length $26$, Hilbert function $(1,4,9,9,3)$, and exact nilpotency index $N_3 = 5$ in both characteristic $2$ and $0$.
+\end{remark}
+
+\begin{theorem}[Sharpness Modulo $\pi^4$ and Global Non-Existence Modulo $\pi^5$ for $e = 2$ Ramified Rings]\label{thm:e2-ramified-en}
+Let $A_0^{(5)} \in \SL_5(\ZZ)$ be the unimodular matrix in~\eqref{eq:A05-en}.
+\begin{enumerate}
+  \item \textbf{(Sharpness modulo $\pi^4$ and explicit $\pi^4$-obstruction, Lean 4 certified)} The unramifiedness hypothesis ($e = 1$) in Theorems~\ref{thm:n5-en} and~\ref{thm:general-n-ge-5-en} is \emph{sharp}: over $\ZZ[\sqrt{2}]/(4) \cong \ZZ[\pi]/(\pi^2 - 2, \pi^4)$, the explicit $18$-entry $\{0,1\}$ $10$-dimensional slice
+  \[
+    M(t) = A_0^{(5)} + A_0^{(5)} P\bigl(U(t) + \sqrt{2}\,Y_1(t) + 2\,Y_2(t) + 2\sqrt{2}\,Y_3(t)\bigr)P^{-1},
+  \]
+  where $P = I_5 + E_{21} + E_{30} + E_{34} + E_{43} - E_{33} - E_{44} \in \GL_5(\ZZ)$ ($\det P = -1$) and
+  \begin{align*}
+    Y_1(t) &= (t_{04} + t_{24})(E_{00} + E_{44}) + t_{34}(E_{22} + E_{33}),\\
+    Y_2(t) &= t_{12}(E_{21} + E_{31} + E_{32}) + t_{13}E_{21} + t_{23}E_{00},\\
+    Y_3(t) &= (t_{04} + t_{24})(E_{00} + E_{32}) + (t_{12} + t_{13} + t_{23})E_{43},
+  \end{align*}
+  satisfies $\per_5(M(t)) \equiv 53 \equiv 1 \pmod{4}$ identically in $(\ZZ[\sqrt{2}]/(4))[t_{01},\dots,t_{34}]$, whereas $\det_5(M(t)) \bmod 4$ retains $12$ non-constant monomials that cancel identically against $2\,\oddperm_5(M(t))$. Yet modulo $\pi^5 = 4\sqrt{2}$, the linear coefficient of $t_{01}$ in $\per_5(M(t))$ equals $4 = \pi^4 \neq 0$ in $\ZZ[\sqrt{2}]/(4\sqrt{2})$.
+  \item \textbf{(Global mod-$\pi^5$ non-existence over all $e = 2$ rings and quadratic number fields)} Let $R$ be any discrete valuation ring with residue field $\overline{\FF}_2$ and ramification index $e = 2$ ($2 = u_0\pi^2 + u_1\pi^3 + u_2\pi^4 + \cdots$, $u_0 \in R^\times$). Then $R/(\pi^5)$ admits no $10$-dimensional flat permanent slice through $A_0^{(5)}$ whose mod-$\pi$ reduction is conjugate to $\mathfrak{u}_5$. In particular, for every quadratic number field $\QQ(\sqrt{d})$ (which has ramification index $e \in \{1,2\}$ at $2$) and every $2$-adic local field $K/\QQ_2$ with $e \le 2$, no $10$-dimensional linear subspace $W \subset M_5(K)$ satisfies $\per_5(A_0^{(5)} + X) = 53$ identically.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Part~(1) is machine-certified in Lean 4 by {\small\texttt{e2\_mod4\_explicit\_\allowbreak slice\_permanent\_eq\_const}} and {\small\texttt{e2\_mod\_pi5\_\allowbreak explicit\_obstruction}} in {\small\texttt{PermSlices/\allowbreak RealAndRamified.lean}}.
+
+For part~(2), rescaling $\pi$ normalizes $2 = \pi^2(1 + u_1\pi + u_2\pi^2 + \cdots)$. At level $\pi^4$, combining \texttt{msolve 0.7.5} with symplectic isotropic parametrization of $Y_1 \in \ker(\Leff)$ decomposes the entire surviving locus across all five $S_4$-cells into exactly $4$ isolated $\FF_2$-points ($C_{2,5}, C_{2,6}$ in $C_2$ and $C_{3,1}, C_{3,2}$ in $C_3$) and $9$ one-parameter affine curves ($1$ in $C_2$ and $8$ in $C_1$, all satisfying $q_0 = q_1 = 0, q_2 = 1$ identically). At level $\pi^5$, projecting onto the $2{,}795$-dimensional carry-free $\pi^4$ cokernel support (removing the $208$-dimensional universal $\pi^2$-carry support from all $3{,}003$ monomials of degree $\le 5$) and incorporating the full linear and nonlinear relaxation---including $D^1(Y_2)$, $D^1(Q_2)$, $D^2(Y_1+G_1)$, $B_2(Z_1,Y_3)$, $e_2(Z_2)+B_2(Z_2,Z_2)$, $B_3(Z_1,Z_1,Z_2)$, and the exact $4$-linear polarization $e_4(Z_1)$---eliminates every branch:
+\begin{itemize}
+  \item \textbf{Four isolated points:} For all $u_1, u_2 \in \overline{\FF}_2$, coupling $\pi^3$ constraints with the carry-free $\pi^4$ cokernel yields strictly positive residuals across all branches ($17, 3, 25, 1$ on $l_{q=0}=0$, and $1$ to $57$ or direct $\pi^3$-contradiction $1 = 0$ on all $F = 0$ and $\mathrm{lead}=1$ branches).
+  \item \textbf{Nine one-parameter curves ($u \in \overline{\FF}_2 \setminus \{0,1\}$):} Universal $\pi^3$ elimination restricts all $l_{q=0}\neq 0$ branches to at most $5$ constant vectors $v_{\mathrm{iso}} \in \FF_2^4$. Exact symbolic Witt-ring arithmetic over $W_2(\FF_2[x^2])$ (with $u = x^2$; Laurent $W_2(\FF_2[x^2,x^{-2}])$ for the two hyperbolas $C_{1,8}, C_{1,13}$) produces verified polynomial dual certificates $A(x)w_k(x) \equiv 0$ satisfying $\gcd_k(b(x)\cdot w_k(x)) \mid x^a(x+1)^b$, ruling out all $u \in \overline{\FF}_2 \setminus \{0,1\}$.
+  \item \textbf{Ten deduplicated $\FF_2$-endpoints ($u \in \{0,1\}$):} Six endpoints fail directly across all $6$ branches; three fail upon adding linear $\pi^3$ constraints; and the final branch $C_1(0,1,0)$ ($v_2 = (1,1,0,1)$) couples its $7$ $\pi^3$-gauge equations ($g_1=g_3=g_6=g_7=g_8=0$) with $3$ exact $D^2$ $\pi^4$-equations to yield $1 = 0$ in $0.01\,\mathrm{s}$.
+\end{itemize}
+Hence no solution exists modulo $\pi^5$, and saturation together with Remark~\ref{rem:singular-ext-en} rules out every quadratic number field $\QQ(\sqrt{d})$ and every $e \le 2$ local field.
+\end{proof}
+
+\begin{proposition}[Second-Order Hessian Inertia Obstruction over $\mathbb{R}$]\label{prop:real-hessian-en}
+In the real matrix space $M_n(\mathbb{R})$, consider the permanent level hypersurface $\per_n(A + X) = \per_n(A)$ at a basepoint $A$ together with its tangent hyperplane $H_1(A) := \{X \in M_n(\mathbb{R}) : \operatorname{tr}(C_0(A)^T X) = 0\}$, where $C_0(A)_{ij} = \per_{n-1}(A^{(i,j)})$ is the permanental cofactor matrix.
+\begin{enumerate}
+  \item \textbf{(All-ones family $J_n$, $n \ge 5$)} At the all-ones matrix $J_n$, the second-order permanental quadratic form $P_2(X) = \frac{(n-2)!}{2}\sum_{i_1 \neq i_2,\, j_1 \neq j_2} X_{i_1 j_1} X_{i_2 j_2}$ restricted to $H_1(J_n) = \{\sum_{i,j} X_{ij} = 0\}$ has exact Sylvester inertia $\bigl(+(n-1)^2,\,-2(n-1),\,0\bigr)$. Consequently, every real linear subspace $W \subset M_n(\mathbb{R})$ satisfying $\per_n(J_n + X) = n!$ obeys
+  \[
+    \dim_{\mathbb{R}} W \;\le\; 2(n-1) \;<\; \binom{n}{2} \qquad (\forall\, n \ge 5).
+  \]
+  \item \textbf{(Unimodular basepoint $A_0^{(5)}$)} For $n = 5$ at $A_0^{(5)}$, the quadratic form $P_2|_{H_1(A_0^{(5)})}$ on the $24$-dimensional tangent hyperplane is non-degenerate with exact Sylvester inertia $(+16,\,-8,\,0)$ (certified via exact rational congruence diagonalization). Hence every real linear subspace $W \subset M_5(\mathbb{R})$ satisfying $\per_5(A_0^{(5)} + X) = 53$ obeys
+  \[
+    \dim_{\mathbb{R}} W \;\le\; 8 \;<\; 10,
+  \]
+  yielding an unconditional, purely real-linear-algebraic proof of the non-existence of $10$-dimensional flat permanent slices through $A_0^{(5)}$ over $\mathbb{R}$ (and hence over $\QQ \hookrightarrow \mathbb{R}$) without invoking $2$-adic lifting.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Expanding $\per_n(A + \lambda X) = \per_n(A)$ to order $\lambda^2$ shows that any flat slice $W$ lies inside $H_1(A)$ and is totally isotropic for $P_2|_{H_1(A)}$. By Sylvester's law of inertia and Witt's theorem, a non-degenerate real quadratic form of signature $(+p, -q, 0)$ admits no totally isotropic subspace of dimension exceeding $\min(p, q)$.
+
+For~(1), let $R_i = \sum_j X_{ij}$ and $C_j = \sum_i X_{ij}$ denote the row and column sums on $H_1(J_n)$ (so $\sum_i R_i = \sum_j C_j = 0$). From the identity
+\[
+  \sum_{i_1 \neq i_2,\, j_1 \neq j_2} X_{i_1 j_1} X_{i_2 j_2}
+  = \Bigl(\sum_{i,j} X_{ij}\Bigr)^2 - \sum_{i=1}^n R_i^2 - \sum_{j=1}^n C_j^2 + \sum_{i,j} X_{ij}^2
+  = \sum_{i,j} X_{ij}^2 - \sum_{i=1}^n R_i^2 - \sum_{j=1}^n C_j^2,
+\]
+the $S_n \times S_n$-decomposition $H_1(J_n) = V_{\mathrm{ds}} \oplus V_{\mathrm{row}} \oplus V_{\mathrm{col}}$ is $P_2$-orthogonal: on the $(n-1)^2$-dimensional doubly-stochastic zero-sum space $V_{\mathrm{ds}} = \{R_i = C_j = 0\}$, the form $Q(D) = \sum_{i,j} D_{ij}^2$ is strictly positive definite; on the $(n-1)$-dimensional spaces $V_{\mathrm{row}} = \{u\mathbf{1}^T : \sum u_i = 0\}$ and $V_{\mathrm{col}} = \{\mathbf{1}v^T : \sum v_j = 0\}$, we have $Q(u\mathbf{1}^T) = -n(n-1)\sum u_i^2$ and $Q(\mathbf{1}v^T) = -n(n-1)\sum v_j^2$, both strictly negative definite. Thus the exact signature is $\bigl(+(n-1)^2,\,-2(n-1),\,0\bigr)$, giving $\dim_{\mathbb{R}} W \le 2(n-1) < \binom{n}{2}$ for all $n \ge 5$. For~(2), exploiting the $S_4$-symmetry of $A_0^{(5)}$ on rows $\{0,1,2,3\}$, we construct an explicit $16$-dimensional $5$-block $P_2$-orthogonal integer subspace $V_+ = V_2 \oplus V_{\mathrm{alt3}} \oplus V_{\mathrm{std,anti}} \oplus V_{\mathrm{std,sym}} \oplus V_{\mathrm{triv}} \subset H_1(A_0^{(5)})$ (dimensions $2+3+3+6+2 = 16$) whose block-diagonal Gram matrix is strictly positive definite via an explicit sum-of-squares identity. Hence $V_+ \cap W = \{0\}$, giving $\dim_{\mathbb{R}} W \le 24 - 16 = 8 < 10$ (both parts of Proposition~\ref{prop:real-hessian-en} are machine-certified in Lean 4 inside {\small\texttt{PermSlices/\allowbreak RealAndRamified.lean}}).
+\end{proof}
+
+
+\begin{theorem}[Lossless Block-Embedding Descent over an Arbitrary Field]\label{thm:field-block-descent-en}
+Let $K$ be an arbitrary field (of any characteristic), let $n \ge 3$, and let $A \in M_{n-1}(K)$ with $(n-1) \times (n-1)$ permanent cofactor matrix
+\[
+  C(A)_{ij} := \per_{n-2}\!\bigl(A^{(i,j)}\bigr) \qquad (1 \le i,j \le n-1).
+\]
+Assume $\per_{n-1}(A) \neq 0$ and $\det C(A) \neq 0$, and set $\tilde{A} := A \oplus (1) \in M_n(K)$. Then:
+\begin{enumerate}
+  \item \textbf{Inheritance of non-degeneracy:} $\per_n(\tilde{A}) = \per_{n-1}(A) \neq 0$, and
+  \[
+    C(\tilde{A}) = C(A) \oplus \bigl(\per_{n-1}(A)\bigr),
+    \qquad
+    \det C(\tilde{A}) = \det C(A) \cdot \per_{n-1}(A) \neq 0.
+  \]
+  \item \textbf{Lossless dimension descent:} If $M_n(K)$ contains a $d$-dimensional $K$-linear subspace $W$ satisfying the polynomial identity $\per_n(\tilde{A} + X) = \per_n(\tilde{A})$ on $W$, then $M_{n-1}(K)$ contains a $K$-linear subspace $W_0$ of dimension $\ge d - (n - 1)$ satisfying the polynomial identity $\per_{n-1}(A + Z) = \per_{n-1}(A)$ on $W_0$. In particular, when $d = \binom{n}{2}$, $\dim_K W_0 \ge \binom{n-1}{2}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Partition any $X \in M_n(K)$ into $(n-1)+1$ blocks as $X = \begin{pmatrix} Z & u \\ v^T & s \end{pmatrix}$ with $Z \in M_{n-1}(K)$, $u, v \in K^{n-1}$, and $s \in K$.
+
+For~(1), the last row of $\tilde{A}$ has $1$ at $(n,n)$ and zeros elsewhere, so only permutations with $\sigma(n) = n$ contribute, giving $\per_n(\tilde{A}) = \per_{n-1}(A) \neq 0$. Inspecting the four blocks of $C(\tilde{A})$: for $1 \le i,j \le n-1$, $\tilde{A}^{(i,j)} = A^{(i,j)} \oplus (1)$ gives $C(\tilde{A})_{ij} = C(A)_{ij}$; for $j = n,\, i < n$ (resp.\ $i = n,\, j < n$), $\tilde{A}^{(i,n)}$ has an all-zero last row (resp.\ $\tilde{A}^{(n,j)}$ has an all-zero last column), so the cofactor vanishes; and $\tilde{A}^{(n,n)} = A$ gives $C(\tilde{A})_{n,n} = \per_{n-1}(A)$. Thus $C(\tilde{A}) = C(A) \oplus (\per_{n-1}(A))$ and $\det C(\tilde{A}) = \det C(A) \cdot \per_{n-1}(A) \neq 0$.
+
+For~(2), over any commutative $K$-algebra $R$ and any $X \in M_n(R)$, splitting $S_n$ into $\sigma(n) = n$ and $\sigma(n) \neq n$ yields the exact identity
+\begin{equation}\label{eq:block-per-expand-en}
+  \per_n(\tilde{A} + X) = (1 + s)\,\per_{n-1}(A + Z) + u^T C(A + Z)\, v.
+\end{equation}
+Define the linear projection $\pi_u : W \to K^{n-1}$, $X \mapsto u$, and put $W_1 := \ker(\pi_u)$ and $U_W := \im(\pi_u)$, so $\dim_K W_1 = \dim_K W - \dim_K U_W$. Fix a basis $E_1,\dots,E_r$ of $W_1$ and form $X(t) = \sum_{k=1}^r t_k E_k$ over $R = K[t_1,\dots,t_r]$. Since $u(t) = 0$,~\eqref{eq:block-per-expand-en} gives
+\[
+  \bigl(1 + s(t)\bigr)\,\per_{n-1}\bigl(A + Z(t)\bigr) = \per_{n-1}(A) \in K^\times.
+\]
+Because $K[t_1,\dots,t_r]$ is an integral domain, comparing total degrees forces $\deg(1 + s(t)) = 0$ and $\deg\per_{n-1}(A + Z(t)) = 0$. Since $s(t)$ is homogeneous of degree $1$, $s = 0$ identically on $W_1$; evaluating at $t = 0$ gives the polynomial identity $\per_{n-1}(A + Z(t)) = \per_{n-1}(A)$ on $W_1$. Setting $W_0 := \pi_Z(W_1) \subseteq M_{n-1}(K)$ and restricting to any linear section $\iota : W_0 \hookrightarrow W_1$ of $\pi_Z|_{W_1}$ yields the polynomial identity $\per_{n-1}(A + Z) = \per_{n-1}(A)$ on $W_0$.
+
+Because $u = 0$ and $s = 0$ on $W_1$, we have $\ker(\pi_Z|_{W_1}) \cong K_v := \bigl\{v_0 \in K^{n-1} : \bigl(\begin{smallmatrix} 0 & 0 \\ v_0^T & 0 \end{smallmatrix}\bigr) \in W\bigr\}$, hence
+\[
+  \dim_K W_0 = \dim_K W_1 - \dim_K K_v = \dim_K W - \dim_K U_W - \dim_K K_v.
+\]
+For any $u \in U_W$ and $v_0 \in K_v$, pick $X = \bigl(\begin{smallmatrix} Z & u \\ v^T & s \end{smallmatrix}\bigr) \in W$ and $X_0 = \bigl(\begin{smallmatrix} 0 & 0 \\ v_0^T & 0 \end{smallmatrix}\bigr) \in W$. Specializing the polynomial identity to $t X_0 + y X$ over $K[t, y]$ and applying~\eqref{eq:block-per-expand-en} gives
+\[
+  \per_{n-1}(A) = (1 + y s)\,\per_{n-1}(A + y Z) + (y u)^T C(A + y Z)(t v_0 + y v).
+\]
+Extracting the coefficient of $t y$ on both sides yields $u^T C(A) v_0 = 0$ (without dividing by $2$, hence valid in characteristic $2$ as well). Since $\det C(A) \neq 0$, the bilinear pairing $(u, v_0) \mapsto u^T C(A) v_0$ is non-degenerate, so $\dim_K U_W + \dim_K K_v \le n - 1$, and therefore $\dim_K W_0 \ge \dim_K W - (n - 1)$.
+\end{proof}
+
+\begin{corollary}[All-$n \ge 5$ Real and $e \le 2$ Quadratic-Field Obstructions for $A_0^{(n)}$]\label{cor:real-e2-general-n-en}
+For the unimodular family $A_0^{(n)} = A_0^{(5)} \oplus I_{n-5} \in \SL_n(\ZZ)$ ($n \ge 5$), direct computation gives $\per_5(A_0^{(5)}) = 53 \neq 0$ and $\det C(A_0^{(5)}) = 189 \neq 0$. Applying Theorem~\ref{thm:field-block-descent-en} inductively $n - 5$ times to Proposition~\ref{prop:real-hessian-en}(2) and Theorem~\ref{thm:e2-ramified-en}(2) shows that for every $n \ge 5$, the base point $A_0^{(n)}$ admits no $\binom{n}{2}$-dimensional flat permanent slice over $\mathbb{R}$ nor over any $2$-adic field $K/\QQ_2$ with $e \le 2$ and $f = 1$ (in particular, over every quadratic number field $\QQ(\sqrt{d})$ in which $2$ splits or ramifies, including $\QQ(i)$ and $\QQ(\sqrt{-2})$).
+\end{corollary}
+
+
+\subsection{Identical-Weight Fermat \texorpdfstring{$(2,3)$}{(2,3)}-Diagonalization at \texorpdfstring{$J_n$}{Jn} and Solver-Free Complex \texorpdfstring{$n \ge 11$}{n >= 11} Obstruction}
+
+Bypassing $2$-adic ramification entirely, coupling the second- and third-order permanental differentials at the all-ones matrix $J_n$ on the half-zero-margin subspace $V_{\mathrm{ds}}(J_n) \oplus V_{\mathrm{row}}(J_n)$ yields an unconditional characteristic-$0$ non-existence theorem over $\mathbb{C}$ for every $n \ge 11$. Define the normalized $k$-th permanental form
+\[
+  Q_k(X) := \sum_{\substack{i_1,\dots,i_k\text{ distinct}\\ j_1,\dots,j_k\text{ distinct}}} X_{i_1 j_1}\cdots X_{i_k j_k},
+  \qquad \per_n(J_n + \lambda X) = \sum_{k=0}^{n} \frac{(n-k)!}{k!}\, Q_k(X)\,\lambda^k.
+\]
+
+\begin{lemma}[Identical-Weight Fermat $(2,3)$-Diagonalization on $V_{\mathrm{ds}}(J_n) \oplus V_{\mathrm{row}}(J_n)$]\label{lem:Jn-diag-en}
+Let $n \ge 4$, and let $V_{\mathrm{ds}}(J_n) \oplus V_{\mathrm{row}}(J_n) = \{X = D + u\mathbf{1}^T \in M_n(\mathbb{C}) : \sum_j D_{ij} = \sum_i D_{ij} = 0,\; \sum_i u_i = 0\}$. Setting
+\[
+  \alpha_i := -\frac{n-2}{2}\, u_i, \qquad Y_{ij} := D_{ij} + \alpha_i, \qquad \gamma_n := -\frac{n^3}{(n-2)^2},
+\]
+we have, for every $X \in V_{\mathrm{ds}}(J_n) \oplus V_{\mathrm{row}}(J_n)$,
+\[
+  Q_2(X) = \sum_{i,j=1}^n Y_{ij}^2 + \gamma_n \sum_{i=1}^n \alpha_i^2,
+  \qquad
+  Q_3(X) = 4\left(\sum_{i,j=1}^n Y_{ij}^3 + \gamma_n \sum_{i=1}^n \alpha_i^3\right).
+\]
+\end{lemma}
+
+\begin{proof}
+For $D \in V_{\mathrm{ds}}(J_n)$, M\"obius inversion on the partition lattice $\Pi_k \times \Pi_k$ ($k \in \{2,3\}$) kills every partition with a singleton block by the zero row/column sums, leaving only the single-block partition $(\mathbf{1}_k, \mathbf{1}_k)$, which yields $Q_2(D) = \sum_{i,j} D_{ij}^2$ and $Q_3(D) = 4\sum_{i,j} D_{ij}^3$. For general $X = D + u\mathbf{1}^T$, $Q_2$-orthogonality of $V_{\mathrm{ds}}$ and $V_{\mathrm{row}}$ gives $Q_2(X) = \sum_{i,j} D_{ij}^2 - n(n-1)\sum_i u_i^2$. Expanding $Q_3(D + u\mathbf{1}^T)$ by degree in $D$ produces four terms:
+\begin{itemize}
+  \item degree $3$ in $D$: $Q_3(D) = 4\sum_{i,j} D_{ij}^3$;
+  \item degree $2$ in $D$, degree $1$ in $u$: for fixed distinct $i_1, i_2$ and $j_1, j_2$, summing $u_{i_3}$ over $i_3 \notin \{i_1, i_2\}$ gives $-(u_{i_1} + u_{i_2})$, there are $n - 2$ choices for $j_3 \notin \{j_1, j_2\}$, and $\sum_{i_2 \neq i_1,\, j_2 \neq j_1} D_{i_2 j_2} = D_{i_1 j_1}$, giving $-6(n-2)\sum_{i,j} u_i D_{ij}^2$;
+  \item degree $1$ in $D$, degree $2$ in $u$: vanishes identically since $\sum_{j_1} D_{i_1 j_1} = 0$;
+  \item degree $3$ in $u$: by Newton's identity $\sum_{i_1, i_2, i_3\text{ distinct}} u_{i_1} u_{i_2} u_{i_3} = 2\sum_i u_i^3$, giving $2n(n-1)(n-2)\sum_i u_i^3$.
+\end{itemize}
+Substituting $u_i = -\frac{2}{n-2}\alpha_i$ and $Y_{ij} = D_{ij} + \alpha_i$, observing $\sum_{i,j} Y_{ij}^2 = \sum_{i,j} D_{ij}^2 + n\sum_i \alpha_i^2$ and $\sum_{i,j} Y_{ij}^3 = \sum_{i,j} D_{ij}^3 + 3\sum_{i,j}\alpha_i D_{ij}^2 + n\sum_i \alpha_i^3$ (as $\sum_j D_{ij} = 0$ cancels the $\alpha_i^2 D_{ij}$ term), and applying the identity $n + \frac{4n(n-1)}{(n-2)^2} = \frac{n^3}{(n-2)^2} = -\gamma_n$ simultaneously yields both formulas.
+\end{proof}
+
+\begin{theorem}[Sharp Weighted $N/3$ Bound for Fermat $(2,3)$-Subspaces in Characteristic $0$]\label{thm:hadamard-linear-en}
+Let $K$ be a field of characteristic $0$, and let $\Lambda = (\lambda_1,\dots,\lambda_N) \in (K^\times)^N$ define the non-degenerate bilinear form $\langle x, y \rangle_\Lambda := \sum_{a=1}^N \lambda_a x_a y_a$. Suppose no nonempty subset $B \subseteq \{1,\dots,N\}$ satisfies $\sum_{a \in B} \lambda_a = 0$. If a $d$-dimensional subspace $U \subseteq K^N$ satisfies $U \perp_\Lambda U$ and $(U \odot U) \perp_\Lambda U$ (equivalently, $\sum_a \lambda_a x_a^2 = \sum_a \lambda_a x_a^3 = 0$ identically on $U$), then
+\[
+  d \;\le\; \left\lfloor \frac{N}{3} \right\rfloor.
+\]
+\end{theorem}
+
+\begin{proof}
+Shrinking $N$ to the support of $U$ preserves the no-zero-sum-subset hypothesis and ensures $\operatorname{supp}(U \odot U) = \operatorname{supp}(U) = \{1,\dots,N\}$. Let $S := \operatorname{St}(U \odot U) := \{a \in K^N : a \odot (U \odot U) \subseteq U \odot U\}$ be the stabilizer algebra of dimension $s := \dim_K S$. As a finite-dimensional unital $K$-subalgebra of $K^N$, $S$ has a basis of indicator idempotents $e_{B_1},\dots,e_{B_s}$ corresponding to a partition $\{1,\dots,N\} = B_1 \sqcup \dots \sqcup B_s$ into nonempty blocks.
+
+Since $e_{B_m} \in \operatorname{St}(U \odot U)$, each $(U \odot U)_m := e_{B_m} \odot (U \odot U)$ is contained in $U \odot U$, and $U \odot U = \bigoplus_{m=1}^s (U \odot U)_m$; putting $c_m := \dim_K(U \odot U)_m$ gives $\sum_{m=1}^s c_m = \dim_K(U \odot U)$. Putting $U_m := e_{B_m} \odot U \subseteq K^{B_m}$ and $d_m := \dim_K U_m$, the injection $U \hookrightarrow \bigoplus_{m=1}^s U_m$ gives $d \le \sum_{m=1}^s d_m$.
+
+On each block $B_m$, every $w \in (U \odot U)_m \subseteq U \odot U$ is $\Lambda$-orthogonal both to $U_m$ (since $(U \odot U) \perp_\Lambda U$) and to $e_{B_m}$ (since $\langle x \odot y, \mathbf{1}_N \rangle_\Lambda = \langle x, y \rangle_\Lambda = 0$ for all $x, y \in U$). We claim $e_{B_m} \notin U_m$: otherwise $e_{B_m} \odot x = e_{B_m}$ for some $x \in U$, whence $e_{B_m} = e_{B_m} \odot (x \odot x) \in (U \odot U)_m \subseteq U \odot U$, giving $0 = \langle e_{B_m}, \mathbf{1}_N \rangle_\Lambda = \sum_{a \in B_m} \lambda_a$, contradicting the no-zero-sum-subset hypothesis. Therefore $\dim_K(U_m + K e_{B_m}) = d_m + 1$, and non-degeneracy of $\langle \cdot, \cdot \rangle_\Lambda$ on $K^{B_m}$ yields
+\[
+  c_m + d_m + 1 \;\le\; |B_m| \qquad (\forall\, m = 1,\dots,s).
+\]
+Summing over $m = 1,\dots,s$ gives $\dim_K(U \odot U) + d + s \le \sum_{m=1}^s |B_m| \le N$. By the Schur-product Kneser theorem of Mirandola and Z\'emor~\cite[Theorem 3.3]{MirandolaZemor2015} (proved via the linear $e$-transform method of Hou--Leung--Xiang~\cite{HouLeungXiang2002}), $\dim_K(U \odot U) \ge 2d - s$, i.e., $\dim_K(U \odot U) + s \ge 2d$. Adding the two inequalities cancels $s$ and yields $3d \le N$, hence $d \le \lfloor N/3 \rfloor$.
+\end{proof}
+
+\needspace{6\baselineskip}
+\begin{theorem}[Non-Existence of $\binom{n}{2}$-Dimensional Permanent Slices Through a Generic Base Point over $\mathbb{C}$ for All $n \ge 11$]\label{thm:complex-n11-en}
+\leavevmode
+\begin{enumerate}
+  \item For every $n \ge 7$ and every complex linear subspace $W \subset M_n(\mathbb{C})$ satisfying $\per_n(J_n + X) = n!$ identically,
+  \[
+    \dim_{\mathbb{C}} W \;\le\; \left\lfloor \frac{n^2 + n}{3} \right\rfloor + (n - 1).
+  \]
+  \item In particular, for every $n \ge 11$, $\bigl\lfloor \frac{n^2 + n}{3} \bigr\rfloor + (n - 1) < \binom{n}{2}$ (at $n = 11$, $54 < 55$; at $n = 10$, exact tie $45 = 45$), so no $\binom{n}{2}$-dimensional flat permanent slice passes through $J_n$ over $\mathbb{C}$.
+  \item For every $n \ge 11$, there exists a nonempty Zariski-open dense subset $\Omega_n \subset \GL_n(\mathbb{C})$ such that for every $A \in \Omega_n$, no $\binom{n}{2}$-dimensional linear subspace $W \subset M_n(\mathbb{C})$ satisfies $\per_n(A + X) = \per_n(A)$ identically.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(1), $W \subseteq H_1(J_n)$ and $W' := W \cap \bigl(V_{\mathrm{ds}}(J_n) \oplus V_{\mathrm{row}}(J_n)\bigr)$ satisfies $\dim_{\mathbb{C}} W \le \dim_{\mathbb{C}} W' + (n - 1)$. Under the injection $\Phi : X \mapsto (Y_{ij}, \alpha_i) \in \mathbb{C}^{n^2+n}$ with weights $\Lambda = (+1^{\times n^2},\, \gamma_n^{\times n})$ ($\gamma_n = -\frac{n^3}{(n-2)^2}$), polarizing Lemma~\ref{lem:Jn-diag-en} gives $U := \Phi(W')$ satisfying $U \perp_\Lambda U$ and $(U \odot U) \perp_\Lambda U$. To verify the no-zero-sum-subset condition, suppose $k \le n^2$ entries of weight $+1$ and $r \in \{1,\dots,n\}$ entries of weight $\gamma_n$ sum to $0$, so $k = r\cdot \frac{n^3}{(n-2)^2}$. Writing $\frac{n^3}{(n-2)^2} = \frac{a}{b}$ in lowest terms, $\gcd(n, n-2) \mid 2$ implies $\gcd(n^3, (n-2)^2) \mid 8$, whence $a \ge n^3/8 > n^2 \ge k$ for all $n \ge 9$, while $n = 7, 8$ give $a = 343 > 49$ and $a = 128 > 64$, a contradiction. Theorem~\ref{thm:hadamard-linear-en} therefore yields $\dim_{\mathbb{C}} W' \le \lfloor \frac{n^2+n}{3} \rfloor$.
+
+Part~(2) follows from $\frac{n(n-1)}{2} - \frac{n^2+n}{3} - (n - 1) = \frac{n^2 - 11n + 6}{6} \ge 1 > 0$ for all $n \ge 11$.
+
+For~(3), the incidence variety $\mathcal{I}_n := \{(A, W) \in M_n(\mathbb{C}) \times \operatorname{Gr}(\binom{n}{2}, M_n(\mathbb{C})) : \per_n(A + X) \equiv \per_n(A) \text{ on } W\}$ projects properly onto $M_n(\mathbb{C})$, so $\pi_1(\mathcal{I}_n)$ is Zariski closed in $M_n(\mathbb{C})$; since $J_n \notin \pi_1(\mathcal{I}_n)$ by~(2), $\pi_1(\mathcal{I}_n)$ is a proper closed subset. By the irreducibility of $M_n(\mathbb{C})$, the intersection $\Omega_n := \GL_n(\mathbb{C}) \setminus \pi_1(\mathcal{I}_n)$ of the two nonempty open subsets $M_n(\mathbb{C}) \setminus \pi_1(\mathcal{I}_n)$ and $\GL_n(\mathbb{C})$ is nonempty and Zariski open dense.
+\end{proof}
+
+\subsection{Unified Sharp \texorpdfstring{$N/k$}{N/k} Bound for Weighted Fermat Complete Intersections of Arbitrary Degree \texorpdfstring{$k \ge 2$}{k >= 2}}
+
+The $N/3$ bound above uses only quadratic and cubic differentials. Incorporating all weighted Fermat equations up to arbitrary even degree $2m$ ($m \ge 2$) and adjoining the all-ones unit $\mathbf{1}$ to lock the Schur stabilizer dimension at $\le 2$ yields the asymptotically sharp bound $\frac{N}{2m}$.
+
+\begin{theorem}[Weighted Fermat Bound for Arbitrary Even Degree $2m$]\label{thm:hadamard-quartic-en}
+Let $K$ be a field of characteristic $0$, let $\Lambda = \operatorname{diag}(w_1,\dots,w_N)$ have no nonempty zero-weight subset ($\sum_{a \in B} w_a \neq 0$ for all $\emptyset \neq B \subseteq \{1,\dots,N\}$), and let $m \ge 2$. If a $d$-dimensional subspace $U \subset K^N$ satisfies
+\[
+  \sum_{a=1}^N w_a u_a^2 \;=\; \sum_{a=1}^N w_a u_a^3 \;=\; \cdots \;=\; \sum_{a=1}^N w_a u_a^{2m} \;=\; 0 \qquad (\forall u \in U),
+\]
+then
+\[
+  d \;\le\; \left\lfloor \frac{\lfloor N/2 \rfloor + m - 1}{m} \right\rfloor \;\le\; \left\lfloor \frac{N + 2m - 2}{2m} \right\rfloor.
+\]
+For every $m \ge 2$, the asymptotic constant $\frac{1}{2m}$ is sharp (achieved by $d$ disjoint $2m$-element blocks carrying the complex roots of the truncated exponential $\sum_{j=0}^{2m} \frac{z^j}{j!} = 0$).
+\end{theorem}
+
+\begin{proof}
+For all $1 \le i, j \le m$, we have $2 \le i + j \le 2m$, so polarizing $Q_{i+j} = 0$ in characteristic $0$ yields $\langle U^{\odot i}, U^{\odot j} \rangle_\Lambda = 0$. Hence $W_m := U + U^{\odot 2} + \dots + U^{\odot m}$ is a $\Lambda$-isotropic subspace of $(K^N, \langle \cdot, \cdot \rangle_\Lambda)$, giving $\dim_K(W_m) \le \lfloor N/2 \rfloor$. Since $\langle \mathbf{1}, \mathbf{1} \rangle_\Lambda = \sum_{a=1}^N w_a \neq 0$, we have $\mathbf{1} \notin W_m$.
+
+Set $\widetilde{U} := U \oplus K \cdot \mathbf{1}$ ($\dim_K \widetilde{U} = d + 1$). Then $\widetilde{U}^{\odot m} = K \cdot \mathbf{1} \oplus W_m$, so $\dim_K(\widetilde{U}^{\odot m}) = 1 + \dim_K(W_m)$. For each $2 \le r < m$, any $v \in \operatorname{Stab}(\widetilde{U}^{\odot r})$ satisfies $v \odot \widetilde{U}^{\odot (r+1)} = (v \odot \widetilde{U}^{\odot r}) \odot \widetilde{U} \subseteq \widetilde{U}^{\odot (r+1)}$, yielding the ascending chain
+\[
+  \operatorname{Stab}(\widetilde{U}^{\odot 2}) \subseteq \operatorname{Stab}(\widetilde{U}^{\odot 3}) \subseteq \cdots \subseteq \operatorname{Stab}(\widetilde{U}^{\odot m}).
+\]
+Let $S_m := \operatorname{Stab}(\widetilde{U}^{\odot m})$ and $s_m := \dim_K S_m$. Applying the Mirandola--Z\'emor Schur-product Kneser theorem~\cite[Theorem 3.3 and eq.~(12)]{MirandolaZemor2015} iteratively to $\widetilde{U} \odot \widetilde{U}^{\odot(r-1)}$ for $r = 2, \dots, m$ and using $s_r \le s_m$ gives
+\[
+  1 + \dim_K(W_m) \;=\; \dim_K(\widetilde{U}^{\odot m}) \;\ge\; m(d + 1) - (m - 1) s_m.
+\]
+Since $S_m$ is a unital subalgebra spanned by disjoint block indicators $\mathbf{1}_{B_1}, \dots, \mathbf{1}_{B_{s_m}}$ and $\mathbf{1} \in \widetilde{U}^{\odot m}$, we have $S_m = S_m \odot \mathbf{1} \subseteq \widetilde{U}^{\odot m}$. By the no-zero-weight-subset hypothesis, $\langle \cdot, \cdot \rangle_\Lambda$ is non-degenerate on $S_m$. Meanwhile, since $W_m$ has codimension $1$ in $\widetilde{U}^{\odot m}$, the intersection $T := S_m \cap W_m$ satisfies $\dim_K(T) \ge s_m - 1$; yet $T$ is a $\Lambda$-isotropic subspace of the non-degenerate $s_m$-dimensional space $S_m$, so $\dim_K(T) \le \lfloor s_m/2 \rfloor$. Thus $s_m - 1 \le \lfloor s_m/2 \rfloor$, forcing $s_m \le 2$. Substituting gives
+\[
+  1 + \left\lfloor \frac{N}{2} \right\rfloor \;\ge\; 1 + \dim_K(W_m) \;\ge\; m(d + 1) - 2(m - 1) \;=\; m d - m + 2,
+\]
+whence $d \le \left\lfloor \frac{\lfloor N/2 \rfloor + m - 1}{m} \right\rfloor$.
+\end{proof}
+
+Combining full-support reduction, per-block stabilizer cancellation on the odd product $Y := W_m \odot U'$, and full inclusion--exclusion polarization in characteristic $0$ extends the even-degree bound seamlessly to every odd degree $k = 2m + 1$, establishing a unified sharp $N/k$ bound for \textbf{all} $k \ge 2$.
+
+\begin{theorem}[Unified Weighted Fermat $N/k$ Bound for Arbitrary Degree $k \ge 2$]\label{thm:hadamard-all-k-en}
+Let $K$ be a field of characteristic $0$, let $\Lambda = \operatorname{diag}(w_1,\dots,w_N)$ have no nonempty zero-weight subset, and let $k \ge 2$. If a $d$-dimensional subspace $U \subset K^N$ satisfies
+\[
+  \sum_{a=1}^N w_a u_a^j \;=\; 0 \qquad (\forall\, u \in U,\; 2 \le j \le k),
+\]
+then:
+\begin{enumerate}
+  \item for odd $k = 2m + 1$ ($m \ge 1$), $(2m + 1)\, d \le N + 2(m - 1)$ (specializing at $m = 1$ to the exact bound $3d \le N$ of Theorem~\ref{thm:hadamard-linear-en});
+  \item uniformly for every $k \ge 2$ (even or odd), $k \cdot d \le N + k - 2$, i.e., $d \le \bigl\lfloor \frac{N - 2}{k} \bigr\rfloor + 1$.
+\end{enumerate}
+(In a related vein, Li--Liu~\cite{LiLiu2026} apply the Mirandola--Z\'emor theorem to single-degree minimal power-sum circuits to obtain $1/m$-type bounds; Theorem~\ref{thm:hadamard-all-k-en} requires no minimality and treats simultaneous degrees $2 \le j \le k$ under the no-zero-weight-subset hypothesis.) This theorem and the characteristic-$0$ polarization lemma are machine-checked with zero \texttt{sorry} in \texttt{PermSlices/\allowbreak WeightedFermatBounds.lean} (\texttt{weighted\_fermat\_\allowbreak N\_div\_odd}, \texttt{polarize\_\allowbreak fermat\_k}, and \texttt{weighted\_fermat\_\allowbreak N\_div\_k\_of\_\allowbreak power\_sum}).
+\end{theorem}
+
+\begin{proof}
+By the inclusion--exclusion identity $\sum_{S \subseteq [r]} (-1)^{r - |S|} (\sum_{t \in S} x_t)^r = r! \prod_{t=1}^r x_t$ in characteristic $0$, the power-sum vanishing polarizes to full-range orthogonality $\langle U^{\odot i}, U^{\odot j} \rangle_\Lambda = 0$ for all $i, j \ge 1$ with $i + j \le k$. Even degrees $k = 2m$ follow from isotropy ($m = 1$) and Theorem~\ref{thm:hadamard-quartic-en}. For odd $k = 2m + 1$ ($m \ge 1$), shrink the coordinate set to the full support $\iota'$ of $U$ ($|\iota'| \le N$), set $W_m := \sum_{j=1}^m (U')^{\odot j}$ and $Y := W_m \odot U' = \sum_{j=2}^{m+1} (U')^{\odot j}$, and let $S := \operatorname{Stab}(Y)$ with block quotient $Q$ ($\dim_K S = |Q|$). Applying the Schur--Kneser theorem to $W_m \odot U' = Y$ gives $\dim W_m + d \le \dim Y + |Q|$. On each block $c \in Q$ with indicator $e_c \in S$, induction shows $e_c \odot (u \odot u) \in \sum_{j=2}^{2m} (U')^{\odot j} \perp_\Lambda \mathbf{1}$ for every $u \in W_m$; hence $\mathbf{1}_{B_c} \notin W_m|_{B_c}$ (otherwise $e_c = e_c \odot (u \odot u)$ gives $\sum_{a \in B_c} w_a = 0$, a contradiction). Thus $Y|_{B_c} \perp_\Lambda (W_m|_{B_c} \oplus K \mathbf{1}_{B_c})$ on every block, and summing over $c \in Q$ yields $\dim Y + \dim W_m + |Q| \le N$. Combining with the Kneser bound cancels $|Q|$ and gives $2 \dim W_m + d \le N$. Substituting the isotropic lower bound $\dim W_m \ge m d - (m - 1)$ from the proof of Theorem~\ref{thm:hadamard-quartic-en} yields $(2m + 1) d \le N + 2(m - 1)$.
+\end{proof}
+
+
+\section{Structural Obstructions Toward Linear Collapse: Two-Row Exactness, Tropical Cycle-Killing, and Cofactor Back-Projection}\label{sec:structural-obstructions-en}
+
+Section~\ref{sec:complex-n11-en} breaks the $\binom{n}{2}$ barrier over $\mathbb{C}$ for all $n \ge 3$. By parameter counting, the expected fiber dimension of $d$-dimensional flat slices through a generic $A_0 \in M_n(\mathbb{C})$ in $\mathrm{Gr}(d, n^2)$ is $d(n^2 - d) - \bigl(\binom{n+d}{d} - 1\bigr)$, which is already negative for $n \ge 4$ and $d \ge 4$. Consequently, any slice surviving at dimension $n - 1$ over a generic base point must arise from structural degeneracy or support compression. In this section we establish unconditional structural obstruction theorems and exact real-field dimension theorems valid for all $n$, splitting the Linear Collapse Conjecture cleanly into compressed, non-compressed, and real-field fronts.
+
+\subsection{Exact Dimension Theorem for Two-Row Flat Slices}
+
+Let $c_1, \dots, c_n \in \mathbb{C}^n$ denote the rows of the permanent cofactor matrix $C(A_0)$. For any pair of rows $1 \le i < j \le n$, define the $n \times n$ matrix $M_{ij}$ by setting $(M_{ij})_{pq}$ equal to the $(n-2)\times(n-2)$ permanent minor of $A_0$ obtained by deleting rows $i, j$ and columns $p, q$ whenever $p \neq q$, and $(M_{ij})_{pp} = 0$.
+
+\begin{theorem}[Exact dimension of two-row flat slices]\label{thm:two-row-exact-en}
+Let $n \ge 3$ and $A_0 \in M_n(\mathbb{C})$ satisfy $\per_n(A_0) \neq 0$. Let $d_{\max}^{(i,j)}(A_0)$ be the maximum dimension of a flat affine slice $A_0 + W \subset \{\per_n = \per_n(A_0)\}$ supported exclusively in rows $i$ and $j$ (all other $n - 2$ rows identically zero). Then unconditionally
+\[
+  d_{\max}^{(i,j)}(A_0) \;=\; n - 1 + \operatorname{corank}(M_{ij}).
+\]
+In particular, whenever $\det(M_{ij}) \neq 0$ (which holds for Zariski-generic $A_0$), every two-row slice has dimension at most $n - 1$, while a continuous family of $(n-1)$-dimensional two-row slices is given by $\bigl(U \times (M_{ij}^T U)^\perp\bigr) \cap \{Q_1 = 0\}$ for $U \in \mathrm{Gr}(r, n)$ ($1 \le r \le n - 1$). The two-row maximum jumps to $\ge n$ if and only if $A_0$ lies on the codimension-$1$ degeneracy hypersurface $\det(M_{ij}(A_0)) = 0$.
+\end{theorem}
+
+\begin{proof}
+Write rows $i$ and $j$ of $X \in W$ as $u, v \in \mathbb{C}^n$. Then $Q_3(A_0, X) = \dots = Q_n(A_0, X) \equiv 0$ automatically, and the flat-slice condition reduces to
+\[
+  Q_1(u, v) = c_i^T u + c_j^T v = 0, \qquad Q_2(u, v) = u^T M_{ij} v = 0.
+\]
+Let $a_i, a_j \in \mathbb{C}^n$ be rows $i$ and $j$ of $A_0$. Expanding $\per_n(A_0)$ along rows $i$ and $j$ immediately yields
+\[
+  c_i = M_{ij} a_j, \qquad c_j = M_{ij}^T a_i, \qquad a_i^T M_{ij} a_j = \per_n(A_0).
+\]
+Hence, whenever $M_{ij}$ is invertible, we obtain the exact dual-pairing identity
+\[
+  c_i^T M_{ij}^{-T} c_j \;=\; (M_{ij} a_j)^T M_{ij}^{-T} (M_{ij}^T a_i) \;=\; a_j^T M_{ij}^T a_i \;=\; \per_n(A_0) \;\neq\; 0.
+\]
+Set $r := \operatorname{corank}(M_{ij})$. The symmetric block matrix $\widetilde{M} = \bigl(\begin{smallmatrix} 0 & M_{ij} \\ M_{ij}^T & 0 \end{smallmatrix}\bigr)$ has rank $2(n - r)$, so the maximal isotropic subspaces of $Q_2(u, v) = \frac{1}{2}(u^T, v^T)\widetilde{M}\binom{u}{v}$ in $\mathbb{C}^{2n}$ have dimension $n + r$. Taking $W_0 = \mathbb{C}^n \times \ker(M_{ij})$ (dimension $n + r$, on which $Q_2 \equiv 0$) and intersecting with the single hyperplane $\{Q_1 = 0\}$ gives $d_{\max}^{(i,j)}(A_0) \ge n - 1 + r$.
+
+Conversely, because $c_i \in \operatorname{im}(M_{ij}) = \ker(M_{ij}^T)^\perp$ and $c_j \in \operatorname{im}(M_{ij}^T) = \ker(M_{ij})^\perp$, both $Q_1$ and $Q_2$ descend to the quotient $\bigl(\mathbb{C}^n / \ker(M_{ij}^T)\bigr) \times \bigl(\mathbb{C}^n / \ker(M_{ij})\bigr)$, where the induced matrix $\overline{M}_{ij}$ is invertible and satisfies $\bar{c}_i^T \overline{M}_{ij}^{-T} \bar{c}_j = \per_n(A_0) \neq 0$. If an $(n+r)$-dimensional $Q_2$-isotropic subspace lay inside $\{Q_1 = 0\}$, its quotient image would be a maximal isotropic subspace of the induced non-degenerate form contained in $\{\overline{Q}_1 = 0\}$, forcing $(\bar{c}_i, \bar{c}_j)$ to be isotropic for the dual form $\bigl(\begin{smallmatrix} 0 & \overline{M}_{ij}^{-T} \\ \overline{M}_{ij}^{-1} & 0 \end{smallmatrix}\bigr)$, i.e., $\bar{c}_i^T \overline{M}_{ij}^{-T} \bar{c}_j = 0$, contradicting $\per_n(A_0) \neq 0$. Thus $d_{\max}^{(i,j)}(A_0) = n - 1 + r$.
+\end{proof}
+
+\subsection{Tropical Valuation Scaling and the \texorpdfstring{$2/3$}{2/3}-Cycle-Killing Theorem}
+
+Over the non-Archimedean Laurent series field $K = \mathbb{C}((t))$, choosing a tropical base point with zero diagonal weights and clustered off-diagonal weights forces the initial support digraph of any flat slice to be free of short directed cycles.
+
+\begin{theorem}[Tropical $2/3$-cycle-killing theorem]\label{thm:tropical-cycles-en}
+Let $n \ge 3$ and $M > \binom{n}{2}$ be a sufficiently large integer. Choose a weight matrix $w \in \ZZ_{\ge 0}^{n \times n}$ with $w_{ii} = 0$ and off-diagonal entries $w_{ij} = M + \varepsilon_{ij}$ ($0 < \varepsilon_{ij} \ll M$) such that all $\binom{n}{2}$ weights of $2$-cycles $w_{ij} + w_{ji}$ are pairwise distinct in $(2M, 2M + \frac{M}{4})$ and all $2\binom{n}{3}$ weights of $3$-cycles $w_{ij} + w_{jk} + w_{ki}$ are pairwise distinct in $(3M, 3M + \frac{M}{4})$. Set $(A_0(t))_{ij} = t^{w_{ij}} \in M_n(K)$. If $W(t) \subset M_n(K)$ is a $d$-dimensional flat slice through $A_0(t)$, rescale coordinates by $X_{ij}(t) = t^{w_{ij}} Y_{ij}(t)$ and let $W_0 = \operatorname{in}_0(Y(t)) \subset M_n(\mathbb{C})$ ($\dim_{\mathbb{C}} W_0 = d$) be the $t = 0$ specialization of a $\mathbb{C}[[t]]$-saturated basis of $Y(t)$. Then identically on $W_0$:
+\begin{enumerate}
+  \item $Y_{0, ii} \equiv 0$ for all $1 \le i \le n$;
+  \item $Y_{0, ij} Y_{0, ji} \equiv 0$ for all $i \neq j$, so the support digraph $G(W_0) = \{(i, j) : Y_{0, ij} \not\equiv 0\}$ contains no $2$-cycles;
+  \item $Y_{0, ij} Y_{0, jk} Y_{0, ki} \equiv 0$ for all distinct $i, j, k$, so $G(W_0)$ contains no $3$-cycles.
+\end{enumerate}
+In particular, $\dim_K W(t) = \dim_{\mathbb{C}} W_0 \le \binom{n}{2}$.
+\end{theorem}
+
+\begin{proof}
+Expanding $Y(t) = Y_0 + t Y_1 + t^2 Y_2 + \dots$ in $\per_n(A_0(t) + X(t)) = \per_n(A_0(t))$, each permutation $\sigma \in S_n$ contributes $t^{w(\sigma)} \prod_{i=1}^n (1 + Y_{i, \sigma(i)}(t))$ with $w(\sigma) = \sum_i w_{i, \sigma(i)}$.
+\begin{itemize}
+  \item \textbf{Order $t^0$}: the unique minimum-weight permutation is $\sigma = \mathrm{id}$ ($w(\mathrm{id}) = 0$), yielding $\prod_{i=1}^n (1 + Y_{0, ii}) \equiv 1$, hence $Y_{0, ii} \equiv 0$ for all $i$. Since no non-identity permutation appears before order $t^{2M+1}$, comparing linear terms in $Y_0$ inductively forces $Y_{m, ii} \equiv 0$ for all $1 \le m \le 2M$.
+  \item \textbf{Order $t^{\Delta_{ij}}$ ($\Delta_{ij} = w_{ij} + w_{ji} \in (2M, 2M + M/4)$)}: any product of two diagonal perturbations $Y_{m, aa} Y_{m', bb}$ from $\sigma = \mathrm{id}$ has $t$-order at least $2(2M+1) = 4M + 2 > \Delta_{ij}$, so $\sigma = \mathrm{id}$ contributes only the linear term $\sum_k Y_{\Delta_{ij}, kk}$ at order $t^{\Delta_{ij}}$. The unique non-identity permutation of weight $\Delta_{ij}$ is the transposition $(i, j)$, whose quadratic term in $Y_0$ is $Y_{0, ij} Y_{0, ji}$; it cannot cancel, forcing $Y_{0, ij} Y_{0, ji} \equiv 0$. Since the polynomial ring is an integral domain, $Y_{0, ij} \equiv 0$ or $Y_{0, ji} \equiv 0$.
+  \item \textbf{Order $t^{\Delta_{ijk}}$ ($\Delta_{ijk} = w_{ij} + w_{jk} + w_{ki} \in (3M, 3M + M/4)$)}: cubic terms from $\sigma = \mathrm{id}$ have order $\ge 6M$, and cubic terms from any $2$-cycle multiplied by a diagonal perturbation have order $\ge 2M + (2M+1) = 4M + 1 > \Delta_{ijk}$. Thus the cubic term $Y_{0, ij} Y_{0, jk} Y_{0, ki}$ from the $3$-cycle $(i, j, k)$ is unopposed, forcing $Y_{0, ij} Y_{0, jk} Y_{0, ki} \equiv 0$.
+\end{itemize}
+By (1) and (2), $W_0$ is supported on at most $\binom{n}{2}$ coordinates, so $\dim_{\mathbb{C}} W_0 \le \binom{n}{2}$.
+\end{proof}
+
+\begin{remark}[Ceiling of unique-matching tropicalization]
+Theorem~\ref{thm:tropical-cycles-en} also identifies the exact barrier of unique-minimum-matching tropicalization: whenever $\sigma = \mathrm{id}$ is the unique optimal matching, every non-identity cycle passes through at least one strictly lower-triangular edge, so $\un$ trivially satisfies all initial cycle constraints and obstructions are deferred to higher-order nonlinear perturbations. Breaking $\binom{n}{2}$ at initial order requires a multi-matching tropical skeleton (such as a $3$-regular circulant graph).
+\end{remark}
+
+\subsection{Incidence Back-Projection, Cofactor Killers, and Rank-\texorpdfstring{$1$}{1} Factorization of Compressions}
+
+Consider the incidence variety $\mathcal{I}_d = \{(A_0, W) \in M_n(\mathbb{C}) \times \mathrm{Gr}(d, n^2) : A_0 + W \subset \{\per_n = \per_n(A_0)\}\}$ with its second projection $\pi_2 : \mathcal{I}_d \to \mathrm{Gr}(d, n^2)$. Fixing $W \in F_d(\{\per_n = 0\})$ and viewing $A_0$ as the unknown, the penultimate polarization equation
+\[
+  Q_{n-1}(A_0, X) \;=\; \langle A_0, \, C(X) \rangle \;\equiv\; 0 \qquad (\forall X \in W)
+\]
+is strictly linear in $A_0$. Defining the \textbf{permanent cofactor span}
+\[
+  V(W) \;:=\; \operatorname{span}_{\mathbb{C}}\bigl\{C(X) : X \in W\bigr\} \;\subseteq\; M_n(\mathbb{C}),
+\]
+we have $\pi_2^{-1}(W) \subseteq V(W)^\perp$. Conversely, for all $X, Y \in W \subseteq \{\per_n = 0\}$, taking the $t^1$-coefficient of $\per_n(X + tY) \equiv 0$ gives $\langle C(X), Y \rangle = 0$, so unconditionally
+\[
+  V(W) \;\subseteq\; W^\perp, \qquad \dim_{\mathbb{C}} V(W) \;\le\; n^2 - d.
+\]
+
+\begin{theorem}[Zero-level forcing theorem]\label{thm:cofactor-full-rank-en}
+Let $n \ge 3$ and let $W \in F_d(\{\per_n = 0\})$ attain the maximal cofactor span $\dim_{\mathbb{C}} V(W) = n^2 - d$. Then every $A_0 \in M_n(\mathbb{C})$ satisfying $A_0 + W \subset \{\per_n = \per_n(A_0)\}$ must satisfy $A_0 \in W$, and hence $\per_n(A_0) = 0$. In particular, no such $W$ can occur as a flat slice on any nonzero level hypersurface $\{\per_n = c \neq 0\}$.
+\end{theorem}
+
+\begin{proof}
+Since $V(W) \subseteq W^\perp$ and $\dim_{\mathbb{C}} V(W) = n^2 - d = \dim_{\mathbb{C}} W^\perp$, we have $V(W) = W^\perp$. Then $Q_{n-1}(A_0, W) = 0$ implies $A_0 \in V(W)^\perp = (W^\perp)^\perp = W \subseteq \{\per_n = 0\}$, whence $\per_n(A_0) = 0$.
+\end{proof}
+
+When $W$ lies in a Frobenius compression space, $\dim V(W)$ is much smaller than $n^2 - d$, yet the cofactor matrix itself factors into an exact rank-$1$ outer product:
+
+\begin{theorem}[Rank-$1$ cofactor factorization and full-block killer for $(r,s)$-compressions]\label{thm:compression-rank1-en}
+Let $n \ge 3$ and $r, s \ge 1$ with $r + s = n + 1$, and suppose $W \subseteq M_n(\mathbb{C})$ lies in an $(r, s)$-compression (all matrices in $W$ vanish on an $r \times s$ subblock $B$). Permuting rows and columns so that $B$ sits in the bottom-right corner, write each $X \in W$ as
+\[
+  X \;=\; \begin{pmatrix} P_{(s-1)\times(r-1)} & U_{(s-1)\times s} \\ L_{r\times(r-1)} & 0_{r\times s} \end{pmatrix}.
+\]
+Then for every $X \in W$:
+\begin{enumerate}
+  \item $C(X)$ vanishes identically outside $B$, and on $B$ it factors as an exact rank-$1$ outer product independent of the top-left block $P$:
+  \[
+    C(X)\big|_B \;=\; \mathbf{p}(L)\,\mathbf{q}(U)^T,
+  \]
+  where $\mathbf{p}(L) = \bigl(\per_{r-1}(L_{\hat{1}}), \dots, \per_{r-1}(L_{\hat{r}})\bigr)^T \in \mathbb{C}^r$ and $\mathbf{q}(U) = \bigl(\per_{s-1}(U_{\hat{1}}), \dots, \per_{s-1}(U_{\hat{s}})\bigr)^T \in \mathbb{C}^s$;
+  \item consequently $Q_{n-1}(A_0, X) = \mathbf{p}(L)^T A_B \, \mathbf{q}(U) \equiv 0$ (where $A_B$ is the $B$-submatrix of $A_0$) and $V(W) \subseteq \mathbb{C}^{r \times s}$;
+  \item \textbf{Full-block killer}: if $\dim_{\mathbb{C}} V(W) = r s$, then $A_0 \in V(W)^\perp$ forces $A_B = 0$, whence $\per_n(A_0) = 0$ by the Frobenius--K\"onig theorem.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For any entry $(i, j) \notin B$, deleting row $i$ and column $j$ from $X$ leaves an $(n-1)\times(n-1)$ matrix still containing a zero subblock of size at least $(r-1)\times s$ or $r \times (s-1)$; in either case the sum of its dimensions is $r + s - 1 = n > n - 1$, so $C(X)_{ij} = 0$ by Frobenius--K\"onig.
+
+For $(i, j) \in B$, deleting row $i$ (from $L$) and column $j$ (from $U$) leaves $\bigl(\begin{smallmatrix} P & U_{\hat{j}} \\ L_{\hat{i}} & 0_{(r-1)\times(s-1)} \end{smallmatrix}\bigr)$, where $U_{\hat{j}}$ is $(s-1)\times(s-1)$ and $L_{\hat{i}}$ is $(r-1)\times(r-1)$. Every nonzero permutation term must match the last $r-1$ rows into the first $r-1$ columns ($L_{\hat{i}}$) and therefore the first $s-1$ rows into the last $s-1$ columns ($U_{\hat{j}}$), yielding $C(X)_{ij} = \per_{r-1}(L_{\hat{i}})\,\per_{s-1}(U_{\hat{j}})$. This proves (1) and (2). If $\dim_{\mathbb{C}} V(W) = rs$, then $V(W) = \mathbb{C}^{r \times s}$, so $\langle A_0, V(W) \rangle = 0$ forces $A_B = 0$; since $r + s = n + 1$, Frobenius--K\"onig again implies $\per_n(A_0) = 0$.
+\end{proof}
+
+\subsection{Collapse of \texorpdfstring{$(2,3)$}{(2,3)}-Compressions at \texorpdfstring{$n = 4$}{n=4} and Single-Zero Degeneracy}
+
+Applying the rank-$1$ factorization of Theorem~\ref{thm:compression-rank1-en}, we completely close the $(2,3)$-compression family at $n = 4$ down to the sharp threshold $n - 1 = 3$.
+
+\begin{lemma}[Eigenbasis dichotomy]\label{lem:eigenbasis-dichotomy-en}
+Let $M_1, M_2 \in \mathrm{Sym}_3(\mathbb{C})$ be invertible symmetric matrices such that $M_1^{-1} M_2$ has three distinct eigenvalues. Then the $3$-dimensional subspaces $V \subset \mathbb{C}^3 \times \mathbb{C}^3$ on which both bilinear forms $u^T M_1 v = 0$ and $u^T M_2 v = 0$ vanish identically consist of exactly $2^3 = 8$ discrete coordinate subspaces: in a simultaneous diagonalizing basis, for each $k \in \{1, 2, 3\}$ either $\tilde{u}_k \equiv 0$ or $\tilde{v}_k \equiv 0$.
+\end{lemma}
+
+\begin{proof}
+In a simultaneous diagonalizing basis, $u^T M_1 v = \sum_{k=1}^3 \tilde{u}_k \tilde{v}_k$ and $u^T M_2 v = \sum_{k=1}^3 \lambda_k \tilde{u}_k \tilde{v}_k$ with $\lambda_1, \lambda_2, \lambda_3$ pairwise distinct. Combining both equations forces the three quadratic forms $\tilde{u}_k \tilde{v}_k$ on $V$ to lie in the fixed nonzero ratio $(\lambda_2 - \lambda_3) : (\lambda_3 - \lambda_1) : (\lambda_1 - \lambda_2)$. If they were not all identically zero, these three reducible quadrics would share a common pair of linear factors $\alpha \cdot \beta$, placing all six linear functionals $\tilde{u}_1, \dots, \tilde{v}_3$ inside the $2$-dimensional space $\operatorname{span}\{\alpha, \beta\} \subseteq V^*$, contradicting $\dim V = 3$. Hence $\tilde{u}_k \tilde{v}_k \equiv 0$ for each $k$, and since the polynomial ring is an integral domain, $\tilde{u}_k \equiv 0$ or $\tilde{v}_k \equiv 0$.
+\end{proof}
+
+\begin{theorem}[$(2,3)$-compression collapse at $n = 4$]\label{thm:n4-comp23-en}
+For Zariski-generic $A_0 \in M_4(\mathbb{C})$ (as well as over $\overline{\FF}_{101}, \overline{\FF}_{107}, \overline{\FF}_{109}$), every flat affine slice $A_0 + W \subset \{\per_4 = \per_4(A_0)\}$ contained in a $(2,3)$-compression (a common $2 \times 3$ zero block) or its transpose $(3,2)$-compression satisfies $\dim W \le 3$.
+\end{theorem}
+
+\begin{proof}
+Consider the explicit integer base point
+\[
+  A_0^{(4)} \;=\; \begin{pmatrix} 1 & 1 & 2 & 1 \\ 1 & 2 & 1 & 3 \\ 2 & 1 & 3 & 1 \\ 1 & 3 & 1 & 2 \end{pmatrix},
+  \qquad \per_4(A_0^{(4)}) = 175, \quad \det C(A_0^{(4)}) = 30{,}653, \quad \det M_{12}(A_0^{(4)}) = -4{,}324.
+\]
+Structurally, letting $L = (\ell_1, \ell_2)$ denote column $1$ of the last two rows and $U = (u, v) \in \mathbb{C}^3 \times \mathbb{C}^3$ the last three columns of the first two rows, Theorem~\ref{thm:compression-rank1-en} yields $Q_3(A_0, X) = \ell_2(u^T M_{b_1} v) + \ell_1(u^T M_{b_2} v) \equiv 0$. Splitting by $\operatorname{rank}(L|_W) \in \{0, 1, 2\}$:
+\begin{itemize}
+  \item If $\operatorname{rank}(L) = 0$, $W$ is a two-row slice, so Theorem~\ref{thm:two-row-exact-en} and $\det M_{12} \neq 0$ give $\dim W \le 3$;
+  \item If $\operatorname{rank}(L) = 1$ ($\ell_2 = t\ell_1$), canceling $\ell_1$ yields $u^T M_b v \equiv 0$, so $\dim \pi_U(W) \le 3$; if $\dim W = 4$, a nonzero single-column matrix $Z \in \ker(\pi_U)$ imposes a cross-functional $\Phi_Z$ forcing $\pi_U(W)$ into a $4$-dimensional subspace $H_t$ where the pencil $\lambda Q_b|_{H_t} + Q_2|_{H_t}$ has square-free quartic determinant, ruling out any $2$-dimensional common isotropic subspace;
+  \item If $\operatorname{rank}(L) = 2$, unique factorization yields a linear form $h \in W^*$ with $u^T M_{b_1} v = \ell_1 h$ and $u^T M_{b_2} v = -\ell_2 h$; on $W_h = \ker(h|_W)$ ($\dim \ge 3$), Lemma~\ref{lem:eigenbasis-dichotomy-en} (here $M_{b_1}^{-1} M_{b_2}$ has eigenvalues $\{1/3, 2, 3\}$) reduces $\pi_U(W_h)$ to $8$ discrete coordinate subspaces or a single-column kernel.
+\end{itemize}
+To certify every isolated parameter root and boundary cell without omission, we order the $9$ tangent coordinates of $\{Q_1 = 0\}$ inside the $10$-dimensional $(2,3)$-compression space as $[u_1,u_2,u_3, v_1,v_2,v_3, p_2, \ell_1, \ell_2]$ and run the F4 Gr\"obner-basis certification script \texttt{scripts/\allowbreak certify\_n4\_\allowbreak comp23\_f101.py} (\texttt{msolve v0.7.5}) across all $\binom{9}{4} = 126$ Schubert cells of $\mathrm{Gr}(4, 9)$. Over $p = 101$ ($4.83\,\mathrm{s}$), $p = 107$ ($4.79\,\mathrm{s}$), and $p = 109$ ($5.19\,\mathrm{s}$), all $126/126$ cells return the empty certificate \texttt{[-1]:} with zero nonempty cells and zero timeouts. By properness of the Grassmannian and upper semicontinuity, $\dim W \le 3$ holds for Zariski-generic $A_0 \in M_4(\mathbb{C})$; transposition covers $(3,2)$-compressions.
+\end{proof}
+
+By contrast, the following elementary proposition shows that in the $(1,4)$-compression (three-row slices) at $n = 4$, the fourth row of $A_0$ cannot contain any zero entry:
+
+\begin{proposition}[Single-zero degree-drop jump at $n = 4$]\label{prop:n4-single-zero-en}
+If $A_0 \in M_4(\mathbb{C})$ has any zero entry $a_{ij} = 0$, then there exists a $4$-dimensional flat affine slice $A_0 + W \subset \{\per_4 = \per_4(A_0)\}$ supported on the complementary $3 \times 3$ submatrix (obtained by deleting row $i$ and column $j$).
+\end{proposition}
+
+\begin{proof}
+Without loss of generality assume $a_{44} = 0$, and restrict $X$ to have row $4$ and column $4$ identically zero (a $9$-dimensional space $M_3(\mathbb{C})$). Every permutation term in $\per_4(A_0 + X)$ selecting $3$ entries from $X$ must pick a column $j \neq 4$ in row $4$ of $A_0$, forcing one of the first three rows to pick the zero column $4$ of $X$; thus $Q_3(A_0, X) \equiv 0$, and similarly $Q_4(A_0, X) \equiv 0$. On the $8$-dimensional tangent hyperplane $\{Q_1(A_0, X) = 0\} \subset M_3(\mathbb{C})$, only the single quadric $Q_2(A_0, X) = 0$ remains, which admits a maximal isotropic subspace of dimension $\lfloor 8/2 \rfloor = 4$.
+\end{proof}
+
+\subsection{Higher-Order Truncation on \texorpdfstring{$J_n$}{Jn}: Operator Decomposition, \texorpdfstring{$n^2/k$}{n^2/k} Extremal Families, and Decoupling Obstructions}
+
+To push beyond the $\frac{1}{3} n^2$ quadratic bound obtained from $Q_2 = Q_3 = 0$ on $J_n$ in Section~\ref{sec:complex-n11-en}, we derive the exact $S_n \times S_n$-invariant decomposition of the quartic polarization $Q_4(J_n, X)$ on the doubly-stochastic zero-sum space $V_{\mathrm{ds}}(J_n)$.
+
+\begin{proposition}[Exact Gram--Hadamard operator decomposition of $Q_4(J_n, X)$]\label{prop:Q4-Jn-decomp-en}
+Let $n \ge 4$ and define the symmetric linear operator $\mathcal{T} : M_n(\mathbb{C}) \to M_n(\mathbb{C})$ by
+\[
+  \mathcal{T}(Y) \;:=\; 6 Y \;-\; 3 (Y \mathbf{1})\mathbf{1}^T \;-\; 3 \mathbf{1}(\mathbf{1}^T Y).
+\]
+Then:
+\begin{enumerate}
+  \item on the orthogonal decomposition $M_n(\mathbb{C}) = \mathbb{C} J_n \oplus (\text{row-sum}) \oplus (\text{col-sum}) \oplus V_{\mathrm{ds}}(J_n)$, the eigenvalues of $\mathcal{T}$ are $6 - 6n$, $6 - 3n$, $6 - 3n$, and $6$, so $\mathcal{T}$ is invertible for all $n \ge 3$;
+  \item for every $X \in V_{\mathrm{ds}}(J_n)$ satisfying $Q_2(J_n, X) = 0$ (i.e., $\sum_{i,j} x_{ij}^2 = 0$),
+  \[
+    Q_4(J_n, X) \;=\; \frac{(n-4)!}{4}\Bigl(\, \langle X X^T, \, X X^T \rangle_F \;+\; \langle X \odot X, \, \mathcal{T}(X \odot X) \rangle_F \,\Bigr),
+  \]
+  where $\langle A, B \rangle_F = \sum_{i,j} A_{ij} B_{ij}$ is the non-Hermitian bilinear Frobenius pairing.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Direct evaluation gives $\mathcal{T}(J_n) = (6 - 6n)J_n$, $\mathcal{T}(u\mathbf{1}^T) = (6 - 3n)u\mathbf{1}^T$ for $\mathbf{1}^T u = 0$, and $\mathcal{T}(Y) = 6Y$ for $Y \in V_{\mathrm{ds}}(J_n)$. (2) $Q_4(J_n, X)$ equals $(n-4)!$ times the sum of all $4\times 4$ permanent minors of $X$. On $V_{\mathrm{ds}}(J_n)$, all row and column sums vanish, so inclusion--exclusion over partitions of $4$ distinct row/column indices eliminates every partition with an isolated row or column; the remaining double-transposition term $\frac{1}{2}(\sum x_{ij}^2)^2$ vanishes by $Q_2 = 0$, leaving only the $4$-cycle term $\frac{1}{4}\bigl(\operatorname{tr}((X X^T)^2) - \sum_i(\sum_j x_{ij}^2)^2 - \sum_j(\sum_i x_{ij}^2)^2 + \sum_{i,j} x_{ij}^4\bigr)$ and single-entry multiplicity terms. Collecting coefficients yields $\frac{1}{4}\bigl(\operatorname{tr}((XX^T)^2) - 3\sum_i(\sum_j x_{ij}^2)^2 - 3\sum_j(\sum_i x_{ij}^2)^2 + 6\sum_{i,j} x_{ij}^4\bigr)$, which rewrites directly in terms of $\mathcal{T}$.
+\end{proof}
+
+\begin{corollary}[Zero-Gram $\frac{1}{4} n^2$ isotropy bound]\label{cor:zero-gram-n4-en}
+Let $W' \subseteq \mathcal{Z}(J_n) := \{X \in V_{\mathrm{ds}}(J_n) : X X^T = 0,\; X^T X = 0\}$ satisfy $Q_2 = Q_3 = Q_4 = 0$. Then $\mathcal{T}(X \odot X) = 6 (X \odot X)$ for all $X \in W'$, the Hadamard square $(W')^{\odot 2}$ is Frobenius-isotropic, and consequently $\dim_{\mathbb{C}} (W')^{\odot 2} \le \lfloor n^2/2 \rfloor$. (Remark: assuming only one-sided $X X^T \equiv 0$ is insufficient---at $n = 4$, the $2$-dimensional subspace spanned by $v_1 u^T, v_2 u^T$ with $v_1 = (1,-1,0,0)$, $v_2 = (1,1,-2,0)$, and $u = (1,-1,i,-i)$ satisfies $X X^T \equiv 0$ and $Q_2 = Q_3 = Q_4 \equiv 0$, yet $\langle X \odot Y, \mathcal{T}(X \odot Y)\rangle_F = 48 \neq 0$.)
+\end{corollary}
+
+\begin{proof}
+Since $X X^T \equiv 0$ and $X^T X \equiv 0$, all row and column sums of $X \odot X$ vanish, so Proposition~\ref{prop:Q4-Jn-decomp-en} reduces to $\sum_{i,j} X_{ij}^4 = 0$. Quadrilinear polarization yields $\langle X \odot Y, Z \odot U \rangle_F = 0$ for all $X, Y, Z, U \in W'$, whence $\dim_{\mathbb{C}}(W')^{\odot 2} \le \lfloor n^2/2 \rfloor$.
+\end{proof}
+
+\begin{proposition}[Pure power-sum diagonalization of $Q_5$ and $\frac{1}{5} n^2$ bound on two-sided zero-Gram subspaces]\label{prop:zero-gram-Q5-en}
+Let $\mathcal{Z}(J_n) := \{ X \in V_{\mathrm{ds}}(J_n) : X X^T = 0,\; X^T X = 0 \}$ be the two-sided zero-Gram subclass. For every $X \in \mathcal{Z}(J_n)$ and $m \in \{2, 3, 4, 5\}$, every cross-term bipartite multigraph contains a degree-$2$ vertex and therefore contracts to zero, yielding the exact power-sum identity
+\[
+  Q_m(J_n, X) \;=\; (n - m)!\,\frac{(m - 1)!}{m} \sum_{i,j=1}^n X_{ij}^m.
+\]
+Applying Theorem~\ref{thm:hadamard-all-k-en} with $w \equiv 1$, any subspace $W \subseteq \mathcal{Z}(J_n)$ satisfying $Q_2 = Q_3 = Q_4 = 0$ obeys $\dim_{\mathbb{C}} W \le \lfloor (n^2 + 2)/4 \rfloor$, and if in addition $Q_5 = 0$, then $\dim_{\mathbb{C}} W \le \lfloor (n^2 + 2)/5 \rfloor$. (At $m = 6$, the first minimum-degree-$3$ bipartite multigraph $\bigl(\begin{smallmatrix}2&1\\1&2\end{smallmatrix}\bigr)$ appears, so pure diagonalization breaks sharply at $m = 6$.)
+\end{proposition}
+
+Conversely, \textbf{no fixed finite truncation $Q_1 = \dots = Q_k = 0$ on $J_n$ can break the $\Theta(n^2)$ barrier}: an explicit Fourier (Reed--Solomon) tensor-product family matches the leading constant $\frac{1}{k}$ of Theorem~\ref{thm:hadamard-all-k-en} at every order $k$:
+
+\begin{proposition}[$\frac{n^2}{k}$ extremal families for arbitrary $k$-th order truncation at $J_n$]\label{prop:Jn-RS-lower-en}
+For every $n \ge 2$ and $1 \le k \le n - 1$, let $\zeta_n = e^{2\pi i / n}$, $d := \lfloor (n - 1)/k \rfloor$, and $U_{\mathrm{RS}}(n, d) := \operatorname{span}_{\mathbb{C}}\{(1, \zeta_n^r, \dots, \zeta_n^{(n-1)r}) : 1 \le r \le d\} \subset \mathbf{1}^\perp$. Set
+\[
+  W_{\mathrm{RS}, k} \;:=\; \mathbf{1}^\perp \otimes U_{\mathrm{RS}}(n, d) \;\subset\; V_{\mathrm{ds}}(J_n), \qquad \dim_{\mathbb{C}} W_{\mathrm{RS}, k} \;=\; (n - 1)\left\lfloor \frac{n - 1}{k} \right\rfloor \;=\; \frac{n^2}{k} - O(n).
+\]
+Then every $X \in W_{\mathrm{RS}, k}$ satisfies $X X^T = 0$ and $Q_1(J_n, X) = Q_2(J_n, X) = \dots = Q_k(J_n, X) = 0$ identically. Moreover, the diagonal-frequency Fourier band $S_k := \{(r, s) \in \{1,\dots,n-1\}^2 : 1 \le (r+s)\bmod n \le d\}$ defines an irreducible cyclic-shift-invariant subspace $W_{S_k} := \operatorname{span}\{\chi_r \chi_s^T : (r, s) \in S_k\} \subset V_{\mathrm{ds}}(J_n)$ of dimension $(n - 2)\lfloor (n-1)/k \rfloor = \frac{n^2}{k} - O(n)$ satisfying $Q_1 = \dots = Q_k \equiv 0$ and $\operatorname{tr}((XX^T)^2) \equiv 0$ ($k \ge 4$) while attaining full generic rank $n - 1$ with both $X X^T \not\equiv 0$ and $X^T X \not\equiv 0$ (demonstrating that $\frac{n^2}{k}$-extremal families need not degenerate to one-sided zero-Gram). (Disjoint $a$- and $b$-block root-of-unity products $V_a \otimes U_b$ for coprime $k + 1 = ab$ also yield high-stabilizer families of dimension $\lfloor n/a \rfloor \lfloor n/b \rfloor \sim \frac{n^2}{k+1}$.)
+\end{proposition}
+
+\begin{proof}
+For all $1 \le m \le k$ and $1 \le r_1, \dots, r_m \le d$, the frequency sum obeys $1 \le r_1 + \dots + r_m \le m d \le n - 1 < n$, so $\sum_{j=0}^{n-1} \zeta_n^{(r_1+\dots+r_m)j} = 0$, whence $\sum_j \prod_{t=1}^m u^{(t)}_j = 0$ for all $u^{(1)}, \dots, u^{(m)} \in U_{\mathrm{RS}}(n, d)$. Fixing any $m$ distinct rows in $Q_m(J_n, X)$ and applying inclusion--exclusion over the partition lattice $\Pi_m$ to the sum over distinct columns, every block of every partition has size in $[1, m] \subseteq [1, k]$ and therefore vanishes identically.
+\end{proof}
+
+For general (non-zero-Gram) subspaces $W \subseteq V_{\mathrm{ds}}(J_n) \cap \{Q_2 = Q_3 = Q_4 = 0\}$, we establish two unconditional structural tools:
+
+\begin{proposition}[Quartic Fermat defect inequality and block-scalable $4$-cycle decoupling]\label{prop:Q4-defect-block-en}
+\leavevmode
+\begin{enumerate}
+  \item \textbf{Unconditional defect master inequality}: For any $W \subseteq V_{\mathrm{ds}}(J_n) \cap \{Q_2 = Q_3 = 0\}$, let $r(W) := \dim_{\mathbb{C}}(W^{\odot 3} / (W^{\odot 3} \cap W^\perp))$ be its quartic Fermat defect and $\widetilde{q}_3 := \dim_{\mathbb{C}} \operatorname{Stab}(\mathbb{C} J_n \oplus W + W^{\odot 2} + W^{\odot 3})$. Then iterated Schur--Kneser immediately yields
+  \[
+    4 \dim_{\mathbb{C}} W \;\le\; n^2 + r(W) + 2 \widetilde{q}_3 - 2.
+  \]
+  When $Q_4|_W \equiv 0$, $r(W)$ equals the rank of the projection to $W^*$ of the cross-term operator $\Psi_{\mathrm{cross}}(X) := 3 \operatorname{diag}(X X^T) X + 3 X \operatorname{diag}(X^T X) - (X X^T) X$.
+  \item \textbf{Block-scalable $4$-cycle orthogonality and Kronecker decoupling}: Let $[n] = R_1 \sqcup \dots \sqcup R_M = C_1 \sqcup \dots \sqcup C_M$. If $W \subseteq V_{\mathrm{ds}}(J_n) \cap \{Q_2 = Q_3 = Q_4 = 0\}$ is closed under block scalings ($\operatorname{span}\{\mathbf{1}_{R_a \times C_b}\} \subseteq \operatorname{Stab}(W)$), then for every $X \in W$ and distinct row blocks $a_1 \neq a_2$, the cross-Gram matrices $G^{(a_1,a_2)}_b(X) := X|_{R_{a_1}\times C_b}(X|_{R_{a_2}\times C_b})^T$ are pairwise Frobenius-orthogonal ($\langle G^{(a_1,a_2)}_{b_1}, G^{(a_1,a_2)}_{b_2} \rangle_F = 0$ for $b_1 \neq b_2$), so at most $|R_{a_1}|\cdot|R_{a_2}|$ column blocks can be non-isotropic (independently of $M$ and $n$). In particular, on any Kronecker family $W = M_M(\mathbb{C}) \otimes A_0$ ($M \ge 2$, $A_0 \in V_{\mathrm{ds}}(J_s)$), necessarily $\operatorname{tr}((X X^T)^2) \equiv 0$.
+\end{enumerate}
+\end{proposition}
+
+\subsection{Zero-Subblock Degree Drop, Cross Collapse, and Exact Real Dimension Theorems}
+
+Before stating our open conjectures, we present four kernel-certified rigidity and exact-dimension theorems: the first two refute $3$-regular sparse skeletons quadratically and complete the collapse of all three known extremal supports, while the last two establish unconditional real linear collapse at $n = 4$ and the exact real maximum dimension at $J_n$ for every $n \ge 3$.
+
+\begin{theorem}[All-$n$ zero-subblock degree drop and quadratic refutation of $3$-regular skeletons; Lean 4 certified]\label{thm:zero-subblock-drop-en}
+Let $n \ge 4$ and suppose $A_0 \in M_n(\mathbb{C})$ contains an $r \times s$ zero submatrix $A_0[I, J] = 0$ with $r + s \ge n - 2$. Then for every matrix $X \in M_n(\mathbb{C})$ supported on the complementary block $I^c \times J^c$, one has $\deg_t \per_n(A_0 + t X) \le 2$ identically (all degree-$\ge 3$ terms vanish, certified over any commutative ring in Lean 4 as {\small\texttt{zero\_subblock\_degree\_drop}}). Consequently, on the $((n-r)(n-s) - 1)$-dimensional tangent hyperplane $\{Q_1(A_0, X) = 0\}$ only the single quadratic form $Q_2(A_0, X) = 0$ remains, guaranteeing a flat permanent slice of dimension
+\[
+  d_{\max}(A_0) \;\ge\; \left\lfloor \frac{(n - r)(n - s) - 1}{2} \right\rfloor.
+\]
+In particular, for every $n \ge 4$, a weighted $3$-regular circulant matrix $A_n^{(3)} = I_n + D_1 P + D_2 P^2$ admits an $r \times s$ zero subblock with $r = \lfloor (n-2)/2 \rfloor$ and $s = n - 2 - r$, yielding
+\[
+  d_{\max}\bigl(A_n^{(3)}\bigr) \;\ge\; \left\lfloor \frac{\lfloor (n+2)/2 \rfloor \lceil (n+2)/2 \rceil - 1}{2} \right\rfloor \;=\; \frac{n^2}{8} + \Theta(n) \;\gg\; n - 1.
+\]
+Thus $3$-regular circulant skeletons fail linear collapse quadratically for every $n \ge 4$, and any base point achieving $d_{\max}(A_0) = n - 1$ must be free of $r \times s$ zero subblocks with $r + s \ge n - 2$.
+\end{theorem}
+
+\begin{theorem}[All-$n$ exact collapse of cross-supported slices; Lean 4 certified]\label{thm:cross-slice-collapse-en}
+Let $K$ be any field, $n \ge 2$, and $A_0 \in M_n(K)$ satisfy $C(A_0)_{rc} \neq 0$ and $\det M_{\mathrm{cross}}(A_0) \neq 0$, where $M_{\mathrm{cross}}(A_0)_{ij} := \per_{n-2}(A_0^{(r,i;\, c,j)})$ ($i \neq r,\, j \neq c$). Then every flat permanent slice $W$ supported on the cross $\{X \in M_n(K) : i \neq r \land j \neq c \implies X_{ij} = 0\}$ satisfies $\dim_K W \le n - 1$. (Indeed, $Q_1 = 0$ solves uniquely for $X_{rc}$, while $Q_2(A_0, X) = u^T M_{\mathrm{cross}}(A_0) v = 0$ defines a non-degenerate split bilinear form on $K^{n-1} \times K^{n-1}$, whose isotropic subspaces have dimension $\le n - 1$ by {\small\texttt{cross\_slice\_split\_isotropic\_finrank\_le}}.) Together with Theorem~\ref{thm:two-row-exact-en}, all three known extremal families (single-row/column, two-row/column, and cross slices) collapse sharply to $\le n - 1$ for every $n \ge 2$.
+\end{theorem}
+
+\begin{theorem}[Unconditional real linear collapse at $n = 4$; Lean 4 certified]\label{thm:real-collapse-n4-en}
+For the explicit zero-free symmetric integer base point $A_0 := J_4 - 2I_4 \in M_4(\mathbb{Z})$ in the $J_n + D$ family ($\per_4(A_0) = 8$, $C(A_0) = 2A_0$, $\det C(A_0) = -256 \neq 0$), the second-order permanent quadratic form $Q_2(A_0, X)$ restricted to the $15$-dimensional tangent hyperplane $H_1(A_0) \subset M_4(\mathbb{R})$ has exact Sylvester inertia $(+3,\,-12,\,0)$: there exist $12$ explicit pairwise $Q_2$-orthogonal $S_4$-isotypic integer matrices in $H_1(A_0)$ with strictly negative diagonal Gram matrix $\operatorname{diag}(-4,\, -16,\, -32,\, -12,\, -48,\, -96,\, -24,\, -96,\, -192,\, -16,\, -32,\, -32)$. Consequently, \emph{every} real linear subspace $W \subset M_4(\mathbb{R})$ satisfying $Q_1(A_0, X) = Q_2(A_0, X) = 0$ (with zero compression assumptions and zero external solvers) obeys
+\[
+  \dim_{\mathbb{R}} W \;\le\; 15 - 12 \;=\; 3 \;=\; n - 1,
+  \qquad\text{so}\qquad
+  d_{\max}^{\mathbb{R}}(J_4 - 2I_4) \;=\; 3,
+\]
+and the same holds on an explicit Euclidean open neighborhood of $J_4 - 2I_4$ in $M_4(\mathbb{R})$ (kernel-certified in {\small\texttt{PermSlices/\allowbreak RealLinearCollapseN4.lean}} as {\small\texttt{real\_linear\_collapse\_n4\_J4m2I4}}). By comparison, bordering $H_4 = J_4 - 2I_4$ at $n = 5$ via $\begin{pmatrix} H_4 & \varepsilon\mathbf{1} \\ \varepsilon\mathbf{1}^T & s \end{pmatrix}$ ($\varepsilon = s = \frac{1}{5}$) achieves inertia $(+6, -18, 0)$, lowering the pure-$Q_2$ real upper bound to $6 < 2(n-1) = 8$.
+\end{theorem}
+
+\begin{theorem}[Exact real maximum dimension at $J_n$ for all $n \ge 3$; Lean 4 certified]\label{thm:real-Jn-exact-en}
+For every integer $n \ge 3$, the maximum dimension of a real flat permanent slice through the all-ones matrix $J_n \in M_n(\mathbb{R})$ is
+\[
+  d_{\max}^{\mathbb{R}}(J_n) \;=\; 2n - 3.
+\]
+\end{theorem}
+
+\begin{proof}
+\textbf{(Lower bound $\ge 2n - 3$)} Take the $(2n-3)$-dimensional cross family $X(u, v) := -\bigl(\sum_{j=2}^n v_j\bigr) E_{11} + \sum_{j=2}^n v_j E_{1j} + \sum_{i=2}^n u_i E_{i1}$ with $\sum_{i=2}^n u_i = 0$ ($n-2$ parameters) and $v_2, \dots, v_n \in \mathbb{R}$ free ($n-1$ parameters). Splitting the permanent sum by $\sigma(1) = 1$ vs.\ $\sigma(1) \neq 1$ yields $\per_n(J_n + X(u, v)) \equiv n!$ identically (kernel-certified for all $n \ge 2$ as {\small\texttt{Jn\_cross\_2n\_minus\_3\_flat}}).
+
+\textbf{(Upper bound $\le 2n - 3$)} Proposition~\ref{prop:real-hessian-en}(1) gives $d_{\max}^{\mathbb{R}}(J_n) \le 2n - 2$. Suppose for contradiction that a $(2n-2)$-dimensional real flat slice $W \subset H_1(J_n) = V_{\mathrm{ds}} \oplus V_{\mathrm{row}} \oplus V_{\mathrm{col}}$ exists. Since $Q_2$ is positive definite on $V_{\mathrm{ds}}$ and negative definite on $V_{\mathrm{row}} \oplus V_{\mathrm{col}}$, projection onto $V_{\mathrm{row}} \oplus V_{\mathrm{col}}$ is an isomorphism, so $W$ contains both an $(n-1)$-dimensional zero-column-sum subspace $W_{\mathrm{row}} = W \cap (V_{\mathrm{ds}} \oplus V_{\mathrm{row}})$ and an $(n-1)$-dimensional zero-row-sum subspace $W_{\mathrm{col}} = W \cap (V_{\mathrm{ds}} \oplus V_{\mathrm{col}})$. Writing the columns of $X(u) \in W_{\mathrm{row}}$ as linear operators $A_1, \dots, A_n : \mathbb{R}_0^n \to \mathbb{R}_0^n$, Lemma~\ref{lem:Jn-diag-en} translates $Q_2 = Q_3 = 0$ into $\sum_j A_j = I$, $\sum_j A_j^T A_j = I$, and $\sum_{j,i} (A_j u)_i^3 = \sum_i u_i^3$. Polarizing the cubic identity yields $\sum_j A_j^T \pi_0(A_j u \odot A_j v) = \pi_0(u \odot v)$; since $\mathbf{A} = (A_1, \dots, A_n)^T$ is an isometry ($\mathbf{A}^T \mathbf{A} = I$), summing over an orthonormal basis $\{u_a\}_{a=1}^{n-1}$ of $\mathbb{R}_0^n$ gives
+\[
+  \frac{(n-1)(n-2)}{n} \;=\; \sum_{a,b=1}^{n-1} \|\pi_0(u_a \odot u_b)\|_2^2 \;\le\; \sum_{j=1}^n \Bigl(\sum_{i=1}^n (H_j)_{ii}^2 - \frac{1}{n}\tr(H_j^2)\Bigr),
+\]
+where $H_j := B_j B_j^T$ ($B_j = A_j P_0$) is symmetric PSD with $H_j \mathbf{1} = 0$, $0 \le (H_j)_{ii} \le \frac{n-1}{n}$, and $\sum_j \tr(H_j) = n - 1$. By the Lean-certified inequalities {\small\texttt{psd\_hadamard\_diag\_offdiag\_bound}} and {\small\texttt{psd\_hadamard\_diag\_dichotomy\_of\_eq}}, each $H_j$ satisfies $\sum_i (H_j)_{ii}^2 - \frac{1}{n}\tr(H_j^2) \le \frac{n-2}{n}\tr(H_j)$, so equality must hold for every $j$ and every row, forcing $(H_j)_{ii} \in \{0, \frac{n-1}{n}\}$ and $(H_j)_{ik} = -\frac{1}{n-1}(H_j)_{ii}$ ($k \neq i$). Symmetry forces $H_j \in \{0, P_0\}$, and $\sum_j \tr(H_j) = n - 1$ with $\sum_j A_j = I$ forces a unique $j_0$ with $A_{j_0} = I$ and $A_j = 0$ ($j \neq j_0$), i.e., $W_{\mathrm{row}} = \{u e_{j_0}^T : \sum u_i = 0\}$. Symmetrically $W_{\mathrm{col}} = \{e_{i_0} v^T : \sum v_j = 0\}$. For $X = u e_{j_0}^T + e_{i_0} v^T \in W$ with $u_{i_0} v_{j_0} \neq 0$, {\small\texttt{single\_col\_row\_mixed\_Q2\_ne\_zero}} gives second-order cross-term $2 u_{i_0} v_{j_0} \neq 0$, contradicting $Q_2|_W = 0$.
+\end{proof}
+
+
+\subsection{Sharpened Conjectures Toward Linear Collapse}
+
+Theorems~\ref{thm:two-row-exact-en}--\ref{thm:real-Jn-exact-en}, together with low-dimensional numerical probes, crystallize the Linear Collapse Conjecture into four sharper sub-conjectures:
+
+\begin{conjecture}[Dual-front cofactor stratification]\label{conj:dual-front-en}
+For every $n \ge 4$ and Zariski-generic $A_0 \in M_n(\mathbb{C})$, the maximum flat-slice dimension is $d_{\max}(A_0) = n - 1$. Equivalently, for every $d \ge n$: (i) within every $(r,s)$-compression ($r + s = n + 1$), the bilinear constraint $\mathbf{p}(L)^T A_B \mathbf{q}(U) = 0$ together with lower polarizations forces dimension $\le n - 1$; and (ii) on the non-compressed components of $F_d(\{\per_n = 0\})$, the cofactor-deficient locus $\{W : \dim V(W) < n^2 - d\}$ fails to dominate $M_n(\mathbb{C})$ under $\pi_1$.
+\end{conjecture}
+
+\begin{conjecture}[Linear scaling of cubic polarization]\label{conj:cubic-linear-en}
+For Zariski-generic $A_0 \in M_n(\mathbb{C})$, imposing only the first three polarizations $Q_1(A_0, W) = Q_2(A_0, W) = Q_3(A_0, W) = 0$ already collapses the maximum subspace dimension $d_{\max}^{(3)}(A_0)$ from $\Theta(n^2)$ to linear scale, asymptotically matching the expected-dimension threshold $d_{\max}^{(3)}(A_0) \sim \sqrt{6}\, n$. (Analytic-Jacobian probes at $n = 4, 5$ match the exact expected thresholds $d = 5$ and $d = 7$.)
+\end{conjecture}
+
+\begin{conjecture}[Diagonal-perturbed $J_n + D$ linear-collapse reduction]\label{conj:Jn-diag-collapse-en}
+For every $n \ge 4$ and a generic diagonal matrix $D = \operatorname{diag}(d_1, \dots, d_n)$ ($d_i \in \mathbb{C}^\times$ distinct, $1 + d_i \neq 0$), the $n$-parameter zero-free family $A_n(D) := J_n + D$ already achieves full generic rigidity:
+\[
+  d_{\max}(J_n + D) \;=\; n - 1.
+\]
+This conjecture provides a direct bridge to Conjecture~\ref{conj:dual-front-en}: (1) by properness of $\mathrm{Gr}(n, M_n(\mathbb{C}))$ and upper semicontinuity, proving $d_{\max}(J_n + D) = n - 1$ for a single generic $D$ unconditionally implies $d_{\max}(A_0) = n - 1$ for all Zariski-generic $A_0 \in M_n(\mathbb{C})$; (2) $J_n + D$ is completely zero-free, avoiding the quadratic zero-subblock obstruction of Theorem~\ref{thm:zero-subblock-drop-en}, and for $d_i = 2^{i-1}$ at $n = 3, 4, 5$ we have verified $\det C(J_n + D) \neq 0$ as well as non-degeneracy of the two-row and cross pairing matrices; (3) in the infinitesimal limit $A_n(\varepsilon \Lambda) = J_n + \varepsilon \Lambda$ ($\varepsilon \to 0$), the zeroth order inherits the weighted Fermat bounds of Section~\ref{sec:complex-n11-en}, while the first-order perturbation $\sum_{i=1}^n \lambda_i \per_{n-1}\bigl((J_n + X)^{(i,i)}\bigr) = \text{const}$ breaks $S_n \times S_n$-symmetry and eliminates the high-dimensional Reed--Solomon families $W_{\mathrm{RS}, k}$.
+\end{conjecture}
+
+\begin{conjecture}[Uniform $\frac{n^2}{k}$ truncation bound and Gram-trace decoupling at $J_n$]\label{conj:Jn-uniform-k-en}
+Let $d_{\max}^{(1,\dots,k)}(J_n)$ denote the maximum dimension of a complex linear subspace of $T_{J_n}\{\per_n = n!\}$ on which $Q_1(J_n, X) = \dots = Q_k(J_n, X) = 0$. Then there exists an absolute constant $C > 0$ such that for all $n \ge 2$ and all $1 \le k \le n - 1$,
+\[
+  d_{\max}^{(1,\dots,k)}(J_n) \;\le\; \frac{n^2}{k} + C n.
+\]
+By Proposition~\ref{prop:Jn-RS-lower-en}, the Reed--Solomon family $W_{\mathrm{RS}, k}$ matches the leading term $\frac{n^2}{k}$ identically, and $k = 2, 3$ are proved unconditionally in Theorem~\ref{thm:complex-n11-en}; proving the $k = 4$ case alone lowers the solver-free complex non-existence threshold at $J_n$ from $n \ge 11$ to $n \ge 7$, while uniformity up to $k = n - 1$ breaks the $\Theta(n^2) \to O(n)$ linear barrier directly. At $k = 4$, Proposition~\ref{prop:Q4-defect-block-en} splits the problem into small-stabilizer defect suppression ($\widetilde{q}_3 = o(n^2) \Rightarrow r(W) = o(n^2)$) and large-stabilizer quartic Gram-trace decoupling ($\operatorname{tr}((XX^T)^2) \equiv 0$).
+\end{conjecture}
+
+\section{Lean 4 Formalization Architecture and Outlook}
+
+The theorems on mod-$4$ linearization, Fano tangent spaces, $n = 3, 4$ survival, $n \ge 5$ mod-$4$/$\QQ_2$/$\mathbb{R}$/$e=2$ obstructions, arbitrary-field block-embedding descent (Sections~2--5 and~6.2), the weighted Fermat $N/3$, $N/(2m)$, and unified arbitrary-degree $N/k$ polarization bounds together with a from-scratch proof of the Mirandola--Z\'emor Schur-product Kneser theorem and the solver-free complex $n \ge 11$ theorem at $J_n$ (Sections~6.3--6.4), the pure-algebraic structural obstruction theorems of Section~7, the layered algebraic and $e=2$ polynomial dual certificates (\texttt{AlgebraicCertificates}, \texttt{E2DualCertificates}), and the exact real-field dimension theorems (\texttt{RealLinearCollapseN4}, \texttt{RealJnExactDim}; while Sections~6.1 and~7.4 provide reproducible $56$-cell and $126$-cell F4 certificates) have been formally certified in Lean 4 (\texttt{v4.36.0} + Mathlib \cite{deMouraUllrich2021,Mathlib2020}) across fourteen core modules ($17{,}534$ lines, plus the $14$-line umbrella file \texttt{PermSlices.lean}, totaling $17{,}548$ lines) with zero \texttt{sorry}, zero \texttt{native\_decide}, zero errors, and zero linter warnings (Table~\ref{tab:lean-en}).
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Machine-Checked Lean 4 Certificate Modules (All 0 Errors, 0 Warnings, Zero \texttt{sorry})}
+\label{tab:lean-en}
+\begin{tabularx}{\linewidth}{l r >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{File Name} & \textbf{Lines} & \textbf{Certified Core Theorem Identifiers} \\
+\midrule
+\footnotesize\texttt{PermSlices/Core.lean} & $2{,}665$ & \footnotesize\texttt{linearization\_mod4\_carry}, \texttt{prop\_4\_kernel\_finrank}, \texttt{gl3\_passing\_flag\_distribution}, \texttt{gl3\_every\_basepoint\_has\_passing\_flag} \\
+\addlinespace[3pt]
+\footnotesize\texttt{PermSlices/Mod4Linearization.lean} & $363$ & \footnotesize\texttt{prop\_1\_lift\_iff\_mem\_range\_linMapEff}, \texttt{prop\_1\_image\_finrank} \\
+\addlinespace[3pt]
+\footnotesize\texttt{PermSlices/N5Obstruction.lean} & $3{,}130$ & \footnotesize\texttt{witnesses20\_annihilate\_range}, \texttt{prop\_2A\_delta5\_not\_mem\_range}, \texttt{prop\_2A\_no\_mod4\_slice} \\
+\addlinespace[3pt]
+\footnotesize\texttt{PermSlices/N4Survival.lean} & $1{,}466$ & \footnotesize\texttt{deltaN\_left\_right\_perm}, \texttt{prop\_2A\_n4\_every\_basepoint\_survives}, \texttt{prop\_2A\_n4\_mod4\_slice\_exists} \\
+\addlinespace[3pt]
+\footnotesize\texttt{PermSlices/FanoTangent.lean} & $1{,}165$ & \footnotesize\texttt{prop\_3\_kernel\_basis}, \texttt{prop\_3\_kernel\_finrank}, \texttt{prop\_3\_fano\_tangent\_equiv}, \texttt{prop\_3\_fano\_nonreduced\_for\_ge\_three} \\
+\addlinespace[3pt]
+\footnotesize\texttt{PermSlices/GeneralNObstruction.lean} & $881$ & \footnotesize\texttt{block\_embed\_descent}, \texttt{prop\_2A\_general\_n\_delta\_not\_mem\_range}, \texttt{prop\_2A\_general\_n\_no\_mod4\_slice} \\
+\addlinespace[3pt]
+\footnotesize\texttt{PermSlices/RealAndRamified.lean} & $1{,}079$ & \footnotesize\texttt{prop\_real\_hessian\_allOnes}, \texttt{prop\_real\_hessian\_A0\_5}, {\small\texttt{e2\_mod4\_explicit\_\allowbreak slice\_permanent\_eq\_const}}, {\small\texttt{e2\_mod\_pi5\_\allowbreak explicit\_obstruction}} \\
+\addlinespace[3pt]
+\footnotesize\texttt{PermSlices/FieldBlockDescent.lean} & $921$ & \footnotesize\texttt{permanent\_block\_expansion}, \texttt{det\_permCofactor\_blockEmbedOne}, \texttt{field\_block\_embedding\_descent}, \texttt{A0\_5\_permanent\_and\_detCofactor} \\
+\addlinespace[3pt]
+\footnotesize\texttt{PermSlices/StructuralObstructions.lean} & $1{,}177$ & \footnotesize\texttt{zero\_level\_forcing}, \texttt{compression\_cofactor\_rank1\_factorization}, \texttt{two\_row\_dual\_pairing\_eq\_permanent}, \texttt{T\_op\_eq\_zero\_imp}, \texttt{block\_scalable\_4cycle\_orth}, \texttt{pairwise\_orth\_nonisotropic\_card\_le}, \texttt{kronecker\_quartic\_decoupling} \\
+\addlinespace[3pt]
+\footnotesize\texttt{PermSlices/WeightedFermatBounds.lean} & $2{,}799$ & \footnotesize\texttt{schur\_kneser\_full\_support}, \texttt{weighted\_fermat\_N\_div\_3}, \texttt{weighted\_fermat\_N\_div\_2m}, \texttt{weighted\_fermat\_\allowbreak N\_div\_odd}, \texttt{weighted\_fermat\_\allowbreak N\_div\_k\_of\_\allowbreak power\_sum}, \texttt{Jn\_fermat\_23\_diagonalization}, \texttt{complex\_n11\_no\_slice\_at\_Jn}, \texttt{quartic\_fermat\_defect\_master\_ineq}, \texttt{zero\_gram\_Q4\_bound}, \texttt{zero\_gram\_Q5\_bound} \\
+\addlinespace[3pt]
+\footnotesize\texttt{PermSlices/AlgebraicCertificates.lean} & $601$ & \footnotesize\texttt{nullstellensatz\_unsat}, \texttt{dag\_trace\_unsat}, \texttt{linear\_dual\_unsat}, \texttt{f2x\_poly\_dual\_unsat}, \texttt{schubert\_chart\_cover}, \texttt{A0\_3\_permanent\_and\_detCofactor}, \texttt{A0\_3\_pivot7\_Q2\_nonzero\_mod103}, \texttt{charp\_basepoints\_nondeg}, \texttt{A0\_4\_permanent\_and\_detCofactor}, \texttt{A0\_4\_M12\_det}, \texttt{A0\_4\_Mb\_pencil\_charpoly}, \texttt{zero\_subblock\_degree\_drop}, \texttt{cross\_slice\_split\_isotropic\_finrank\_le} \\
+\addlinespace[3pt]
+\footnotesize\texttt{PermSlices/E2DualCertificates.lean} & $391$ & \footnotesize\texttt{toF2Poly\_xor}, \texttt{toF2Poly\_gf2Mul}, \texttt{e2\_all\_7\_poly\_curves\_dual\_certified} \\
+\addlinespace[3pt]
+\footnotesize\texttt{PermSlices/RealLinearCollapseN4.lean} & $311$ & \footnotesize\texttt{H\_J4m2I4\_eq\_per2}, \texttt{negBasis12\_gram\_diag}, \texttt{real\_linear\_collapse\_n4\_J4m2I4} \\
+\addlinespace[3pt]
+\footnotesize\texttt{PermSlices/RealJnExactDim.lean} & $585$ & \footnotesize\texttt{Jn\_cross\_2n\_minus\_3\_flat}, \texttt{psd\_hadamard\_diag\_offdiag\_bound}, \texttt{psd\_hadamard\_diag\_dichotomy\_of\_eq}, \texttt{single\_col\_row\_mixed\_Q2\_ne\_zero} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+With Theorem~\ref{thm:complex-n3-en} establishing generic non-existence over $\mathbb{C}$ down to the sharp threshold $n \ge 3$, four natural directions stand out for future work:
+\begin{enumerate}
+  \item \textbf{Importing the $56$-cell $\FF_{103}$ certificates into Lean 4}: exporting explicit Nullstellensatz cofactor identities for the $56$ Schubert cells of $A_0^{(3)}$ in Theorem~\ref{thm:complex-n3-en}(1) would give a $100\%$ kernel-checked Lean 4 proof of the sharp $n \ge 3$ complex theorem.
+  \item \textbf{Linear Collapse Conjecture ($d_{\max} = n - 1$)}: for every $n \ge 4$ and Zariski-generic $A_0 \in M_n(\mathbb{C})$, is the maximum dimension of a flat permanent slice passing through $A_0$ equal to $n - 1$ (attained by single-row/column, two-row/column, and cross bilinear slices)?
+  \item \textbf{Quartic decoupling at $J_n$ and finite-field $\FF_q$ extensions}: resolving the $k = 4$ case of Conjecture~\ref{conj:Jn-uniform-k-en} (via small-stabilizer defect suppression and large-stabilizer quartic Gram-trace decoupling) would lower the solver-free complex threshold at $J_n$ to $n \ge 7$; independently, lifting Theorem~\ref{thm:hadamard-all-k-en} to large-characteristic finite fields $\FF_q$ (tracking explicit bounds $q \ge N$ and $\operatorname{char}(\FF_q) > k$) connects directly to higher-order Schur-power distinguishers in code-based cryptography and rate bounds for multiplicative linear secret sharing.
+  \item \textbf{Immanant Dichotomy and Characteristic-$2$ Uniqueness}: for $n \ge 4$ and an irreducible $S_n$-representation $\lambda \vdash n$, does a generic level hypersurface of $\operatorname{imm}_\lambda$ admit a $\binom{n}{2}$-dimensional flat slice through a generic base point if and only if $\lambda = (1^n)$ (the determinant)? Likewise, while Theorem~\ref{thm:complex-n3-en} and Remark~\ref{rem:char3-and-qperm-en} show that both $p = 2$ and $p = 3$ are exceptional at $n = 3$ whereas $p \in \{5, 7, 11, 103\}$ are empty, does generic non-existence hold for every prime $p \ge 5$ (all $n \ge 3$) and for $p = 3$ at all $n \ge 4$?
+\end{enumerate}
+
+\section*{Acknowledgments}
+This work was conducted independently without institutional funding.
+The author acknowledges \texttt{pequalnp.com} for posing the motivating problem \texttt{L\_gct\_229} that initiated this work, and is grateful to the Lean 4 development team and the Mathlib community for the formalization infrastructure. Google Gemini was used to assist with mathematical discussions, proof exploration, manuscript preparation, and Lean 4 formalization; all theorems listed in Table~\ref{tab:lean-en} have been independently verified by the Lean 4.36.0 kernel without \texttt{sorry} or \texttt{native\_decide}, and the author takes full responsibility for the statements and contents of the paper.
+
+{\small
+\begin{thebibliography}{99}
+\setlength{\itemsep}{1.5pt}
+\bibitem{AltmanKleiman1977}
+A.~B.~Altman and S.~L.~Kleiman, \emph{Foundations of the theory of Fano schemes}, Compositio Mathematica \textbf{34} (1977), no.~1, 3--47.
+
+\bibitem{ChanIlten2015}
+M.~Chan and N.~Ilten, \emph{Fano schemes of determinants and permanents}, Algebra \& Number Theory \textbf{9} (2015), no.~3, 629--679.
+
+\bibitem{DebarreManivel1998}
+O.~Debarre and L.~Manivel, \emph{Sur la vari\'et\'e des espaces lin\'eaires contenus dans une intersection compl\`ete}, Mathematische Annalen \textbf{312} (1998), no.~3, 549--574.
+
+\bibitem{deMouraUllrich2021}
+L.~de~Moura and S.~Ullrich, \emph{The Lean 4 theorem prover and programming language}, in \emph{Automated Deduction -- CADE 28}, LNCS 12699, Springer, 2021, pp.~625--635.
+
+\bibitem{Dieudonne1949}
+J.~Dieudonn\'e, \emph{Sur une g\'en\'eralisation du groupe orthogonal \`a quatre variables}, Archiv der Mathematik \textbf{1} (1949), 282--287.
+
+\bibitem{EisenbudHarris1988}
+D.~Eisenbud and J.~Harris, \emph{Vector spaces of matrices of low rank}, Advances in Mathematics \textbf{70} (1988), no.~2, 135--155.
+
+\bibitem{EisenbudHarris2016}
+D.~Eisenbud and J.~Harris, \emph{3264 and All That: A Second Course in Algebraic Geometry}, Cambridge University Press, Cambridge, 2016.
+
+\bibitem{Gerstenhaber1958}
+M.~Gerstenhaber, \emph{On nilalgebras and linear varieties of nilpotent matrices, I}, American Journal of Mathematics \textbf{80} (1958), 614--622.
+
+\bibitem{Hartshorne2010}
+R.~Hartshorne, \emph{Deformation Theory}, Graduate Texts in Mathematics, vol.~257, Springer, New York, 2010.
+
+\bibitem{HornJohnson2013}
+R.~A.~Horn and C.~R.~Johnson, \emph{Matrix Analysis}, 2nd ed., Cambridge University Press, Cambridge, 2013.
+
+\bibitem{Landsberg2017}
+J.~M.~Landsberg, \emph{Geometry and Complexity Theory}, Cambridge Studies in Advanced Mathematics, vol.~169, Cambridge University Press, Cambridge, 2017.
+
+\bibitem{MarcusMinc1961}
+M.~Marcus and H.~Minc, \emph{On the relation between the determinant and the permanent}, Illinois Journal of Mathematics \textbf{5} (1961), no.~3, 376--381.
+
+\bibitem{Mathlib2020}
+The mathlib Community, \emph{The Lean mathematical library}, in \emph{Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)}, ACM, New York, 2020.
+
+\bibitem{Minc1978}
+H.~Minc, \emph{Permanents}, Encyclopedia of Mathematics and its Applications, vol.~6, Addison-Wesley, Reading, MA, 1978.
+
+\bibitem{MulmuleySohoni2001}
+K.~D.~Mulmuley and M.~Sohoni, \emph{Geometric complexity theory I: An approach to the P vs.\ NP and related problems}, SIAM Journal on Computing \textbf{31} (2001), no.~2, 496--526.
+
+\bibitem{MulmuleySohoni2008}
+K.~D.~Mulmuley and M.~Sohoni, \emph{Geometric complexity theory II: Towards explicit obstructions for embeddings among class varieties}, SIAM Journal on Computing \textbf{38} (2008), no.~3, 1175--1206.
+
+\bibitem{Serre1979}
+J.-P.~Serre, \emph{Local Fields}, Graduate Texts in Mathematics, vol.~67, Springer-Verlag, New York, 1979.
+
+\bibitem{Valiant1979}
+L.~G.~Valiant, \emph{The complexity of computing the permanent}, Theoretical Computer Science \textbf{8} (1979), no.~2, 189--201.
+
+\bibitem{Valiant1979b}
+L.~G.~Valiant, \emph{Completeness classes in algebra}, in \emph{Proceedings of the 11th Annual ACM Symposium on Theory of Computing (STOC 1979)}, ACM, New York, 1979, pp.~249--261.
+
+\bibitem{CerminaraGondimIlardiZappala2020}
+A.~Cerminara, R.~Gondim, G.~Ilardi, and G.~Zappal\`a, \emph{On the Hilbert function of Gorenstein algebras of socle degree four}, Journal of Pure and Applied Algebra \textbf{224} (2020), no.~12, 106434.
+
+\bibitem{MiglioreZanello2017}
+J.~Migliore and F.~Zanello, \emph{Stanley's nonunimodal Gorenstein $h$-vector is optimal}, Proceedings of the American Mathematical Society \textbf{145} (2017), no.~1, 1--9.
+
+\bibitem{MirandolaZemor2015}
+D.~Mirandola and G.~Z\'emor, \emph{Critical pairs for the product Singleton bound}, IEEE Transactions on Information Theory \textbf{61} (2015), no.~9, 4928--4937.
+
+\bibitem{Randriambololona2015}
+H.~Randriambololona, \emph{On products and powers of linear codes under componentwise multiplication}, in \emph{Algorithmic Arithmetic, Geometry, and Coding Theory}, Contemporary Mathematics, vol.~637, AMS, Providence, RI, 2015, pp.~3--78.
+
+\bibitem{RodriguezPajaresRuanoSalizzoni2026}
+G.~Rodr\'iguez-Pajares, D.~Ruano, and F.~Salizzoni, \emph{A combinatorial description of when a self-associated set of points fails to be arithmetically Gorenstein}, preprint, arXiv:2512.16766 (2025/2026).
+
+\bibitem{Stanley1978}
+R.~P.~Stanley, \emph{Hilbert functions of graded algebras}, Advances in Mathematics \textbf{28} (1978), no.~1, 57--83.
+
+\bibitem{BerthomieuEderSafeyElDin2021}
+J.~Berthomieu, C.~Eder, and M.~Safey El Din, \emph{\texttt{msolve}: A library for solving polynomial systems}, in \emph{Proceedings of the 2021 International Symposium on Symbolic and Algebraic Computation (ISSAC '21)}, ACM, New York, 2021, pp.~51--58.
+
+\bibitem{DeckerGreuelPfisterSchoenemann}
+W.~Decker, G.-M.~Greuel, G.~Pfister, and H.~Sch\"onemann, \emph{\textsc{Singular} 4-3-1 --- A computer algebra system for polynomial computations}, \texttt{https://www.singular.uni-kl.de} (2022).
+
+\bibitem{Faugere1999}
+J.-C.~Faug\`ere, \emph{A new efficient algorithm for computing Gr\"obner bases ($F_4$)}, Journal of Pure and Applied Algebra \textbf{139} (1999), no.~1--3, 61--88.
+
+\bibitem{Hartshorne1977}
+R.~Hartshorne, \emph{Algebraic Geometry}, Graduate Texts in Mathematics, vol.~52, Springer-Verlag, New York, 1977.
+
+\bibitem{HouLeungXiang2002}
+X.-d.~Hou, K.~H.~Leung, and Q.~Xiang, \emph{A generalization of an addition theorem of Kneser}, Journal of Number Theory \textbf{97} (2002), no.~1, 1--9.
+\bibitem{LiLiu2026}
+H.~Li and X.~Liu,
+\textit{Sharp bounds for minimal dependencies of linear-form powers},
+preprint, \texttt{arXiv:2606.24349} (2026).
+
+\end{thebibliography}
+}
+
+\end{document}
