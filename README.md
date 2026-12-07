@@ -85,8 +85,9 @@ If you use this software or the paper, please cite the archived release:
 }
 ```
 
-Machine-readable metadata: `CITATION.cff`. The version DOI for v1.0.0 is
-`10.5281/zenodo.24943152`; the concept DOI above always resolves to the latest version.
+Machine-readable metadata: `CITATION.cff`. Version DOIs: v1.0.0 =
+`10.5281/zenodo.24943152`, v1.0.1 = `10.5281/zenodo.24943289`; the concept DOI above
+always resolves to the latest version.
 
 ## License
 
