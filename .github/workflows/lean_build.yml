@@ -3,10 +3,14 @@ name: Lean 4 Multi-Cell DAG Build
 on:
   workflow_dispatch:
     inputs:
-      threads:
-        description: "Max Lean/Lake worker threads per runner (default: 3)"
+      cell_filter:
+        description: "Which cells to build: all, heavy (Cell013+Cell014), or a specific cell (e.g. Cell014)"
         required: false
-        default: "3"
+        default: "all"
+      cpuset:
+        description: "CPU cores for taskset to cap Lake parallel workers (default: 0,1 = max 2 workers)"
+        required: false
+        default: "0,1"
 
 jobs:
   build_dag_cells:
@@ -19,18 +23,30 @@ jobs:
         include:
           - cell: Cell024
             target: PermSlices.DagCerts.Cell024.N3F103Dag_024:olean
+            heavy: false
           - cell: Cell034
             target: PermSlices.DagCerts.Cell034.N3F103Dag_034:olean
+            heavy: false
           - cell: Cell016
             target: PermSlices.DagCerts.Cell016.N3F103Dag_016:olean
+            heavy: false
           - cell: Cell023
             target: PermSlices.DagCerts.Cell023.N3F103Dag_023:olean
+            heavy: false
           - cell: Cell015
             target: PermSlices.DagCerts.Cell015.N3F103Dag_015:olean
+            heavy: false
           - cell: Cell013
             target: PermSlices.DagCerts.Cell013.N3F103Dag_013:olean
+            heavy: true
           - cell: Cell014
             target: PermSlices.DagCerts.Cell014.N3F103Dag_014:olean
+            heavy: true
+    if: >-
+      inputs.cell_filter == 'all' ||
+      inputs.cell_filter == '' ||
+      inputs.cell_filter == matrix.cell ||
+      (inputs.cell_filter == 'heavy' && matrix.heavy)
     steps:
       - uses: actions/checkout@v4
 
@@ -51,12 +67,11 @@ jobs:
       - name: Fetch Mathlib olean cache
         run: lake exe cache get || true
 
-      - name: Build ${{ matrix.cell }} (olean only, skip C IR)
-        env:
-          LEAN_NUM_THREADS: ${{ inputs.threads || '3' }}
+      - name: Build ${{ matrix.cell }} (olean only, capped to 2 workers via taskset)
         run: |
-          echo "Building ${{ matrix.target }} (LEAN_NUM_THREADS=$LEAN_NUM_THREADS)..."
-          /usr/bin/time -v lake build "${{ matrix.target }}"
+          CPUSET="${{ inputs.cpuset || '0,1' }}"
+          echo "Building ${{ matrix.target }} with taskset -c $CPUSET..."
+          /usr/bin/time -v taskset -c "$CPUSET" lake build "${{ matrix.target }}"
 
       - name: Report olean disk footprint
         run: |
