@@ -86,7 +86,7 @@
 \begin{abstract}
 在特征 $2$ 上，积和式 $\per_n$ 与行列式 $\det_n$ 重合，从而每个可逆基点处均存在与严格上三角李代数 $\un$ 共轭的 $\binom{n}{2}$ 维平坦仿射切片；但在离开特征 $2$ 后，这一高维平坦切片结构彻底瓦解。本文系统建立积和式等值超曲面 $\per_n(A_0 + X) = \per_n(A_0)$ 平坦线性切片的全局阻断理论与结构上界：
 
-首先，对任意阶数 $n \ge 2$，建立模 $4$ 提升的精确线性判据，证明有效线性化算子 $\Leff$ 的像维数精确为 $\frac{n^4 - 2n^3 - n^2 + 14n - 16}{4}$；在任意域 $k$ 上构造 $\ker(\Leff^{(k)})$ 的三族显式带符号合冲基，证明仿射行列式超曲面 Fano 概形 $F_{\binom{n}{2}}(Z_n)$ 在 $[\un]$ 处的 Zariski 切空间维数为 $\frac{n^3 - 7n + 8}{2}$，且对一切 $n \ge 3$ 为非约化奇点。其次，确立模 $4$ 提升在 $n \le 4$ 处处幸存与 $n = 5$ 全局阻断之间的精确相变，并将其延拓至一切 $n \ge 5$（覆盖 $\ZZ/4\ZZ$、$\QQ_2$、$\QQ$、一切 $e \le 2$ 分歧局部域与二次域 $\QQ(\sqrt{d})$ 以及实数域 $\mathbb{R}$）。在复数域 $\mathbb{C}$ 上，通过两条互补路径给出无条件阻断：（i）结合 $n = 3$ 显式整数基点 $A_0^{(3)}$ 在 $\overline{\FF}_{103}$ 上 $56$ 个 Schubert 胞腔的 F4 全空证书与任意域无损块嵌入下降定理，证得一切 $n \ge 3$（绝对尖锐边界）过 Zariski 泛型基点均不存在 $\binom{n}{2}$ 维平坦切片；（ii）零求解器地证明任意阶 $k \ge 2$ 的统一加权 Fermat 上界 $k \cdot d \le N + k - 2$，并在全 $1$ 矩阵 $J_n$ 上导出 $\dim_{\mathbb{C}} W \le \lfloor(n^2+n)/3\rfloor + (n-1)$（$n \ge 11$ 阻断）。最后，围绕线性塌缩猜想（$d_{\max}(A_0) = n - 1$），建立双行与十字切片精确塌缩、零子块降次跳变、热带无循环界、余子式零水平强制、$(r,s)$-压缩秩-$1$ 分解、$n = 4$ 的 $(2,3)$-压缩塌缩、$J_n$ 高阶 $n^2/k$ 极值族及四次缺陷解耦定理，并在实数域上无条件证得 $d_{\max}^{\mathbb{R}}(J_4 - 2I_4) = 3$ 与全阶精确等式 $d_{\max}^{\mathbb{R}}(J_n) = 2n - 3$（$n \ge 3$）。全部核心定理均已在 Lean 4（$14$ 个核心模块，连同顶层入口共 $17{,}548$ 行、零 \texttt{sorry}、零 \texttt{native\_decide}）中完成纯内核形式化认证。
+首先，对任意阶数 $n \ge 2$，建立模 $4$ 提升的精确线性判据，证明有效线性化算子 $\Leff$ 的像维数精确为 $\frac{n^4 - 2n^3 - n^2 + 14n - 16}{4}$；在任意域 $k$ 上构造 $\ker(\Leff^{(k)})$ 的三族显式带符号合冲基，证明仿射行列式超曲面 Fano 概形 $F_{\binom{n}{2}}(Z_n)$ 在 $[\un]$ 处的 Zariski 切空间维数为 $\frac{n^3 - 7n + 8}{2}$，且对一切 $n \ge 3$ 为非约化奇点。其次，确立模 $4$ 提升在 $n \le 4$ 处处幸存与 $n = 5$ 全局阻断之间的精确相变，并将其延拓至一切 $n \ge 5$（覆盖 $\ZZ/4\ZZ$、$\QQ_2$、$\QQ$、一切 $e \le 2$ 分歧局部域与二次域 $\QQ(\sqrt{d})$ 以及实数域 $\mathbb{R}$）。在复数域 $\mathbb{C}$ 上，通过两条互补路径给出无条件阻断：（i）结合 $n = 3$ 显式整数基点 $A_0^{(3)}$ 在 $\overline{\FF}_{103}$ 上 $56$ 个 Schubert 胞腔的 F4 全空证书与任意域无损块嵌入下降定理，证得一切 $n \ge 3$（绝对尖锐边界）过 Zariski 泛型基点均不存在 $\binom{n}{2}$ 维平坦切片；（ii）零求解器地证明任意阶 $k \ge 2$ 的统一加权 Fermat 上界 $k \cdot d \le N + k - 2$，并在全 $1$ 矩阵 $J_n$ 上导出 $\dim_{\mathbb{C}} W \le \lfloor(n^2+n)/3\rfloor + (n-1)$（$n \ge 11$ 阻断）。最后，围绕线性塌缩猜想（$d_{\max}(A_0) = n - 1$），建立双行与十字切片精确塌缩、零子块降次跳变、余子式零水平强制、$(r,s)$-压缩秩-$1$ 分解、$n = 4$ 的 $(2,3)$-压缩塌缩、$J_n$ 高阶 $n^2/k$ 极值族及四次缺陷解耦定理，并在实数域上无条件证得 $d_{\max}^{\mathbb{R}}(J_4 - 2I_4) = 3$ 与全阶精确等式 $d_{\max}^{\mathbb{R}}(J_n) = 2n - 3$（$n \ge 3$）。全部核心定理均已在 Lean 4（$14$ 个核心模块，连同顶层入口共 $17{,}548$ 行、零 \texttt{sorry}、零 \texttt{native\_decide}）中完成纯内核形式化认证。
 
 \medskip
 \noindent\textbf{关键词：}积和式；行列式；模 $4$ 提升；Fano 概形；加权 Fermat 界；Lean 4 形式化。
@@ -776,7 +776,7 @@ $6$ & $15$ & $315$ & $91$ & $224$ & $76$ \\
 \end{proof}
 
 
-\section{通往线性塌缩的结构障碍：双行维数、热带消环与余子式反投影}\label{sec:structural-obstructions}
+\section{通往线性塌缩的结构障碍：双行维数与余子式反投影}\label{sec:structural-obstructions}
 
 第~\ref{sec:complex-n11}~节已将复数域过一般基点的平坦切片上界压破 $\binom{n}{2}$；但从参数计数看，过一般基点 $A_0 \in M_n(\mathbb{C})$ 的 $d$ 维平坦切片在 Grassmann 流形 $\mathrm{Gr}(d, n^2)$ 中的预期维数为 $d(n^2 - d) - \bigl(\binom{n+d}{d} - 1\bigr)$，对 $n \ge 4$、$d \ge 4$ 已迅速跌为负值。真正能在一般基点上存活至 $n - 1$ 维的切片，必须依赖某种结构退化或支撑压缩。本节建立多组对任意阶数无条件成立的结构障碍定理与实数域精确维数定理，将线性塌缩问题清晰拆解为压缩族、非压缩族与实数域三大战场。
 
@@ -809,34 +809,6 @@ $6$ & $15$ & $315$ & $91$ & $224$ & $76$ \\
 
 反之，由于 $c_i \in \operatorname{im}(M_{ij}) = \ker(M_{ij}^T)^\perp$ 且 $c_j \in \operatorname{im}(M_{ij}^T) = \ker(M_{ij})^\perp$，线性泛函 $Q_1$ 与二次型 $Q_2$ 均良定义于商空间 $\bigl(\mathbb{C}^n / \ker(M_{ij}^T)\bigr) \times \bigl(\mathbb{C}^n / \ker(M_{ij})\bigr)$ 上，且商空间上的诱导矩阵 $\overline{M}_{ij}$ 满秩、满足 $\bar{c}_i^T \overline{M}_{ij}^{-T} \bar{c}_j = \per_n(A_0) \neq 0$。若存在 $n + r$ 维迷向子空间完全落在 $\{Q_1 = 0\}$ 内，则其商像为诱导非退化二次型的极大迷向子空间且落在 $\{\overline{Q}_1 = 0\}$ 中，迫使 $(\bar{c}_i, \bar{c}_j)$ 为对偶二次型 $\bigl(\begin{smallmatrix} 0 & \overline{M}_{ij}^{-T} \\ \overline{M}_{ij}^{-1} & 0 \end{smallmatrix}\bigr)$ 的迷向向量，即 $\bar{c}_i^T \overline{M}_{ij}^{-T} \bar{c}_j = 0$，与 $\per_n(A_0) \neq 0$ 矛盾。故 $d_{\max}^{(i,j)}(A_0) = n - 1 + r$。
 \end{proof}
-
-\subsection{热带赋值缩放与无 \texorpdfstring{$2/3$}{2/3}-循环消除定理}
-
-在非阿基米德 Laurent 级数域 $K = \mathbb{C}((t))$ 上，选定对角权为 $0$、非对角权集中于同一量级的热带基点，可直接以初等组合方式迫使平坦切片的初始支撑图不含短有向环。
-
-\begin{theorem}[热带无 $2/3$-循环消除定理]\label{thm:tropical-cycles}
-设 $n \ge 3$，$M > \binom{n}{2}$ 为充分大整数，取权重矩阵 $w \in \ZZ_{\ge 0}^{n \times n}$ 满足 $w_{ii} = 0$ 且非对角元 $w_{ij} = M + \varepsilon_{ij}$（$0 < \varepsilon_{ij} \ll M$），使得全部 $\binom{n}{2}$ 个 $2$-循环权重 $w_{ij} + w_{ji}$ 互异且落在 $(2M, 2M + \frac{M}{4})$ 内，全部 $2\binom{n}{3}$ 个 $3$-循环权重 $w_{ij} + w_{jk} + w_{ki}$ 互异且落在 $(3M, 3M + \frac{M}{4})$ 内。令 $A_0(t) \in M_n(K)$ 为 $(A_0(t))_{ij} = t^{w_{ij}}$。若 $W(t) \subset M_n(K)$ 是过 $A_0(t)$ 的 $d$ 维平坦切片，对坐标做匹配缩放 $X_{ij}(t) = t^{w_{ij}} Y_{ij}(t)$ 并取 $W(t)$ 的 $\mathbb{C}[[t]]$-饱和基的常数项极限 $W_0 = \operatorname{in}_0(Y(t)) \subset M_n(\mathbb{C})$（$\dim_{\mathbb{C}} W_0 = d$），则对 $W_0$ 上任意 $Y_0$ 恒有：
-\begin{enumerate}
-  \item $Y_{0, ii} \equiv 0$（对全部 $1 \le i \le n$）；
-  \item $Y_{0, ij} Y_{0, ji} \equiv 0$（对全部 $i \neq j$），即支撑有向图 $G(W_0) = \{(i,j) : Y_{0,ij} \not\equiv 0\}$ 不含 $2$-循环；
-  \item $Y_{0, ij} Y_{0, jk} Y_{0, ki} \equiv 0$（对全部互异 $i,j,k$），即 $G(W_0)$ 不含 $3$-循环。
-\end{enumerate}
-特别地，$\dim_K W(t) = \dim_{\mathbb{C}} W_0 \le \binom{n}{2}$。
-\end{theorem}
-
-\begin{proof}
-将 $Y(t) = Y_0 + t Y_1 + t^2 Y_2 + \dots$ 代入 $\per_n(A_0(t) + X(t)) = \per_n(A_0(t))$，每一置换 $\sigma \in S_n$ 贡献 $t^{w(\sigma)} \prod_{i=1}^n (1 + Y_{i,\sigma(i)}(t))$，其中 $w(\sigma) = \sum_i w_{i,\sigma(i)}$。
-\begin{itemize}
-  \item \textbf{$t^0$ 阶}：唯一最小权重置换为 $\sigma = \mathrm{id}$（$w(\mathrm{id}) = 0$），故 $\prod_{i=1}^n (1 + Y_{0, ii}) \equiv 1$，迫使每个对角线性型 $Y_{0, ii} \equiv 0$。进一步，在 $t^1, \dots, t^{2M}$ 阶没有任何非恒等置换，逐阶比较关于 $Y_0$ 的 $1$ 次项即得 $Y_{m, ii} \equiv 0$ 对一切 $1 \le m \le 2M$ 成立。
-  \item \textbf{$t^{\Delta_{ij}}$ 阶（$\Delta_{ij} = w_{ij} + w_{ji} \in (2M, 2M + M/4)$）}：来自 $\sigma = \mathrm{id}$ 的两个对角微扰项 $Y_{m, aa} Y_{m', bb}$ 相乘的最低阶至少为 $2(2M+1) = 4M + 2 > \Delta_{ij}$，故 $\sigma = \mathrm{id}$ 在 $t^{\Delta_{ij}}$ 阶仅贡献关于 $Y_0$ 的 $1$ 次线性项 $\sum_k Y_{\Delta_{ij}, kk}$。唯一达到权重 $\Delta_{ij}$ 的非恒等置换为 $2$-循环 $(i,j)$，其关于 $Y_0$ 的 $2$ 次齐次项为 $Y_{0, ij} Y_{0, ji}$，无任何项可与之抵消，故 $Y_{0, ij} Y_{0, ji} \equiv 0$。由多项式环无零因子即得 $Y_{0, ij} \equiv 0$ 或 $Y_{0, ji} \equiv 0$。
-  \item \textbf{$t^{\Delta_{ijk}}$ 阶（$\Delta_{ijk} = w_{ij}+w_{jk}+w_{ki} \in (3M, 3M + M/4)$）}：$\sigma = \mathrm{id}$ 的 $3$ 次项最低阶 $\ge 6M$，任何 $2$-循环乘以对角微扰产生的 $3$ 次项最低阶 $\ge 2M + (2M+1) = 4M + 1 > \Delta_{ijk}$。因此 $3$-循环 $(i,j,k)$ 贡献的 $3$ 次齐次项 $Y_{0, ij} Y_{0, jk} Y_{0, ki}$ 无处抵消，迫使 $Y_{0, ij} Y_{0, jk} Y_{0, ki} \equiv 0$。
-\end{itemize}
-由 (1) 与 (2)，$W_0$ 支撑在至多 $\binom{n}{2}$ 个坐标上，故 $\dim_{\mathbb{C}} W_0 \le \binom{n}{2}$。
-\end{proof}
-
-\begin{remark}[唯一最优匹配的天花板]
-定理~\ref{thm:tropical-cycles}~同时揭示了“唯一最优匹配”热带退化的精确边界：当 $\sigma = \mathrm{id}$ 唯一达到最小权重时，严格上三角空间 $\mathfrak{u}_n$ 的每个非恒等环都至少经过一条下三角零边，从而自动通过全部初始循环检验，矛盾被推迟至高阶非线性微扰。要以热带初始形式压破 $\binom{n}{2}$，权重矩阵必须取在多重最优匹配骨架（如 $3$-正则循环图）上。
-\end{remark}
 
 \subsection{关联簇反投影、余子式杀手定理与压缩的秩-\texorpdfstring{$1$}{1} 分解}
 
@@ -1077,7 +1049,7 @@ $6$ & $15$ & $315$ & $91$ & $224$ & $76$ \\
 
 \section{Lean 4 形式化认证架构与展望}
 
-本文第~2--5~节与第~6.2~节中关于模~$4$~线性化、Fano 切空间、$n=3,4$~幸存性、$n \ge 5$~模~$4$/$\QQ_2$/$\mathbb{R}$/$e=2$~阻断及任意域块嵌入下降的核心定理，第~6.3--6.4~节的加权 Fermat $N/3$、$N/(2m)$ 与全阶统一 $N/k$ 极化界（含从第一性原理自包含证明的 Mirandola--Z\'emor Schur 积 Kneser 定理）及零求解器复数域 $n \ge 11$ 主定理，以及第~7~节全部纯代数结构障碍定理、分层代数与 $e=2$ 多项式对偶证书（\texttt{AlgebraicCertificates}、\texttt{E2DualCertificates}），外加实数域 $n = 4$ 无条件线性塌缩与全阶 $J_n$ 精确维数定理（\texttt{RealLinearCollapseN4}、\texttt{RealJnExactDim}），均已在 Lean 4（\texttt{v4.36.0} + Mathlib \cite{deMouraUllrich2021,Mathlib2020}）中完成端到端机器认证（第~6.1~节与第~7.4~节另给出可复现的 $56$ 胞腔与 $126$ 胞腔 F4 认证脚本）。全部 $14$ 个核心模块（共 $17{,}534$ 行，连同 $14$ 行顶层入口 \texttt{PermSlices.lean} 共计 $17{,}548$ 行）均严格遵循纯内核验证原则：零 \texttt{sorry}、零 \texttt{native\_decide}、零自定义宏或公理，具体模块汇总见表~\ref{tab:lean}。
+本文第~2--5~节与第~6.2~节中关于模~$4$~线性化、Fano 切空间、$n=3,4$~幸存性、$n \ge 5$~模~$4$/$\QQ_2$/$\mathbb{R}$/$e=2$~阻断及任意域块嵌入下降的核心定理，第~6.3--6.4~节的加权 Fermat $N/3$、$N/(2m)$ 与全阶统一 $N/k$ 极化界（含从第一性原理自包含证明的 Mirandola--Z\'emor Schur 积 Kneser 定理）及零求解器复数域 $n \ge 11$ 主定理，以及第~7~节全部纯代数结构障碍定理、分层代数与 $e=2$ 多项式对偶证书（\texttt{AlgebraicCertificates}、\texttt{E2DualCertificates}），外加实数域 $n = 4$ 无条件线性塌缩与全阶 $J_n$ 精确维数定理（\texttt{RealLinearCollapseN4}、\texttt{RealJnExactDim}），均已在 Lean 4（\texttt{v4.36.0} + Mathlib \cite{deMouraUllrich2021,Mathlib2020}）中完成端到端机器认证（第~6.1~节与第~7.3~节另给出可复现的 $56$ 胞腔与 $126$ 胞腔 F4 认证脚本）。全部 $14$ 个核心模块（共 $17{,}534$ 行，连同 $14$ 行顶层入口 \texttt{PermSlices.lean} 共计 $17{,}548$ 行）均严格遵循纯内核验证原则：零 \texttt{sorry}、零 \texttt{native\_decide}、零自定义宏或公理，具体模块汇总见表~\ref{tab:lean}。
 
 \begin{table}[H]
 \centering

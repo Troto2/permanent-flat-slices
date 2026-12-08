@@ -729,7 +729,7 @@ By the inclusion--exclusion identity $\sum_{S \subseteq [r]} (-1)^{r - |S|} (\su
 \end{proof}
 
 
-\section{Structural Obstructions Toward Linear Collapse: Two-Row Exactness, Tropical Cycle-Killing, and Cofactor Back-Projection}\label{sec:structural-obstructions-en}
+\section{Structural Obstructions Toward Linear Collapse: Two-Row Exactness and Cofactor Back-Projection}\label{sec:structural-obstructions-en}
 
 Section~\ref{sec:complex-n11-en} breaks the $\binom{n}{2}$ barrier over $\mathbb{C}$ for all $n \ge 3$. By parameter counting, the expected fiber dimension of $d$-dimensional flat slices through a generic $A_0 \in M_n(\mathbb{C})$ in $\mathrm{Gr}(d, n^2)$ is $d(n^2 - d) - \bigl(\binom{n+d}{d} - 1\bigr)$, which is already negative for $n \ge 4$ and $d \ge 4$. Consequently, any slice surviving at dimension $n - 1$ over a generic base point must arise from structural degeneracy or support compression. In this section we establish unconditional structural obstruction theorems and exact real-field dimension theorems valid for all $n$, splitting the Linear Collapse Conjecture cleanly into compressed, non-compressed, and real-field fronts.
 
@@ -762,34 +762,6 @@ Set $r := \operatorname{corank}(M_{ij})$. The symmetric block matrix $\widetilde
 
 Conversely, because $c_i \in \operatorname{im}(M_{ij}) = \ker(M_{ij}^T)^\perp$ and $c_j \in \operatorname{im}(M_{ij}^T) = \ker(M_{ij})^\perp$, both $Q_1$ and $Q_2$ descend to the quotient $\bigl(\mathbb{C}^n / \ker(M_{ij}^T)\bigr) \times \bigl(\mathbb{C}^n / \ker(M_{ij})\bigr)$, where the induced matrix $\overline{M}_{ij}$ is invertible and satisfies $\bar{c}_i^T \overline{M}_{ij}^{-T} \bar{c}_j = \per_n(A_0) \neq 0$. If an $(n+r)$-dimensional $Q_2$-isotropic subspace lay inside $\{Q_1 = 0\}$, its quotient image would be a maximal isotropic subspace of the induced non-degenerate form contained in $\{\overline{Q}_1 = 0\}$, forcing $(\bar{c}_i, \bar{c}_j)$ to be isotropic for the dual form $\bigl(\begin{smallmatrix} 0 & \overline{M}_{ij}^{-T} \\ \overline{M}_{ij}^{-1} & 0 \end{smallmatrix}\bigr)$, i.e., $\bar{c}_i^T \overline{M}_{ij}^{-T} \bar{c}_j = 0$, contradicting $\per_n(A_0) \neq 0$. Thus $d_{\max}^{(i,j)}(A_0) = n - 1 + r$.
 \end{proof}
-
-\subsection{Tropical Valuation Scaling and the \texorpdfstring{$2/3$}{2/3}-Cycle-Killing Theorem}
-
-Over the non-Archimedean Laurent series field $K = \mathbb{C}((t))$, choosing a tropical base point with zero diagonal weights and clustered off-diagonal weights forces the initial support digraph of any flat slice to be free of short directed cycles.
-
-\begin{theorem}[Tropical $2/3$-cycle-killing theorem]\label{thm:tropical-cycles-en}
-Let $n \ge 3$ and $M > \binom{n}{2}$ be a sufficiently large integer. Choose a weight matrix $w \in \ZZ_{\ge 0}^{n \times n}$ with $w_{ii} = 0$ and off-diagonal entries $w_{ij} = M + \varepsilon_{ij}$ ($0 < \varepsilon_{ij} \ll M$) such that all $\binom{n}{2}$ weights of $2$-cycles $w_{ij} + w_{ji}$ are pairwise distinct in $(2M, 2M + \frac{M}{4})$ and all $2\binom{n}{3}$ weights of $3$-cycles $w_{ij} + w_{jk} + w_{ki}$ are pairwise distinct in $(3M, 3M + \frac{M}{4})$. Set $(A_0(t))_{ij} = t^{w_{ij}} \in M_n(K)$. If $W(t) \subset M_n(K)$ is a $d$-dimensional flat slice through $A_0(t)$, rescale coordinates by $X_{ij}(t) = t^{w_{ij}} Y_{ij}(t)$ and let $W_0 = \operatorname{in}_0(Y(t)) \subset M_n(\mathbb{C})$ ($\dim_{\mathbb{C}} W_0 = d$) be the $t = 0$ specialization of a $\mathbb{C}[[t]]$-saturated basis of $Y(t)$. Then identically on $W_0$:
-\begin{enumerate}
-  \item $Y_{0, ii} \equiv 0$ for all $1 \le i \le n$;
-  \item $Y_{0, ij} Y_{0, ji} \equiv 0$ for all $i \neq j$, so the support digraph $G(W_0) = \{(i, j) : Y_{0, ij} \not\equiv 0\}$ contains no $2$-cycles;
-  \item $Y_{0, ij} Y_{0, jk} Y_{0, ki} \equiv 0$ for all distinct $i, j, k$, so $G(W_0)$ contains no $3$-cycles.
-\end{enumerate}
-In particular, $\dim_K W(t) = \dim_{\mathbb{C}} W_0 \le \binom{n}{2}$.
-\end{theorem}
-
-\begin{proof}
-Expanding $Y(t) = Y_0 + t Y_1 + t^2 Y_2 + \dots$ in $\per_n(A_0(t) + X(t)) = \per_n(A_0(t))$, each permutation $\sigma \in S_n$ contributes $t^{w(\sigma)} \prod_{i=1}^n (1 + Y_{i, \sigma(i)}(t))$ with $w(\sigma) = \sum_i w_{i, \sigma(i)}$.
-\begin{itemize}
-  \item \textbf{Order $t^0$}: the unique minimum-weight permutation is $\sigma = \mathrm{id}$ ($w(\mathrm{id}) = 0$), yielding $\prod_{i=1}^n (1 + Y_{0, ii}) \equiv 1$, hence $Y_{0, ii} \equiv 0$ for all $i$. Since no non-identity permutation appears before order $t^{2M+1}$, comparing linear terms in $Y_0$ inductively forces $Y_{m, ii} \equiv 0$ for all $1 \le m \le 2M$.
-  \item \textbf{Order $t^{\Delta_{ij}}$ ($\Delta_{ij} = w_{ij} + w_{ji} \in (2M, 2M + M/4)$)}: any product of two diagonal perturbations $Y_{m, aa} Y_{m', bb}$ from $\sigma = \mathrm{id}$ has $t$-order at least $2(2M+1) = 4M + 2 > \Delta_{ij}$, so $\sigma = \mathrm{id}$ contributes only the linear term $\sum_k Y_{\Delta_{ij}, kk}$ at order $t^{\Delta_{ij}}$. The unique non-identity permutation of weight $\Delta_{ij}$ is the transposition $(i, j)$, whose quadratic term in $Y_0$ is $Y_{0, ij} Y_{0, ji}$; it cannot cancel, forcing $Y_{0, ij} Y_{0, ji} \equiv 0$. Since the polynomial ring is an integral domain, $Y_{0, ij} \equiv 0$ or $Y_{0, ji} \equiv 0$.
-  \item \textbf{Order $t^{\Delta_{ijk}}$ ($\Delta_{ijk} = w_{ij} + w_{jk} + w_{ki} \in (3M, 3M + M/4)$)}: cubic terms from $\sigma = \mathrm{id}$ have order $\ge 6M$, and cubic terms from any $2$-cycle multiplied by a diagonal perturbation have order $\ge 2M + (2M+1) = 4M + 1 > \Delta_{ijk}$. Thus the cubic term $Y_{0, ij} Y_{0, jk} Y_{0, ki}$ from the $3$-cycle $(i, j, k)$ is unopposed, forcing $Y_{0, ij} Y_{0, jk} Y_{0, ki} \equiv 0$.
-\end{itemize}
-By (1) and (2), $W_0$ is supported on at most $\binom{n}{2}$ coordinates, so $\dim_{\mathbb{C}} W_0 \le \binom{n}{2}$.
-\end{proof}
-
-\begin{remark}[Ceiling of unique-matching tropicalization]
-Theorem~\ref{thm:tropical-cycles-en} also identifies the exact barrier of unique-minimum-matching tropicalization: whenever $\sigma = \mathrm{id}$ is the unique optimal matching, every non-identity cycle passes through at least one strictly lower-triangular edge, so $\un$ trivially satisfies all initial cycle constraints and obstructions are deferred to higher-order nonlinear perturbations. Breaking $\binom{n}{2}$ at initial order requires a multi-matching tropical skeleton (such as a $3$-regular circulant graph).
-\end{remark}
 
 \subsection{Incidence Back-Projection, Cofactor Killers, and Rank-\texorpdfstring{$1$}{1} Factorization of Compressions}
 
@@ -1026,7 +998,7 @@ By Proposition~\ref{prop:Jn-RS-lower-en}, the Reed--Solomon family $W_{\mathrm{R
 
 \section{Lean 4 Formalization Architecture and Outlook}
 
-The theorems on mod-$4$ linearization, Fano tangent spaces, $n = 3, 4$ survival, $n \ge 5$ mod-$4$/$\QQ_2$/$\mathbb{R}$/$e=2$ obstructions, arbitrary-field block-embedding descent (Sections~2--5 and~6.2), the weighted Fermat $N/3$, $N/(2m)$, and unified arbitrary-degree $N/k$ polarization bounds together with a from-scratch proof of the Mirandola--Z\'emor Schur-product Kneser theorem and the solver-free complex $n \ge 11$ theorem at $J_n$ (Sections~6.3--6.4), the pure-algebraic structural obstruction theorems of Section~7, the layered algebraic and $e=2$ polynomial dual certificates (\texttt{AlgebraicCertificates}, \texttt{E2DualCertificates}), and the exact real-field dimension theorems (\texttt{RealLinearCollapseN4}, \texttt{RealJnExactDim}; while Sections~6.1 and~7.4 provide reproducible $56$-cell and $126$-cell F4 certificates) have been formally certified in Lean 4 (\texttt{v4.36.0} + Mathlib \cite{deMouraUllrich2021,Mathlib2020}) across fourteen core modules ($17{,}534$ lines, plus the $14$-line umbrella file \texttt{PermSlices.lean}, totaling $17{,}548$ lines) with zero \texttt{sorry}, zero \texttt{native\_decide}, zero errors, and zero linter warnings (Table~\ref{tab:lean-en}).
+The theorems on mod-$4$ linearization, Fano tangent spaces, $n = 3, 4$ survival, $n \ge 5$ mod-$4$/$\QQ_2$/$\mathbb{R}$/$e=2$ obstructions, arbitrary-field block-embedding descent (Sections~2--5 and~6.2), the weighted Fermat $N/3$, $N/(2m)$, and unified arbitrary-degree $N/k$ polarization bounds together with a from-scratch proof of the Mirandola--Z\'emor Schur-product Kneser theorem and the solver-free complex $n \ge 11$ theorem at $J_n$ (Sections~6.3--6.4), the pure-algebraic structural obstruction theorems of Section~7, the layered algebraic and $e=2$ polynomial dual certificates (\texttt{AlgebraicCertificates}, \texttt{E2DualCertificates}), and the exact real-field dimension theorems (\texttt{RealLinearCollapseN4}, \texttt{RealJnExactDim}; while Sections~6.1 and~7.3 provide reproducible $56$-cell and $126$-cell F4 certificates) have been formally certified in Lean 4 (\texttt{v4.36.0} + Mathlib \cite{deMouraUllrich2021,Mathlib2020}) across fourteen core modules ($17{,}534$ lines, plus the $14$-line umbrella file \texttt{PermSlices.lean}, totaling $17{,}548$ lines) with zero \texttt{sorry}, zero \texttt{native\_decide}, zero errors, and zero linter warnings (Table~\ref{tab:lean-en}).
 
 \begin{table}[H]
 \centering
