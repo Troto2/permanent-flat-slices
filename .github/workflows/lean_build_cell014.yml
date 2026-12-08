@@ -41,7 +41,7 @@ jobs:
         run: lake exe cache get || true
 
       - name: Build ${{ matrix.name }}
-        run: taskset -c 0,1 lake build "${{ matrix.target }}"
+        run: taskset -c 0 lake build "${{ matrix.target }}"
 
   finalize:
     name: Cell014 top-level
@@ -81,4 +81,4 @@ jobs:
         run: lake exe cache get || true
 
       - name: Build Cell014 top-level
-        run: taskset -c 0,1 lake build PermSlices.DagCerts.Cell014.N3F103Dag_014:olean
+        run: taskset -c 0 lake build PermSlices.DagCerts.Cell014.N3F103Dag_014:olean
