@@ -24,4 +24,5 @@ jobs:
         run: lake exe cache get
 
       - name: Build PermSlices (low-memory single-core)
-        run: lake build -j 1 PermSlices
+        run: lake build PermSlices
+
