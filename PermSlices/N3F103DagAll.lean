@@ -1,9 +1,9 @@
 import PermSlices.N3F103DagCore
-import PermSlices.N3F103Dag_024
-import PermSlices.N3F103Dag_034
-import PermSlices.N3F103Dag_016
-import PermSlices.N3F103Dag_023
-import PermSlices.N3F103Dag_015
+import PermSlices.DagCerts.Cell024.N3F103Dag_024
+import PermSlices.DagCerts.Cell034.N3F103Dag_034
+import PermSlices.DagCerts.Cell016.N3F103Dag_016
+import PermSlices.DagCerts.Cell023.N3F103Dag_023
+import PermSlices.DagCerts.Cell015.N3F103Dag_015
 
 /-!
 # `PermSlices.N3F103DagAll`: Unified Entry Point for Multi-Stage Macaulay DAG Cell Certificates (`n = 3, 𝔽₁₀₃`)
@@ -20,7 +20,7 @@ Currently unified & compiled:
 - `cell_034_unsat` (`034`: factor split `b0` + `b1`)
 
 Once the remaining `013` and `014` compute shards finish building, add
-`import PermSlices.N3F103Dag_013` and `import PermSlices.N3F103Dag_014` here to expose
+`import PermSlices.DagCerts.Cell013.N3F103Dag_013` and `import PermSlices.DagCerts.Cell014.N3F103Dag_014` here to expose
 all 7 big cells from this single module.
 -/
 

@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       target:
-        description: "Single Lake target to build (e.g. PermSlices.N3F103Dag_023_s1_0:olean)"
+        description: "Single Lake target to build (e.g. PermSlices.DagCerts.Cell023.N3F103Dag_023_s1_0:olean)"
         required: true
-        default: "PermSlices.N3F103Dag_023_s1_0:olean"
+        default: "PermSlices.DagCerts.Cell023.N3F103Dag_023_s1_0:olean"
 
 jobs:
   build_single_olean:
@@ -41,6 +41,6 @@ jobs:
         run: |
           echo "=== .olean size ==="
           du -sh .lake/build/lib/lean/PermSlices || true
-          ls -lhS .lake/build/lib/lean/PermSlices/N3F103Dag_*.olean 2>/dev/null | head -n 10 || true
+          find .lake/build/lib/lean/PermSlices/DagCerts -name '*.olean' -exec ls -lhS {} + 2>/dev/null | head -n 10 || true
           echo "=== C IR size (should be minimal/zero) ==="
           du -sh .lake/build/ir/PermSlices 2>/dev/null || echo "No IR directory generated"
