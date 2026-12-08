@@ -3,10 +3,10 @@ name: Lean 4 Multi-Cell DAG Build
 on:
   workflow_dispatch:
     inputs:
-      jobs:
-        description: "Parallel Lake workers per cell runner (default: 2)"
+      threads:
+        description: "Max Lean/Lake worker threads per runner (default: 3)"
         required: false
-        default: "2"
+        default: "3"
 
 jobs:
   build_dag_cells:
@@ -52,9 +52,11 @@ jobs:
         run: lake exe cache get || true
 
       - name: Build ${{ matrix.cell }} (olean only, skip C IR)
+        env:
+          LEAN_NUM_THREADS: ${{ inputs.threads || '3' }}
         run: |
-          echo "Building ${{ matrix.target }} with -j ${{ inputs.jobs || '2' }}..."
-          /usr/bin/time -v lake build -j "${{ inputs.jobs || '2' }}" "${{ matrix.target }}"
+          echo "Building ${{ matrix.target }} (LEAN_NUM_THREADS=$LEAN_NUM_THREADS)..."
+          /usr/bin/time -v lake build "${{ matrix.target }}"
 
       - name: Report olean disk footprint
         run: |
