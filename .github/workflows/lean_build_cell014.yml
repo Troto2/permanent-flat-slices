@@ -1,0 +1,84 @@
+name: Lean 4 Cell014 Three-Way Build
+
+on:
+  workflow_dispatch:
+
+jobs:
+  branch:
+    name: Cell014 ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          - name: b0
+            target: PermSlices.DagCerts.Cell014.N3F103Dag_014_b0_sub:olean
+          - name: b10
+            target: PermSlices.DagCerts.Cell014.N3F103Dag_014_b10_sub:olean
+          - name: b11
+            target: PermSlices.DagCerts.Cell014.N3F103Dag_014_b11_sub:olean
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install elan
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+
+      - name: Restore build cache
+        uses: actions/cache@v4
+        with:
+          path: .lake/build
+          key: lean-c14-${{ matrix.name }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'PermSlices/DagCerts/Cell014/**') }}
+          restore-keys: |
+            lean-c14-${{ matrix.name }}-
+            lean-c14-
+          save-always: true
+
+      - name: Fetch Mathlib cache
+        run: lake exe cache get || true
+
+      - name: Build ${{ matrix.name }}
+        run: taskset -c 0,1 lake build "${{ matrix.target }}"
+
+  finalize:
+    name: Cell014 top-level
+    needs: branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install elan
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+
+      - name: Restore b0 cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .lake/build
+          key: lean-c14-b0-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'PermSlices/DagCerts/Cell014/**') }}
+          restore-keys: lean-c14-b0-
+
+      - name: Restore b10 cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .lake/build
+          key: lean-c14-b10-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'PermSlices/DagCerts/Cell014/**') }}
+          restore-keys: lean-c14-b10-
+
+      - name: Restore b11 cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .lake/build
+          key: lean-c14-b11-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'PermSlices/DagCerts/Cell014/**') }}
+          restore-keys: lean-c14-b11-
+
+      - name: Fetch Mathlib cache
+        run: lake exe cache get || true
+
+      - name: Build Cell014 top-level
+        run: taskset -c 0,1 lake build PermSlices.DagCerts.Cell014.N3F103Dag_014:olean
