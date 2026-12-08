@@ -3,50 +3,24 @@ name: Lean 4 Multi-Cell DAG Build
 on:
   workflow_dispatch:
     inputs:
-      cell_filter:
-        description: "Which cells to build: all, heavy (Cell013+Cell014), or a specific cell (e.g. Cell014)"
-        required: false
-        default: "all"
+      cell:
+        description: "Cell name (e.g. Cell014)"
+        required: true
+        default: "Cell014"
+      target:
+        description: "Lake target to build (e.g. PermSlices.DagCerts.Cell014.N3F103Dag_014:olean)"
+        required: true
+        default: "PermSlices.DagCerts.Cell014.N3F103Dag_014:olean"
       cpuset:
         description: "CPU cores for taskset to cap Lake parallel workers (default: 0,1 = max 2 workers)"
         required: false
         default: "0,1"
 
 jobs:
-  build_dag_cells:
-    name: Build ${{ matrix.cell }}
+  build_dag_cell:
+    name: Build ${{ inputs.cell }}
     runs-on: ubuntu-latest
     timeout-minutes: 180
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - cell: Cell024
-            target: PermSlices.DagCerts.Cell024.N3F103Dag_024:olean
-            heavy: false
-          - cell: Cell034
-            target: PermSlices.DagCerts.Cell034.N3F103Dag_034:olean
-            heavy: false
-          - cell: Cell016
-            target: PermSlices.DagCerts.Cell016.N3F103Dag_016:olean
-            heavy: false
-          - cell: Cell023
-            target: PermSlices.DagCerts.Cell023.N3F103Dag_023:olean
-            heavy: false
-          - cell: Cell015
-            target: PermSlices.DagCerts.Cell015.N3F103Dag_015:olean
-            heavy: false
-          - cell: Cell013
-            target: PermSlices.DagCerts.Cell013.N3F103Dag_013:olean
-            heavy: true
-          - cell: Cell014
-            target: PermSlices.DagCerts.Cell014.N3F103Dag_014:olean
-            heavy: true
-    if: >-
-      inputs.cell_filter == 'all' ||
-      inputs.cell_filter == '' ||
-      inputs.cell_filter == matrix.cell ||
-      (inputs.cell_filter == 'heavy' && matrix.heavy)
     steps:
       - uses: actions/checkout@v4
 
@@ -55,27 +29,27 @@ jobs:
           curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> $GITHUB_PATH
 
-      - name: Cache .lake/build (${{ matrix.cell }})
+      - name: Cache .lake/build (${{ inputs.cell }})
         uses: actions/cache@v4
         with:
           path: .lake/build
-          key: lean-olean-${{ matrix.cell }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', format('PermSlices/DagCerts/{0}/**', matrix.cell)) }}
+          key: lean-olean-${{ inputs.cell }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', format('PermSlices/DagCerts/{0}/**', inputs.cell)) }}
           restore-keys: |
-            lean-olean-${{ matrix.cell }}-
+            lean-olean-${{ inputs.cell }}-
             lean-olean-
 
       - name: Fetch Mathlib olean cache
         run: lake exe cache get || true
 
-      - name: Build ${{ matrix.cell }} (olean only, capped to 2 workers via taskset)
+      - name: Build ${{ inputs.cell }} (olean only, capped to 2 workers via taskset)
         run: |
           CPUSET="${{ inputs.cpuset || '0,1' }}"
-          echo "Building ${{ matrix.target }} with taskset -c $CPUSET..."
-          /usr/bin/time -v taskset -c "$CPUSET" lake build "${{ matrix.target }}"
+          echo "Building ${{ inputs.target }} with taskset -c $CPUSET..."
+          /usr/bin/time -v taskset -c "$CPUSET" lake build "${{ inputs.target }}"
 
       - name: Report olean disk footprint
         run: |
-          echo "=== ${{ matrix.cell }} .olean size ==="
-          du -sh ".lake/build/lib/lean/PermSlices/DagCerts/${{ matrix.cell }}" 2>/dev/null || true
+          echo "=== ${{ inputs.cell }} .olean size ==="
+          du -sh ".lake/build/lib/lean/PermSlices/DagCerts/${{ inputs.cell }}" 2>/dev/null || true
           echo "=== C IR size (should be minimal/zero) ==="
-          du -sh ".lake/build/ir/PermSlices/DagCerts/${{ matrix.cell }}" 2>/dev/null || echo "No IR directory generated"
+          du -sh ".lake/build/ir/PermSlices/DagCerts/${{ inputs.cell }}" 2>/dev/null || echo "No IR directory generated"
