@@ -1,18 +1,36 @@
-name: Lean 4 Single-Target olean Build
+name: Lean 4 Multi-Cell DAG Build
 
 on:
   workflow_dispatch:
     inputs:
-      target:
-        description: "Single Lake target to build (e.g. PermSlices.DagCerts.Cell023.N3F103Dag_023_s1_0:olean)"
-        required: true
-        default: "PermSlices.DagCerts.Cell023.N3F103Dag_023_s1_0:olean"
+      jobs:
+        description: "Parallel Lake workers per cell runner (default: 2)"
+        required: false
+        default: "2"
 
 jobs:
-  build_single_olean:
-    name: Build Single Target (${{ inputs.target }})
+  build_dag_cells:
+    name: Build ${{ matrix.cell }}
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - cell: Cell024
+            target: PermSlices.DagCerts.Cell024.N3F103Dag_024:olean
+          - cell: Cell034
+            target: PermSlices.DagCerts.Cell034.N3F103Dag_034:olean
+          - cell: Cell016
+            target: PermSlices.DagCerts.Cell016.N3F103Dag_016:olean
+          - cell: Cell023
+            target: PermSlices.DagCerts.Cell023.N3F103Dag_023:olean
+          - cell: Cell015
+            target: PermSlices.DagCerts.Cell015.N3F103Dag_015:olean
+          - cell: Cell013
+            target: PermSlices.DagCerts.Cell013.N3F103Dag_013:olean
+          - cell: Cell014
+            target: PermSlices.DagCerts.Cell014.N3F103Dag_014:olean
     steps:
       - uses: actions/checkout@v4
 
@@ -21,26 +39,26 @@ jobs:
           curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> $GITHUB_PATH
 
-      - name: Cache .lake/build
+      - name: Cache .lake/build (${{ matrix.cell }})
         uses: actions/cache@v4
         with:
           path: .lake/build
-          key: lean-olean-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}
+          key: lean-olean-${{ matrix.cell }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', format('PermSlices/DagCerts/{0}/**', matrix.cell)) }}
           restore-keys: |
+            lean-olean-${{ matrix.cell }}-
             lean-olean-
 
       - name: Fetch Mathlib olean cache
         run: lake exe cache get || true
 
-      - name: Build single target (olean only, skip C IR)
+      - name: Build ${{ matrix.cell }} (olean only, skip C IR)
         run: |
-          echo "Building ${{ inputs.target }}..."
-          /usr/bin/time -v lake build -j 2 "${{ inputs.target }}" 2>&1 | tail -n 30
+          echo "Building ${{ matrix.target }} with -j ${{ inputs.jobs || '2' }}..."
+          /usr/bin/time -v lake build -j "${{ inputs.jobs || '2' }}" "${{ matrix.target }}"
 
-      - name: Report olean vs C IR disk footprint
+      - name: Report olean disk footprint
         run: |
-          echo "=== .olean size ==="
-          du -sh .lake/build/lib/lean/PermSlices || true
-          find .lake/build/lib/lean/PermSlices/DagCerts -name '*.olean' -exec ls -lhS {} + 2>/dev/null | head -n 10 || true
+          echo "=== ${{ matrix.cell }} .olean size ==="
+          du -sh ".lake/build/lib/lean/PermSlices/DagCerts/${{ matrix.cell }}" 2>/dev/null || true
           echo "=== C IR size (should be minimal/zero) ==="
-          du -sh .lake/build/ir/PermSlices 2>/dev/null || echo "No IR directory generated"
+          du -sh ".lake/build/ir/PermSlices/DagCerts/${{ matrix.cell }}" 2>/dev/null || echo "No IR directory generated"

@@ -27,6 +27,8 @@ all 7 big cells from this single module.
 namespace PermSlices.N3F103DagAll
 
 open PermSlices.N3F103Certificates PermSlices.N3F103DagCore
+open PermSlices.DagCerts.Cell015 PermSlices.DagCerts.Cell016 PermSlices.DagCerts.Cell023
+open PermSlices.DagCerts.Cell024 PermSlices.DagCerts.Cell034
 
 /-- Unified list of the 5 currently built big-cell polynomial systems. -/
 def allBuiltDagSystems : List (String × List Poly103) := [
