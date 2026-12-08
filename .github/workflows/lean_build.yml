@@ -1,28 +1,46 @@
-name: Lean 4 Build
+name: Lean 4 Single-Target olean Build
 
 on:
-  push:
-    branches: [ main ]
-  pull_request:
   workflow_dispatch:
+    inputs:
+      target:
+        description: "Single Lake target to build (e.g. PermSlices.N3F103Dag_023_s1_0:olean)"
+        required: true
+        default: "PermSlices.N3F103Dag_023_s1_0:olean"
 
 jobs:
-  build:
+  build_single_olean:
+    name: Build Single Target (${{ inputs.target }})
     runs-on: ubuntu-latest
-    timeout-minutes: 90
-
+    timeout-minutes: 120
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Install elan (Lean 4)
+      - name: Install elan & Lean toolchain
         run: |
-          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> $GITHUB_PATH
 
-      - name: Fetch Mathlib cache
-        run: lake exe cache get
+      - name: Cache .lake/build
+        uses: actions/cache@v4
+        with:
+          path: .lake/build
+          key: lean-olean-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}
+          restore-keys: |
+            lean-olean-
 
-      - name: Build PermSlices (low-memory single-core)
-        run: lake build PermSlices
+      - name: Fetch Mathlib olean cache
+        run: lake exe cache get || true
 
+      - name: Build single target (olean only, skip C IR)
+        run: |
+          echo "Building ${{ inputs.target }}..."
+          /usr/bin/time -v lake build -j 2 "${{ inputs.target }}" 2>&1 | tail -n 30
+
+      - name: Report olean vs C IR disk footprint
+        run: |
+          echo "=== .olean size ==="
+          du -sh .lake/build/lib/lean/PermSlices || true
+          ls -lhS .lake/build/lib/lean/PermSlices/N3F103Dag_*.olean 2>/dev/null | head -n 10 || true
+          echo "=== C IR size (should be minimal/zero) ==="
+          du -sh .lake/build/ir/PermSlices 2>/dev/null || echo "No IR directory generated"

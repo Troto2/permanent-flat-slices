@@ -12,3 +12,10 @@ import PermSlices.AlgebraicCertificates
 import PermSlices.E2DualCertificates
 import PermSlices.RealLinearCollapseN4
 import PermSlices.RealJnExactDim
+import PermSlices.F3AndCremonaRigidity
+import PermSlices.N3F103Certificates
+import PermSlices.N3F103Certs2A
+import PermSlices.N3F103Certs2B
+import PermSlices.N3F103Certs2C
+import PermSlices.N3F103DagCore
+import PermSlices.N3F103DagAll

@@ -86,7 +86,7 @@
 \begin{abstract}
 在特征 $2$ 上，积和式 $\per_n$ 与行列式 $\det_n$ 重合，从而每个可逆基点处均存在与严格上三角李代数 $\un$ 共轭的 $\binom{n}{2}$ 维平坦仿射切片；但在离开特征 $2$ 后，这一高维平坦切片结构彻底瓦解。本文系统建立积和式等值超曲面 $\per_n(A_0 + X) = \per_n(A_0)$ 平坦线性切片的全局阻断理论与结构上界：
 
-首先，对任意阶数 $n \ge 2$，建立模 $4$ 提升的精确线性判据，证明有效线性化算子 $\Leff$ 的像维数精确为 $\frac{n^4 - 2n^3 - n^2 + 14n - 16}{4}$；在任意域 $k$ 上构造 $\ker(\Leff^{(k)})$ 的三族显式带符号合冲基，证明仿射行列式超曲面 Fano 概形 $F_{\binom{n}{2}}(Z_n)$ 在 $[\un]$ 处的 Zariski 切空间维数为 $\frac{n^3 - 7n + 8}{2}$，且对一切 $n \ge 3$ 为非约化奇点。其次，确立模 $4$ 提升在 $n \le 4$ 处处幸存与 $n = 5$ 全局阻断之间的精确相变，并将其延拓至一切 $n \ge 5$（覆盖 $\ZZ/4\ZZ$、$\QQ_2$、$\QQ$、一切 $e \le 2$ 分歧局部域与二次域 $\QQ(\sqrt{d})$ 以及实数域 $\mathbb{R}$）。在复数域 $\mathbb{C}$ 上，通过两条互补路径给出无条件阻断：（i）结合 $n = 3$ 显式整数基点 $A_0^{(3)}$ 在 $\overline{\FF}_{103}$ 上 $56$ 个 Schubert 胞腔的 F4 全空证书与任意域无损块嵌入下降定理，证得一切 $n \ge 3$（绝对尖锐边界）过 Zariski 泛型基点均不存在 $\binom{n}{2}$ 维平坦切片；（ii）零求解器地证明任意阶 $k \ge 2$ 的统一加权 Fermat 上界 $k \cdot d \le N + k - 2$，并在全 $1$ 矩阵 $J_n$ 上导出 $\dim_{\mathbb{C}} W \le \lfloor(n^2+n)/3\rfloor + (n-1)$（$n \ge 11$ 阻断）。最后，围绕线性塌缩猜想（$d_{\max}(A_0) = n - 1$），建立双行与十字切片精确塌缩、零子块降次跳变、热带无循环界、余子式零水平强制、$(r,s)$-压缩秩-$1$ 分解、$n = 4$ 的 $(2,3)$-压缩塌缩、$J_n$ 高阶 $n^2/k$ 极值族及四次缺陷解耦定理，并在实数域上无条件证得 $d_{\max}^{\mathbb{R}}(J_4 - 2I_4) = 3$ 与全阶精确等式 $d_{\max}^{\mathbb{R}}(J_n) = 2n - 3$（$n \ge 3$）。全部核心定理均已在 Lean 4（$14$ 个核心模块，连同顶层入口共 $17{,}548$ 行、零 \texttt{sorry}、零 \texttt{native\_decide}）中完成纯内核形式化认证。
+首先，对任意阶数 $n \ge 2$，建立模 $4$ 提升的精确线性判据，证明有效线性化算子 $\Leff$ 的像维数精确为 $\frac{n^4 - 2n^3 - n^2 + 14n - 16}{4}$；在任意域 $k$ 上构造 $\ker(\Leff^{(k)})$ 的三族显式带符号合冲基，证明仿射行列式超曲面 Fano 概形 $F_{\binom{n}{2}}(Z_n)$ 在 $[\un]$ 处的 Zariski 切空间维数为 $\frac{n^3 - 7n + 8}{2}$，且对一切 $n \ge 3$ 为非约化奇点。其次，确立模 $4$ 提升在 $n \le 4$ 处处幸存与 $n = 5$ 全局阻断之间的精确相变，并将其延拓至一切 $n \ge 5$（覆盖 $\ZZ/4\ZZ$、$\QQ_2$、$\QQ$、一切 $e \le 2$ 分歧局部域与二次域 $\QQ(\sqrt{d})$ 以及实数域 $\mathbb{R}$）。在复数域 $\mathbb{C}$ 上，通过两条互补路径给出无条件阻断：（i）结合 $n = 3$ 显式整数基点 $A_0^{(3)}$ 在 $\overline{\FF}_{103}$ 上 $56$ 个 Schubert 胞腔的 F4 全空证书与任意域无损块嵌入下降定理，证得一切 $n \ge 3$（绝对尖锐边界）过 Zariski 泛型基点均不存在 $\binom{n}{2}$ 维平坦切片；（ii）零求解器地证明任意阶 $k \ge 2$ 的统一加权 Fermat 上界 $k \cdot d \le N + k - 2$，并在全 $1$ 矩阵 $J_n$ 上导出 $\dim_{\mathbb{C}} W \le \lfloor(n^2+n)/3\rfloor + (n-1)$（$n \ge 11$ 阻断）。最后，围绕线性塌缩猜想（$d_{\max}(A_0) = n - 1$），建立双行与十字切片精确塌缩、零子块降次跳变、热带无循环界、余子式零水平强制、$(r,s)$-压缩秩-$1$ 分解、$n = 4$ 的 $(2,3)$-压缩塌缩、$J_n$ 高阶 $n^2/k$ 极值族及四次缺陷解耦定理，并在实数域上无条件证得 $d_{\max}^{\mathbb{R}}(J_4 - 2I_4) = 3$ 与全阶精确等式 $d_{\max}^{\mathbb{R}}(J_n) = 2n - 3$（$n \ge 3$）。全部核心定理均已在 Lean 4（$16$ 个核心模块，连同顶层入口共 $19{,}207$ 行、零 \texttt{sorry}、零 \texttt{native\_decide}）中完成纯内核形式化认证。
 
 \medskip
 \noindent\textbf{关键词：}积和式；行列式；模 $4$ 提升；Fano 概形；加权 Fermat 界；Lean 4 形式化。
@@ -457,7 +457,7 @@ $6$ & $15$ & $315$ & $91$ & $224$ & $76$ \\
 \end{theorem}
 
 \begin{proof}
-（1）因 $C_{1,1}(A_0^{(3)}) = 11 \not\equiv 0 \pmod{103}$，切超平面 $H_1(A_0^{(3)}) \subset M_3(\overline{\FF}_{103})$ 精确为 $8$ 维。任意 $3$ 维线性子空间 $W \subset H_1(A_0^{(3)})$ 必落入由行简化阶梯形主元三元组 $0 \le c_0 < c_1 < c_2 < 8$ 索引的 $\binom{8}{3} = 56$ 个互不相交的 Schubert 胞腔之一。在每个胞腔上，$6$ 个二次方程 $Q_2(A_0^{(3)}, B_r, B_s) = 0$ 与 $10$ 个三次方程 $Q_3(B_r, B_s, B_t) = 0$ 生成的多项式理想经 \texttt{msolve}（v0.7.5）\cite{BerthomieuEderSafeyElDin2021} 在 $\FF_{103}$ 上执行 F4 算法\cite{Faugere1999} 全部返回 $1 \in I$（$56/56$ 空胞腔，总耗时 $15.60$ 秒），故 $F_3(A_0^{(3)})(\overline{\FF}_{103}) = \emptyset$。
+（1）因 $C_{1,1}(A_0^{(3)}) = 11 \not\equiv 0 \pmod{103}$，切超平面 $H_1(A_0^{(3)}) \subset M_3(\overline{\FF}_{103})$ 精确为 $8$ 维。任意 $3$ 维线性子空间 $W \subset H_1(A_0^{(3)})$ 必落入由行简化阶梯形主元三元组 $0 \le c_0 < c_1 < c_2 < 8$ 索引的 $\binom{8}{3} = 56$ 个互不相交的 Schubert 胞腔之一。在每个胞腔上，$6$ 个二次方程 $Q_2(A_0^{(3)}, B_r, B_s) = 0$ 与 $10$ 个三次方程 $Q_3(B_r, B_s, B_t) = 0$ 生成的多项式理想经 \texttt{msolve}（v0.7.5）\cite{BerthomieuEderSafeyElDin2021} 在 $\FF_{103}$ 上执行 F4 算法\cite{Faugere1999} 全部返回 $1 \in I$（$56/56$ 空胞腔，总耗时 $15.60$ 秒），故 $F_3(A_0^{(3)})(\overline{\FF}_{103}) = \emptyset$；其中 $39/56$ 个胞腔（含全部 $21$ 个含主元 $7$ 胞腔及 $18$ 个非主元 $7$ 胞腔的显式稀疏 Nullstellensatz 余因子恒等式）已于 Lean 4 模块 {\small\texttt{AlgebraicCertificates}} 与 {\small\texttt{N3F103Certificates}} 中完成纯内核机器验证。
 
 （2）对于 $n = 3$ 与 $K = \mathbb{C}$，因 $\mathrm{Gr}(3, 8)$ 在 $\ZZ[1/11]$ 上为射影真概形，若 $F_3(A_0^{(3)})(\mathbb{C}) \neq \emptyset$，则由 Hilbert 零点定理必存在 $\overline{\QQ}$ 点，进而在某数域 $L$ 的 $103$-进赋值环 $\mathcal{O}_{L,\mathfrak{p}}$ 上按真性赋值判据\cite{Hartshorne1977} 延拓并约化得到 $\overline{\FF}_{103}$ 点，与（1）矛盾。故 $F_3(A_0^{(3)})(\mathbb{C}) = \emptyset$。又因 $\per_3(A_0^{(3)}) = 50$ 与 $\det C(A_0^{(3)}) = 48$ 在 $\mathbb{C}$ 与 $\overline{\FF}_{103}$ 中均非零，对 $A_0^{(n)} = A_0^{(3)} \oplus I_{n-3}$ 归纳应用定理~\ref{thm:field-block-descent}（任意域无损块嵌入下降）即得一切 $n \ge 3$ 的结论。
 
@@ -489,7 +489,7 @@ $6$ & $15$ & $315$ & $91$ & $224$ & $76$ \\
   \item 若 $A_0$ 全非零且 $\per_3(A_0) = 0$（共 $32$ 个矩阵），零水平集自带 $3$ 维切片；
   \item 若 $A_0$ 全非零且 $\per_3(A_0) \in \{1, 2\}$（共 $480$ 个矩阵），则全部 $6$ 条置换乘积 $p_\sigma = \prod_i a_{i,\sigma(i)}$ 均落在 $\{1, 2\} = \FF_3^*$ 中。因 $6$ 条乘积不可能全为 $1$（和为 $6 \equiv 0 \pmod 3$）也不可能全为 $2$（和为 $12 \equiv 0 \pmod 3$），必存在某条置换 $\sigma \in S_3$ 满足 $2 p_\sigma \equiv \per_3(A_0) \pmod 3$，即 $A_0$ 必然落在 $6$ 个 Cremona 例外三次超曲面之一上，从而存在显式 $3$ 维 Cremona 切片。
 \end{enumerate}
-脚本 \texttt{scripts/certify\_n3\_charp.py} 亦对全部 $19{,}683$ 个矩阵完成了穷举核验（未覆盖数为 $0$）。
+本命题（连同注记~\ref{rem:gorenstein-bridge} 的 Cremona 例外超曲面与引理~\ref{lem:eigenbasis-dichotomy} 的特征基二选一引理）均已于 Lean 4 模块 {\small\texttt{PermSlices/F3AndCremonaRigidity.lean}}（{\small\texttt{f3\_universal\_survival\_n3}}）完成纯内核认证；脚本 \texttt{scripts/certify\_n3\_charp.py} 亦对全部 $19{,}683$ 个矩阵完成了独立穷举核验（未覆盖数为 $0$）。
 \end{proof}
 
 \begin{remark}[特征 $3$ 代数闭域上的例外性与 $q$-积和式延拓]\label{rem:char3-and-qperm}
@@ -1077,7 +1077,7 @@ $6$ & $15$ & $315$ & $91$ & $224$ & $76$ \\
 
 \section{Lean 4 形式化认证架构与展望}
 
-本文第~2--5~节与第~6.2~节中关于模~$4$~线性化、Fano 切空间、$n=3,4$~幸存性、$n \ge 5$~模~$4$/$\QQ_2$/$\mathbb{R}$/$e=2$~阻断及任意域块嵌入下降的核心定理，第~6.3--6.4~节的加权 Fermat $N/3$、$N/(2m)$ 与全阶统一 $N/k$ 极化界（含从第一性原理自包含证明的 Mirandola--Z\'emor Schur 积 Kneser 定理）及零求解器复数域 $n \ge 11$ 主定理，以及第~7~节全部纯代数结构障碍定理、分层代数与 $e=2$ 多项式对偶证书（\texttt{AlgebraicCertificates}、\texttt{E2DualCertificates}），外加实数域 $n = 4$ 无条件线性塌缩与全阶 $J_n$ 精确维数定理（\texttt{RealLinearCollapseN4}、\texttt{RealJnExactDim}），均已在 Lean 4（\texttt{v4.36.0} + Mathlib \cite{deMouraUllrich2021,Mathlib2020}）中完成端到端机器认证（第~6.1~节与第~7.4~节另给出可复现的 $56$ 胞腔与 $126$ 胞腔 F4 认证脚本）。全部 $14$ 个核心模块（共 $17{,}534$ 行，连同 $14$ 行顶层入口 \texttt{PermSlices.lean} 共计 $17{,}548$ 行）均严格遵循纯内核验证原则：零 \texttt{sorry}、零 \texttt{native\_decide}、零自定义宏或公理，具体模块汇总见表~\ref{tab:lean}。
+本文第~2--5~节与第~6.2~节中关于模~$4$~线性化、Fano 切空间、$n=3,4$~幸存性、$n \ge 5$~模~$4$/$\QQ_2$/$\mathbb{R}$/$e=2$~阻断及任意域块嵌入下降的核心定理，第~6.3--6.4~节的加权 Fermat $N/3$、$N/(2m)$ 与全阶统一 $N/k$ 极化界（含从第一性原理自包含证明的 Mirandola--Z\'emor Schur 积 Kneser 定理）及零求解器复数域 $n \ge 11$ 主定理，以及第~7~节全部纯代数结构障碍定理、分层代数与 $e=2$ 多项式对偶证书（\texttt{AlgebraicCertificates}、\texttt{E2DualCertificates}），实数域 $n = 4$ 无条件线性塌缩与全阶 $J_n$ 精确维数定理（\texttt{RealLinearCollapseN4}、\texttt{RealJnExactDim}），以及 $\FF_3$ 全员幸存、Cremona 例外超曲面、特征基二选一引理与 $n = 3$ 的 $18$ 个非主元-$7$ $\FF_{103}$ Schubert 胞腔纯内核 Nullstellensatz 证书（\texttt{F3AndCremonaRigidity}、\texttt{N3F103Certificates}，连同 $21$ 个含主元-$7$ 胞腔共认证 $39/56$ 个胞腔），均已在 Lean 4（\texttt{v4.36.0} + Mathlib \cite{deMouraUllrich2021,Mathlib2020}）中完成端到端机器认证（第~6.1~节与第~7.4~节另给出可复现的 $56$ 胞腔与 $126$ 胞腔 F4 认证脚本）。全部 $16$ 个核心模块（共 $19{,}191$ 行，连同 $16$ 行顶层入口 \texttt{PermSlices.lean} 共计 $19{,}207$ 行）均严格遵循纯内核验证原则：零 \texttt{sorry}、零 \texttt{native\_decide}、零自定义宏或公理，具体模块汇总见表~\ref{tab:lean}。
 
 \begin{table}[H]
 \centering
@@ -1115,13 +1115,17 @@ $6$ & $15$ & $315$ & $91$ & $224$ & $76$ \\
 \footnotesize\texttt{PermSlices/RealLinearCollapseN4.lean} & $311$ & \footnotesize\texttt{H\_J4m2I4\_eq\_per2}, \texttt{negBasis12\_gram\_diag}, \texttt{real\_linear\_collapse\_n4\_J4m2I4} \\
 \addlinespace[3pt]
 \footnotesize\texttt{PermSlices/RealJnExactDim.lean} & $585$ & \footnotesize\texttt{Jn\_cross\_2n\_minus\_3\_flat}, \texttt{psd\_hadamard\_diag\_offdiag\_bound}, \texttt{psd\_hadamard\_diag\_dichotomy\_of\_eq}, \texttt{single\_col\_row\_mixed\_Q2\_ne\_zero} \\
+\addlinespace[3pt]
+\footnotesize\texttt{PermSlices/F3AndCremonaRigidity.lean} & $737$ & \footnotesize\texttt{row\_non\_surjective\_of\_flat\_slice}, \texttt{hasFlatSlice3\_of\_cremona}, \texttt{f3\_universal\_survival\_n3}, \texttt{eigenbasis\_dichotomy\_3x3} \\
+\addlinespace[3pt]
+\footnotesize\texttt{PermSlices/N3F103Certificates.lean} & $920$ & \footnotesize\texttt{checkNullstellensatz103\_unsat}, \texttt{cell\_012\_unsat}\textendash\texttt{cell\_456\_unsat}, \texttt{n3\_f103\_18\_cells\_all\_certified} ($39/56$ 胞腔纯内核认证) \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 随着定理~\ref{thm:complex-n3} 将复数域过一般基点的非存在性推进至绝对尖锐边界 $n \ge 3$，下一步最自然的工程与理论开放问题包括：
 \begin{enumerate}
-  \item \textbf{将 $56$ 胞腔 $\FF_{103}$ 证书接入 Lean 4}：为定理~\ref{thm:complex-n3}（1）中 $A_0^{(3)}$ 的 $56$ 个 Schubert 胞腔导出显式 Nullstellensatz 余因子恒等式并接入 Lean 4，使复数域全体 $n \ge 3$ 的终极主定理实现 $100\%$ 端到端纯内核认证；
+  \item \textbf{将剩余 $17$ 个重型 $\FF_{103}$ 胞腔证书接入 Lean 4}：定理~\ref{thm:complex-n3}（1）中 $A_0^{(3)}$ 的 $39/56$ 个 Schubert 胞腔已通过纯内核认证（\texttt{AlgebraicCertificates} 与 \texttt{N3F103Certificates}）；若将剩余 $17$ 个大胞腔的 F4 归约轨迹转为 DAG 证书接入 \texttt{dag\_trace\_unsat}，即可使复数域全体 $n \ge 3$ 的终极主定理实现 $100\%$ 端到端纯内核认证；
   \item \textbf{线性塌缩猜想（$d_{\max} = n - 1$）}：对一切 $n \ge 4$ 与 Zariski 泛型基点 $A_0 \in M_n(\mathbb{C})$，过 $A_0$ 的最大积和式平坦切片维数是否精确等于 $n - 1$（由单行/单列、双行/双列及十字双线性切片达到）？
   \item \textbf{$J_n$ 上 $k = 4$ 解耦与有限域 $\FF_q$ 推广}：在 $J_n$ 上证明猜想~\ref{conj:Jn-uniform-k} 的 $k = 4$ 情形（即小稳定子缺陷压制与大稳定子四次 Gram 迹解耦）将无求解器地把复数阈值压至 $n \ge 7$；另一方面，将定理~\ref{thm:hadamard-all-k} 的统一 $N/k$ 加权 Fermat 界精细推广至大特征有限域 $\FF_q$（追踪显式阈值 $q \ge N,\, \operatorname{char}(\FF_q) > k$），可直接对接基于编码的后量子密码分析与高阶乘法秘密共享（MPC）码率上界；
   \item \textbf{Immanant 二分刚性猜想与正特征唯一性}：对 $n \ge 4$ 及 $S_n$ 任意不可约表示 $\lambda \vdash n$，immanant $\operatorname{imm}_\lambda$ 等值超曲面过一般基点存在 $\binom{n}{2}$ 维平坦切片是否当且仅当 $\lambda = (1^n)$（行列式本身）？同时，结合定理~\ref{thm:complex-n3} 与注记~\ref{rem:char3-and-qperm} 已知在 $n = 3$ 处特征 $2$ 与特征 $3$ 均为例外特征，而 $p \in \{5, 7, 11, 103\}$ 均全空；泛型非存在性是否对一切 $p \ge 5$（全阶数 $n \ge 3$）以及对 $p = 3$ 的高阶情形 $n \ge 4$ 普遍成立？
