@@ -119,4 +119,66 @@ def checkPolyComb103 (fs gs : List Poly103) (target : Poly103) : Bool :=
   (gs.all fun g => allNibblesLe g 11) &&
   (sumMulDag103 fs gs == target)
 
+/-- Single-step helper for structurally recursive merge-add modulo `103`. -/
+def polyAddStep (m₁ c₁ : Nat) (ps : Poly103) (recPs : Poly103 → Poly103) : Poly103 → Poly103
+  | [] => (m₁, c₁) :: ps
+  | (m₂, c₂) :: qs =>
+    if m₁ < m₂ then (m₁, c₁) :: recPs ((m₂, c₂) :: qs)
+    else if m₂ < m₁ then (m₂, c₂) :: polyAddStep m₁ c₁ ps recPs qs
+    else
+      let c := (c₁ + c₂) % 103
+      if c == 0 then recPs qs
+      else (m₁, c) :: recPs qs
+
+/-- Structurally recursive linear-time merge-add modulo `103` (zero `Nat` fuel overhead). -/
+def polyAddPure : Poly103 → Poly103 → Poly103
+  | [], q => q
+  | (m₁, c₁) :: ps, q => polyAddStep m₁ c₁ ps (polyAddPure ps) q
+
+/-- Pairwise merge step using `polyAddPure`. -/
+def mergePairsPure : List Poly103 → List Poly103
+  | [] => []
+  | [p] => [p]
+  | p :: q :: rest => polyAddPure p q :: mergePairsPure rest
+
+/-- Fuel-indexed balanced binary-tree merge-sum using `polyAddPure`. -/
+def polySumPureFuel : Nat → List Poly103 → Poly103
+  | 0, ps => ps.foldl polyAddPure []
+  | _ + 1, [] => []
+  | _ + 1, [p] => p
+  | fuel + 1, ps => polySumPureFuel fuel (mergePairsPure ps)
+
+/-- Balanced binary-tree sum of sparse polynomials using `polyAddPure`. -/
+def polySumPure (ps : List Poly103) : Poly103 :=
+  polySumPureFuel ps.length ps
+
+/-- Adaptive balanced sparse multiplication modulo `103` using `polySumPure`. -/
+def polyMulAutoPure (f g : Poly103) : Poly103 :=
+  if f.length ≤ g.length then
+    polySumPure (f.map fun (m, c) => polyMulTerm103 m c g)
+  else
+    polySumPure (g.map fun (m, c) => polyMulTerm103 m c f)
+
+/-- Direct balanced sparse linear combination `∑ g_i * f_i` using `polyAddPure`. -/
+def sumMulDagPure (fs gs : List Poly103) : Poly103 :=
+  polySumPure (List.zipWith polyMulAutoPure fs gs)
+
+/-- Check length equality and nibble bounds (`fs ≤ 4`, `gs ≤ 11`) without summing. -/
+def checkNibbles103 (fs gs : List Poly103) : Bool :=
+  (fs.length == gs.length) &&
+  (fs.all fun f => allNibblesLe f 4) &&
+  (gs.all fun g => allNibblesLe g 11)
+
+/-- Extract the `k`-th slice of size `chunkSz` from a list. -/
+def sliceChunk {α : Type _} (chunkSz k : Nat) (xs : List α) : List α :=
+  (xs.drop (k * chunkSz)).take chunkSz
+
+/-- Inductive proof witness that `partials` covers `fs, gs` in chunks of `chunkSz` starting at `k`. -/
+inductive ChunkSumsOk (chunkSz : Nat) (fs gs : List Poly103) : Nat → List Poly103 → Prop where
+  | nil (k : Nat) (hlen : fs.length ≤ k * chunkSz) : ChunkSumsOk chunkSz fs gs k []
+  | cons (k : Nat) (p : Poly103) (ps : List Poly103)
+      (hp : (sumMulDagPure (sliceChunk chunkSz k fs) (sliceChunk chunkSz k gs) == p) = true)
+      (hrest : ChunkSumsOk chunkSz fs gs (k + 1) ps) :
+      ChunkSumsOk chunkSz fs gs k (p :: ps)
+
 end PermSlices.N3F103DagCore

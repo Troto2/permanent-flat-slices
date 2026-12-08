@@ -176,6 +176,189 @@ theorem checkPolyComb103_eval_zero
   rw [← hsum, sumMulDag103, toPoly103_polySumBalanced]
   exact eval_zipWith_mul_eq_zero φ x fs gs hlen hfs hgs hzero
 
+private lemma toPoly103_polyAddStep (m₁ c₁ : ℕ) (ps : Poly103) (recPs : Poly103 → Poly103)
+    (hrec : ∀ q, toPoly103 (recPs q) = toPoly103 ps + toPoly103 q) :
+    ∀ q : Poly103, toPoly103 (polyAddStep m₁ c₁ ps recPs q) = toPoly103 ((m₁, c₁) :: ps) + toPoly103 q := by
+  intro q
+  induction q with
+  | nil => simp [polyAddStep, toPoly103]
+  | cons hd₂ tl₂ ihq =>
+    rcases hd₂ with ⟨m₂, c₂⟩
+    unfold polyAddStep
+    dsimp only
+    split_ifs with h1 h2 h3
+    · rw [toPoly103, List.map_cons, List.sum_cons]
+      change MvPolynomial.C (c₁ : ZMod 103) * toMonomial15 m₁ +
+        toPoly103 (recPs ((m₂, c₂) :: tl₂)) = _
+      rw [hrec ((m₂, c₂) :: tl₂)]
+      simp only [toPoly103, List.map_cons, List.sum_cons]
+      ring
+    · rw [toPoly103, List.map_cons, List.sum_cons]
+      change MvPolynomial.C (c₂ : ZMod 103) * toMonomial15 m₂ +
+        toPoly103 (polyAddStep m₁ c₁ ps recPs tl₂) = _
+      rw [ihq]
+      simp only [toPoly103, List.map_cons, List.sum_cons]
+      ring
+    · have hm : m₁ = m₂ := by omega
+      subst hm
+      have hmod : (((c₁ + c₂) % 103 : ℕ) : ZMod 103) = ((c₁ : ZMod 103) + (c₂ : ZMod 103)) := by
+        rw [ZMod.natCast_mod, Nat.cast_add]
+      have hzero : ((c₁ : ZMod 103) + (c₂ : ZMod 103)) = 0 := by
+        rw [← hmod, beq_iff_eq.mp h3, Nat.cast_zero]
+      rw [hrec tl₂]
+      have hcancel : MvPolynomial.C (c₁ : ZMod 103) * toMonomial15 m₁ +
+          MvPolynomial.C (c₂ : ZMod 103) * toMonomial15 m₁ = 0 := by
+        rw [← add_mul, ← map_add, hzero, map_zero, zero_mul]
+      calc toPoly103 ps + toPoly103 tl₂
+          = 0 + (toPoly103 ps + toPoly103 tl₂) := (zero_add _).symm
+        _ = (MvPolynomial.C (c₁ : ZMod 103) * toMonomial15 m₁ +
+              MvPolynomial.C (c₂ : ZMod 103) * toMonomial15 m₁) +
+              (toPoly103 ps + toPoly103 tl₂) := by rw [hcancel]
+        _ = toPoly103 ((m₁, c₁) :: ps) + toPoly103 ((m₁, c₂) :: tl₂) := by
+          simp only [toPoly103, List.map_cons, List.sum_cons]; ring
+    · have hm : m₁ = m₂ := by omega
+      subst hm
+      rw [toPoly103, List.map_cons, List.sum_cons]
+      change MvPolynomial.C (((c₁ + c₂) % 103 : ℕ) : ZMod 103) * toMonomial15 m₁ +
+        toPoly103 (recPs tl₂) = _
+      rw [hrec tl₂, ZMod.natCast_mod, Nat.cast_add, map_add]
+      simp only [toPoly103, List.map_cons, List.sum_cons]
+      ring
+
+lemma toPoly103_polyAddPure (p q : Poly103) :
+    toPoly103 (polyAddPure p q) = toPoly103 p + toPoly103 q := by
+  induction p generalizing q with
+  | nil => simp [polyAddPure, toPoly103]
+  | cons hd tl ih =>
+    rcases hd with ⟨m₁, c₁⟩
+    exact toPoly103_polyAddStep m₁ c₁ tl (polyAddPure tl) ih q
+
+lemma toPoly103_foldl_polyAddPure (ps : List Poly103) (acc : Poly103) :
+    toPoly103 (ps.foldl polyAddPure acc) = toPoly103 acc + (ps.map toPoly103).sum := by
+  induction ps generalizing acc with
+  | nil => simp
+  | cons hd tl ih =>
+    simp only [List.foldl_cons, List.map_cons, List.sum_cons]
+    rw [ih, toPoly103_polyAddPure]
+    ring
+
+lemma toPoly103_mergePairsPure (ps : List Poly103) :
+    ((mergePairsPure ps).map toPoly103).sum = (ps.map toPoly103).sum := by
+  match ps with
+  | [] => simp [mergePairsPure]
+  | [p] => simp [mergePairsPure]
+  | p :: q :: rest =>
+    simp only [mergePairsPure, List.map_cons, List.sum_cons]
+    rw [toPoly103_polyAddPure, toPoly103_mergePairsPure rest]
+    ring
+
+lemma toPoly103_polySumPureFuel (fuel : ℕ) : ∀ (ps : List Poly103),
+    toPoly103 (polySumPureFuel fuel ps) = (ps.map toPoly103).sum := by
+  induction fuel with
+  | zero =>
+    intro ps
+    rw [polySumPureFuel, toPoly103_foldl_polyAddPure]; simp [toPoly103]
+  | succ fuel ih =>
+    intro ps
+    match ps with
+    | [] => simp [polySumPureFuel, toPoly103]
+    | [p] => simp [polySumPureFuel]
+    | p :: q :: rest =>
+      change toPoly103 (polySumPureFuel fuel (mergePairsPure (p :: q :: rest))) = _
+      rw [ih, toPoly103_mergePairsPure]
+
+lemma toPoly103_polySumPure (ps : List Poly103) :
+    toPoly103 (polySumPure ps) = (ps.map toPoly103).sum :=
+  toPoly103_polySumPureFuel ps.length ps
+
+lemma toPoly103_polyMulAutoPure (f g : Poly103)
+    (hf : allNibblesLe f 4 = true) (hg : allNibblesLe g 11 = true) :
+    toPoly103 (polyMulAutoPure f g) = toPoly103 g * toPoly103 f := by
+  unfold polyMulAutoPure
+  split_ifs
+  · rw [toPoly103_polySumPure, toPoly103_map_mulTerm 4 11 toMonomial15_add4_11 f g hf hg, mul_comm]
+  · rw [toPoly103_polySumPure, toPoly103_map_mulTerm 11 4 toMonomial15_add11_4 g f hg hf]
+
+lemma eval_zipWith_mulPure_eq_zero
+    {K : Type*} [CommRing K] (φ : ZMod 103 →+* K) (x : Fin 15 → K) :
+    ∀ (fs gs : List Poly103),
+      fs.length = gs.length →
+      (∀ f ∈ fs, allNibblesLe f 4 = true) →
+      (∀ g ∈ gs, allNibblesLe g 11 = true) →
+      (∀ f ∈ fs, MvPolynomial.eval₂ φ x (toPoly103 f) = 0) →
+      MvPolynomial.eval₂ φ x (((List.zipWith polyMulAutoPure fs gs).map toPoly103).sum) = 0
+  | [], [], _, _, _, _ => by simp
+  | f :: fs, g :: gs, hlen, hfs, hgs, hzero => by
+    simp only [List.length_cons, Nat.succ.injEq] at hlen
+    simp only [List.zipWith_cons_cons, List.map_cons, List.sum_cons, MvPolynomial.eval₂_add]
+    rw [toPoly103_polyMulAutoPure f g (hfs f List.mem_cons_self) (hgs g List.mem_cons_self),
+      MvPolynomial.eval₂_mul, hzero f List.mem_cons_self, mul_zero, zero_add,
+      eval_zipWith_mulPure_eq_zero φ x fs gs hlen
+        (fun y hy => hfs y (List.mem_cons_of_mem f hy))
+        (fun y hy => hgs y (List.mem_cons_of_mem g hy))
+        (fun y hy => hzero y (List.mem_cons_of_mem f hy))]
+  | [], _ :: _, hlen, _, _, _ => by simp at hlen
+  | _ :: _, [], hlen, _, _, _ => by simp at hlen
+
+private lemma zipWith_take_drop {α β γ : Type*} (f : α → β → γ) :
+    ∀ (n : ℕ) (xs : List α) (ys : List β),
+      List.zipWith f (xs.take n) (ys.take n) ++ List.zipWith f (xs.drop n) (ys.drop n) =
+        List.zipWith f xs ys
+  | 0, _, _ => by simp
+  | _ + 1, [], _ => by simp
+  | _ + 1, _, [] => by simp
+  | n + 1, x :: xs, y :: ys => by
+    simp only [List.take_succ_cons, List.drop_succ_cons, List.zipWith_cons_cons, List.cons_append]
+    congr 1
+    exact zipWith_take_drop f n xs ys
+
+lemma toPoly103_chunkSumsOk (chunkSz : ℕ) (fs gs : List Poly103) :
+    ∀ {k : ℕ} {ps : List Poly103}, ChunkSumsOk chunkSz fs gs k ps →
+      (ps.map toPoly103).sum =
+        ((List.zipWith polyMulAutoPure (fs.drop (k * chunkSz)) (gs.drop (k * chunkSz))).map toPoly103).sum
+  | k, _, .nil _ hlen => by
+    rw [List.drop_eq_nil_of_le hlen]
+    simp
+  | k, _, .cons _ p ps hp hrest => by
+    have hp_eq : p = sumMulDagPure (sliceChunk chunkSz k fs) (sliceChunk chunkSz k gs) :=
+      (beq_iff_eq.mp hp).symm
+    have hrest_eq := toPoly103_chunkSumsOk chunkSz fs gs hrest
+    have hdrop1 : fs.drop ((k + 1) * chunkSz) = (fs.drop (k * chunkSz)).drop chunkSz := by
+      rw [List.drop_drop]; congr 1; ring
+    have hdrop2 : gs.drop ((k + 1) * chunkSz) = (gs.drop (k * chunkSz)).drop chunkSz := by
+      rw [List.drop_drop]; congr 1; ring
+    simp only [List.map_cons, List.sum_cons]
+    rw [hp_eq, sumMulDagPure, toPoly103_polySumPure, hrest_eq, hdrop1, hdrop2, sliceChunk, sliceChunk]
+    calc ((List.zipWith polyMulAutoPure ((fs.drop (k * chunkSz)).take chunkSz)
+            ((gs.drop (k * chunkSz)).take chunkSz)).map toPoly103).sum +
+          ((List.zipWith polyMulAutoPure ((fs.drop (k * chunkSz)).drop chunkSz)
+            ((gs.drop (k * chunkSz)).drop chunkSz)).map toPoly103).sum
+        = (((List.zipWith polyMulAutoPure ((fs.drop (k * chunkSz)).take chunkSz)
+            ((gs.drop (k * chunkSz)).take chunkSz) ++
+            List.zipWith polyMulAutoPure ((fs.drop (k * chunkSz)).drop chunkSz)
+              ((gs.drop (k * chunkSz)).drop chunkSz)).map toPoly103).sum) := by
+          rw [List.map_append, List.sum_append]
+      _ = ((List.zipWith polyMulAutoPure (fs.drop (k * chunkSz))
+            (gs.drop (k * chunkSz))).map toPoly103).sum := by
+          rw [zipWith_take_drop]
+
+/-- **Soundness of a chunked balanced DAG step** (constant per-theorem kernel reduction memory). -/
+theorem checkPolyCombChunks_eval_zero
+    {K : Type*} [CommRing K] (φ : ZMod 103 →+* K) (x : Fin 15 → K)
+    (fs gs : List Poly103) (chunkSz : ℕ) (partials : List Poly103) (target : Poly103)
+    (hnib : checkNibbles103 fs gs = true)
+    (hchunks : ChunkSumsOk chunkSz fs gs 0 partials)
+    (hsum : (polySumPure partials == target) = true)
+    (hzero : ∀ f ∈ fs, MvPolynomial.eval₂ φ x (toPoly103 f) = 0) :
+    MvPolynomial.eval₂ φ x (toPoly103 target) = 0 := by
+  simp only [checkNibbles103, Bool.and_eq_true, beq_iff_eq, List.all_eq_true] at hnib
+  rcases hnib with ⟨⟨hlen, hfs⟩, hgs⟩
+  have htarget : toPoly103 target = (partials.map toPoly103).sum := by
+    rw [← beq_iff_eq.mp hsum, toPoly103_polySumPure]
+  rw [htarget, toPoly103_chunkSumsOk chunkSz fs gs hchunks]
+  simp only [Nat.zero_mul, List.drop_zero]
+  exact eval_zipWith_mulPure_eq_zero φ x fs gs hlen hfs hgs hzero
+
 /-- **Refutation from `[(0, 1)]`**. -/
 theorem unsat_of_one_eval_zero
     {K : Type*} [CommRing K] [Nontrivial K] (φ : ZMod 103 →+* K) (x : Fin 15 → K)
@@ -323,6 +506,12 @@ inductive DagProofStep (pool : List Poly103) (t : Poly103) where
   | comb (fs gs : List Poly103) (idxs : List ℕ)
       (hfs : idxs.map (fun i => pool[i]?) = fs.map some)
       (hok : checkPolyComb103 fs gs t = true)
+  | combChunks (fs gs : List Poly103) (idxs : List ℕ)
+      (chunkSz : ℕ) (partials : List Poly103)
+      (hfs : idxs.map (fun i => pool[i]?) = fs.map some)
+      (hnib : checkNibbles103 fs gs = true)
+      (hchunks : ChunkSumsOk chunkSz fs gs 0 partials)
+      (hsum : (polySumPure partials == t) = true)
 
 /-- Soundness of a single `DagProofStep`: if every polynomial in `pool` evaluates to `0`,
     then the derived target `t` evaluates to `0`. -/
@@ -337,6 +526,12 @@ theorem dagProofStep_eval_zero {K : Type*} [CommRing K]
     exact hpool t (List.mem_of_getElem? h)
   | comb fs gs idxs hfs hok =>
     refine checkPolyComb103_eval_zero φ x fs gs t hok fun f hf => ?_
+    have hsome : some f ∈ fs.map some := List.mem_map_of_mem hf
+    rw [← hfs, List.mem_map] at hsome
+    rcases hsome with ⟨i, _, hi⟩
+    exact hpool f (List.mem_of_getElem? hi)
+  | combChunks fs gs idxs chunkSz partials hfs hnib hchunks hsum =>
+    refine checkPolyCombChunks_eval_zero φ x fs gs chunkSz partials t hnib hchunks hsum fun f hf => ?_
     have hsome : some f ∈ fs.map some := List.mem_map_of_mem hf
     rw [← hfs, List.mem_map] at hsome
     rcases hsome with ⟨i, _, hi⟩

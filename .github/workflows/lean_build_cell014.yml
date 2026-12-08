@@ -13,10 +13,13 @@ jobs:
         include:
           - name: b0
             target: PermSlices.DagCerts.Cell014.N3F103Dag_014_b0_sub:olean
+            parallel: 1
           - name: b10
             target: PermSlices.DagCerts.Cell014.N3F103Dag_014_b10_sub:olean
+            parallel: 1
           - name: b11
             target: PermSlices.DagCerts.Cell014.N3F103Dag_014_b11_sub:olean
+            parallel: 4
     runs-on: ubuntu-latest
     timeout-minutes: 300
     steps:
@@ -40,24 +43,14 @@ jobs:
       - name: Fetch Mathlib cache
         run: lake exe cache get || true
 
-      - name: Build ${{ matrix.name }} (staged)
+      - name: Build ${{ matrix.name }} (${{ matrix.parallel }}-way, s5 exclusive)
         run: |
-          set -euo pipefail
-          BRANCH="${{ matrix.name }}"
-          DIR=PermSlices/DagCerts/Cell014
-          for stage in s0 s1 s2 s3 s4 s5; do
-            case "$stage" in
-              s0|s1|s2) P=3 ;;
-              s3) P=2 ;;
-              *) P=1 ;;
-            esac
-            files=$(ls "$DIR"/N3F103Dag_014_${BRANCH}_sub_${stage}_*.lean 2>/dev/null || true)
-            if [ -z "$files" ]; then continue; fi
-            echo "=== $BRANCH $stage (parallel $P) ==="
-            echo "$files" | sed 's#/#.#g; s#\.lean$##' | xargs -P "$P" -I{} lake build "{}:olean"
-          done
-          echo "=== $BRANCH top ==="
-          lake build "PermSlices.DagCerts.Cell014.N3F103Dag_014_${BRANCH}_sub:olean"
+          free -h; df -h
+          python3 scripts/build_cell014_serial.py \
+            --target "${{ matrix.target }}" \
+            --max-parallel ${{ matrix.parallel }} \
+            --mem-limit-gib 8
+          free -h; df -h
 
   finalize:
     name: Cell014 top-level
@@ -97,4 +90,7 @@ jobs:
         run: lake exe cache get || true
 
       - name: Build Cell014 top-level
-        run: taskset -c 0 lake build PermSlices.DagCerts.Cell014.N3F103Dag_014:olean
+        run: |
+          free -h; df -h
+          lake build PermSlices.DagCerts.Cell014.N3F103Dag_014:olean
+          free -h; df -h
